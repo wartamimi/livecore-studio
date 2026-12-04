@@ -199,8 +199,8 @@ extension ProductionEngine {
         // Share the stream's H.264 when asked and the stream is on (0.81.0); otherwise encode on our own.
         let shared = settings.recording.sharesStreamEncoder ? outputs.read({ $0.streamEncoder }) : nil
         if let enc = shared, let format = enc.formatDescription {
-            let recorder = self.recorder
-            enc.onSample = { [weak recorder] sb in recorder?.append(encoded: sb) }
+            let rec = self.recorder
+            enc.onSample = { [weak rec] sb in rec?.append(encoded: sb) }
             enc.requestKeyframe()
             recorder.start(settings: settings.recording, output: settings.output, audio: settings.audio, passthrough: format)
             outputs.mutate { $0.recording = true; $0.recordEncoder = enc }

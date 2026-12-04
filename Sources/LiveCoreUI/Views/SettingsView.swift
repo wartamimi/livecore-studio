@@ -31,9 +31,9 @@ struct SettingsView: View {
 
     init(initialTab: Int = 0) { self.initialTab = initialTab }
 
-    typealias Section = (tag: Int, title: String, icon: String)
+    typealias SidebarSection = (tag: Int, title: String, icon: String)
     /// Grouped side list (0.81.0): Production, Broadcast, Control, App. Pre-flight moved to the bottom dock.
-    static var groups: [(title: String, sections: [Section])] {
+    static var groups: [(title: String, sections: [SidebarSection])] {
         [(L10n.t("settings.group.production"), [(6, L10n.t("canvas.title"), "rectangle.dashed"),
                                                 (0, L10n.t("settings.output"), "display"),
                                                 (3, L10n.t("audio.title"), "speaker.wave.2")]),

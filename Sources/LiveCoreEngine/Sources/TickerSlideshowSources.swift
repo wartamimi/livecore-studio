@@ -663,105 +663,155 @@ public final class SlideshowSource: VideoSource {
         guard let pool else { return }
         var pbOut: CVPixelBuffer?
         guard CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &pbOut) == kCVReturnSuccess, let pb = pbOut else { return }
-        let w = outputSize.width, h = outputSize.height
-        CVPixelBufferLockBaseAddress(pb, [])
-        if let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8,
-                               bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                               bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
-            let look = lk
-            let bg = NSColor(hex: look.backgroundHex) ?? .black
-            ctx.setFillColor(bg.cgColor)
-            ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            ctx.interpolationQuality = kb ? .medium : .high
-            let W = Double(w), H = Double(h)
-            /// Draws one photo with the look's fit and frame; `dx` shifts it (slide), `scale`
-            /// grows it about the centre (zoom-fade).
-            func drawPhoto(_ img: CGImage, alpha: Double, index: Int, progress: Double, dx: Double = 0, scale: Double = 1) {
-                guard alpha > 0.001 else { return }
-                ctx.saveGState()
-                ctx.setAlpha(CGFloat(alpha))
-                if dx != 0 || scale != 1 {
-                    ctx.translateBy(x: CGFloat(W / 2 + dx), y: CGFloat(H / 2))
-                    ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
-                    ctx.translateBy(x: CGFloat(-W / 2), y: CGFloat(-H / 2))
-                }
-                // Area the photo may use.
-                var area = CGRect(x: 0, y: 0, width: W, height: H)
-                switch look.frame {
-                case .none: break
-                case .polaroid: area = area.insetBy(dx: W * 0.16, dy: H * 0.14)
-                case .rounded: area = area.insetBy(dx: W * 0.06, dy: H * 0.06)
-                }
-                if look.fit == .blurFill, look.frame == .none, let blurred = blurredImage(index, img) {
-                    let s = max(W / Double(blurred.width), H / Double(blurred.height))
-                    let bw = Double(blurred.width) * s, bh = Double(blurred.height) * s
-                    ctx.draw(blurred, in: CGRect(x: (W - bw) / 2, y: (H - bh) / 2, width: bw, height: bh))
-                    ctx.setFillColor(NSColor.black.withAlphaComponent(0.25).cgColor)
-                    ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-                }
-                let iw = Double(img.width), ih = Double(img.height)
-                let s = look.fit == .fill && look.frame == .none
-                    ? max(area.width / iw, area.height / ih) : min(area.width / iw, area.height / ih)
-                let dw = iw * s, dh = ih * s
-                let fit = CGRect(x: area.midX - dw / 2, y: area.midY - dh / 2, width: dw, height: dh)
-                let visible = fit.intersection(area)
-                switch look.frame {
-                case .polaroid:
-                    // Slight tilt per photo, white border with a deeper bottom edge.
-                    let tilt = (index % 2 == 0 ? 1.0 : -1.0) * (1.2 + Double(index % 3) * 0.6) * .pi / 180
-                    ctx.translateBy(x: visible.midX, y: visible.midY)
-                    ctx.rotate(by: CGFloat(tilt))
-                    ctx.translateBy(x: -visible.midX, y: -visible.midY)
-                    let b = min(dw, dh) * 0.04
-                    let card = CGRect(x: visible.minX - b, y: visible.minY - b * 4, width: visible.width + 2 * b, height: visible.height + b * 5)
-                    ctx.setShadow(offset: CGSize(width: 0, height: -H * 0.01), blur: CGFloat(H * 0.03),
-                                  color: NSColor.black.withAlphaComponent(0.6).cgColor)
-                    ctx.setFillColor(NSColor(white: 0.97, alpha: 1).cgColor)
-                    ctx.fill(card)
-                    ctx.setShadow(offset: .zero, blur: 0, color: nil)
-                case .rounded:
-                    let r = min(visible.width, visible.height) * 0.04
-                    ctx.setShadow(offset: CGSize(width: 0, height: -H * 0.008), blur: CGFloat(H * 0.03),
-                                  color: NSColor.black.withAlphaComponent(0.55).cgColor)
-                    ctx.setFillColor(bg.cgColor)
-                    ctx.addPath(CGPath(roundedRect: visible, cornerWidth: r, cornerHeight: r, transform: nil)); ctx.fillPath()
-                    ctx.setShadow(offset: .zero, blur: 0, color: nil)
-                    ctx.addPath(CGPath(roundedRect: visible, cornerWidth: r, cornerHeight: r, transform: nil)); ctx.clip()
-                case .none:
-                    break
-                }
-                ctx.clip(to: visible)
-                if kb {
-                    // Draw the whole photo enlarged so that the Ken Burns crop fills the photo area.
-                    let r = SlideshowMath.kenBurnsRect(progress: progress, index: index)
-                    let fw = dw / r.width, fh = dh / r.height
-                    ctx.draw(img, in: CGRect(x: fit.minX - r.x * fw, y: fit.minY - (1 - r.y - r.height) * fh, width: fw, height: fh))
-                } else {
-                    ctx.draw(img, in: fit)
-                }
-                ctx.restoreGState()
-            }
-            let m = pos.mix
-            let e = m < 0.5 ? 4 * m * m * m : 1 - pow(-2 * m + 2, 3) / 2
-            switch (look.transition, b, pos.next) {
-            case (.slide, let b?, let ni?):
-                if let a { drawPhoto(a, alpha: 1, index: pos.index, progress: prog.current, dx: -W * e) }
-                drawPhoto(b, alpha: 1, index: ni, progress: prog.next, dx: W * (1 - e))
-            case (.zoomFade, let b?, let ni?):
-                if let a { drawPhoto(a, alpha: 1, index: pos.index, progress: prog.current) }
-                drawPhoto(b, alpha: m, index: ni, progress: prog.next, scale: 0.92 + 0.08 * e)
-            case (.dipToColor, let b?, let ni?):
-                if m < 0.5 { if let a { drawPhoto(a, alpha: 1 - m * 2, index: pos.index, progress: prog.current) } }
-                else { drawPhoto(b, alpha: m * 2 - 1, index: ni, progress: prog.next) }
-            default:
-                if let a { drawPhoto(a, alpha: 1, index: pos.index, progress: prog.current) }
-                if let b, let ni = pos.next { drawPhoto(b, alpha: m, index: ni, progress: prog.next) }
-            }
+        // What to draw this frame (shared by the GPU and CPU paths).
+        let look = lk
+        let bg = NSColor(hex: look.backgroundHex) ?? .black
+        let m = pos.mix
+        let e = m < 0.5 ? 4 * m * m * m : 1 - pow(-2 * m + 2, 3) / 2
+        let W = Double(outputSize.width)
+        var draws: [PhotoDraw] = []
+        switch (look.transition, b, pos.next) {
+        case (.slide, let b?, let ni?):
+            if let a { draws.append(PhotoDraw(img: a, alpha: 1, index: pos.index, progress: prog.current, dx: -W * e)) }
+            draws.append(PhotoDraw(img: b, alpha: 1, index: ni, progress: prog.next, dx: W * (1 - e)))
+        case (.zoomFade, let b?, let ni?):
+            if let a { draws.append(PhotoDraw(img: a, alpha: 1, index: pos.index, progress: prog.current)) }
+            draws.append(PhotoDraw(img: b, alpha: m, index: ni, progress: prog.next, scale: 0.92 + 0.08 * e))
+        case (.dipToColor, let b?, let ni?):
+            if m < 0.5 { if let a { draws.append(PhotoDraw(img: a, alpha: 1 - m * 2, index: pos.index, progress: prog.current)) } }
+            else { draws.append(PhotoDraw(img: b, alpha: m * 2 - 1, index: ni, progress: prog.next)) }
+        default:
+            if let a { draws.append(PhotoDraw(img: a, alpha: 1, index: pos.index, progress: prog.current)) }
+            if let b, let ni = pos.next { draws.append(PhotoDraw(img: b, alpha: m, index: ni, progress: prog.next)) }
         }
-        CVPixelBufferUnlockBaseAddress(pb, [])
+        // Plain photos (no Polaroid / rounded frame) are composed on the GPU (0.81.0); the frames
+        // with shadows and tilt keep the Core Graphics path.
+        if look.frame == .none { renderGPU(draws, into: pb, look: look, background: bg) } else { renderCPU(draws, into: pb, look: look, background: bg) }
         lastDrawn = (pos.index, pos.next, mixStep, timeStep)
         lock.withLock { frame = pb; shownIndex = pos.index }
         setStatus(failed.count == n ? .error("Cannot decode the images") : .live)
+    }
+
+    /// One photo of this frame: `dx` shifts it (slide), `scale` grows it about the centre (zoom-fade).
+    private struct PhotoDraw {
+        let img: CGImage, alpha: Double, index: Int, progress: Double
+        var dx = 0.0, scale = 1.0
+    }
+
+    /// Core Image on the Metal device: transforms, fades and crops, no CPU pixel work.
+    private func renderGPU(_ draws: [PhotoDraw], into pb: CVPixelBuffer, look: SlideshowLook, background bg: NSColor) {
+        let W = Double(outputSize.width), H = Double(outputSize.height)
+        let canvas = CGRect(x: 0, y: 0, width: W, height: H)
+        func faded(_ i: CIImage, _ a: Double) -> CIImage {
+            a >= 0.999 ? i : i.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat(a))])
+        }
+        var out = CIImage(color: CIColor(cgColor: bg.cgColor)).cropped(to: canvas)
+        for d in draws where d.alpha > 0.001 {
+            let t = d.dx != 0 || d.scale != 1
+                ? CGAffineTransform(translationX: W / 2 + d.dx, y: H / 2).scaledBy(x: d.scale, y: d.scale).translatedBy(x: -W / 2, y: -H / 2)
+                : .identity
+            if look.fit == .blurFill, let blurred = blurredImage(d.index, d.img) {
+                let s = max(W / Double(blurred.width), H / Double(blurred.height))
+                let bw = Double(blurred.width) * s, bh = Double(blurred.height) * s
+                let back = CIImage(cgImage: blurred)
+                    .transformed(by: CGAffineTransform(scaleX: s, y: s).concatenating(CGAffineTransform(translationX: (W - bw) / 2, y: (H - bh) / 2)))
+                out = faded(back.transformed(by: t), d.alpha).composited(over: out)
+                let dim = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0.25)).cropped(to: canvas)
+                out = faded(dim.transformed(by: t), d.alpha).composited(over: out)
+            }
+            let iw = Double(d.img.width), ih = Double(d.img.height)
+            let s = look.fit == .fill ? max(W / iw, H / ih) : min(W / iw, H / ih)
+            let dw = iw * s, dh = ih * s
+            let fit = CGRect(x: (W - dw) / 2, y: (H - dh) / 2, width: dw, height: dh)
+            var dest = fit
+            if kb {
+                let r = SlideshowMath.kenBurnsRect(progress: d.progress, index: d.index)
+                let fw = dw / r.width, fh = dh / r.height
+                dest = CGRect(x: fit.minX - r.x * fw, y: fit.minY - (1 - r.y - r.height) * fh, width: fw, height: fh)
+            }
+            let photo = CIImage(cgImage: d.img)
+                .transformed(by: CGAffineTransform(scaleX: dest.width / iw, y: dest.height / ih)
+                    .concatenating(CGAffineTransform(translationX: dest.minX, y: dest.minY)))
+                .cropped(to: fit.intersection(canvas))
+            out = faded(photo.transformed(by: t), d.alpha).composited(over: out)
+        }
+        Self.ci.render(out.cropped(to: canvas), to: pb, bounds: canvas, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+    }
+
+    /// Core Graphics path for the Polaroid and rounded frames (shadows, tilt, rounded clip).
+    private func renderCPU(_ draws: [PhotoDraw], into pb: CVPixelBuffer, look: SlideshowLook, background bg: NSColor) {
+        let w = outputSize.width, h = outputSize.height
+        CVPixelBufferLockBaseAddress(pb, [])
+        defer { CVPixelBufferUnlockBaseAddress(pb, []) }
+        guard let ctx = CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8,
+                                  bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return }
+        ctx.setFillColor(bg.cgColor)
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.interpolationQuality = kb ? .medium : .high
+        let W = Double(w), H = Double(h)
+        /// Draws one photo with the look's fit and frame; `dx` shifts it (slide), `scale`
+        /// grows it about the centre (zoom-fade).
+        func drawPhoto(_ img: CGImage, alpha: Double, index: Int, progress: Double, dx: Double = 0, scale: Double = 1) {
+            guard alpha > 0.001 else { return }
+            ctx.saveGState()
+            ctx.setAlpha(CGFloat(alpha))
+            if dx != 0 || scale != 1 {
+                ctx.translateBy(x: CGFloat(W / 2 + dx), y: CGFloat(H / 2))
+                ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
+                ctx.translateBy(x: CGFloat(-W / 2), y: CGFloat(-H / 2))
+            }
+            // Area the photo may use.
+            var area = CGRect(x: 0, y: 0, width: W, height: H)
+            switch look.frame {
+            case .none: break
+            case .polaroid: area = area.insetBy(dx: W * 0.16, dy: H * 0.14)
+            case .rounded: area = area.insetBy(dx: W * 0.06, dy: H * 0.06)
+            }
+            // A framed photo always fits inside its frame (fill and blurred fill only apply without a frame).
+            let iw = Double(img.width), ih = Double(img.height)
+            let s = min(area.width / iw, area.height / ih)
+            let dw = iw * s, dh = ih * s
+            let fit = CGRect(x: area.midX - dw / 2, y: area.midY - dh / 2, width: dw, height: dh)
+            let visible = fit.intersection(area)
+            switch look.frame {
+            case .polaroid:
+                // Slight tilt per photo, white border with a deeper bottom edge.
+                let tilt = (index % 2 == 0 ? 1.0 : -1.0) * (1.2 + Double(index % 3) * 0.6) * .pi / 180
+                ctx.translateBy(x: visible.midX, y: visible.midY)
+                ctx.rotate(by: CGFloat(tilt))
+                ctx.translateBy(x: -visible.midX, y: -visible.midY)
+                let b = min(dw, dh) * 0.04
+                let card = CGRect(x: visible.minX - b, y: visible.minY - b * 4, width: visible.width + 2 * b, height: visible.height + b * 5)
+                ctx.setShadow(offset: CGSize(width: 0, height: -H * 0.01), blur: CGFloat(H * 0.03),
+                              color: NSColor.black.withAlphaComponent(0.6).cgColor)
+                ctx.setFillColor(NSColor(white: 0.97, alpha: 1).cgColor)
+                ctx.fill(card)
+                ctx.setShadow(offset: .zero, blur: 0, color: nil)
+            case .rounded:
+                let r = min(visible.width, visible.height) * 0.04
+                ctx.setShadow(offset: CGSize(width: 0, height: -H * 0.008), blur: CGFloat(H * 0.03),
+                              color: NSColor.black.withAlphaComponent(0.55).cgColor)
+                ctx.setFillColor(bg.cgColor)
+                ctx.addPath(CGPath(roundedRect: visible, cornerWidth: r, cornerHeight: r, transform: nil)); ctx.fillPath()
+                ctx.setShadow(offset: .zero, blur: 0, color: nil)
+                ctx.addPath(CGPath(roundedRect: visible, cornerWidth: r, cornerHeight: r, transform: nil)); ctx.clip()
+            case .none:
+                break
+            }
+            ctx.clip(to: visible)
+            if kb {
+                // Draw the whole photo enlarged so that the Ken Burns crop fills the photo area.
+                let r = SlideshowMath.kenBurnsRect(progress: progress, index: index)
+                let fw = dw / r.width, fh = dh / r.height
+                ctx.draw(img, in: CGRect(x: fit.minX - r.x * fw, y: fit.minY - (1 - r.y - r.height) * fh, width: fw, height: fh))
+            } else {
+                ctx.draw(img, in: fit)
+            }
+            ctx.restoreGState()
+        }
+        for d in draws { drawPhoto(d.img, alpha: d.alpha, index: d.index, progress: d.progress, dx: d.dx, scale: d.scale) }
     }
 
     private func setStatus(_ s: SourceStatus) {
