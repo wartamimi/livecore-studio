@@ -2024,3 +2024,6 @@
 "inputs.edit" = "Edit…";
 "transport.play" = "Play";
 "transport.pause" = "Pause";
+"top.render_help" = "GPU %@ ms and render CPU %@ ms per frame (average)";
+"recprofile.share_stream" = "Use the stream encoder while streaming";
+"recprofile.share_stream_help" = "While the stream is on, the recording takes the stream's H.264 instead of encoding Program a second time: less encoder load, same quality and bitrate as the stream. Without a stream it records with the settings below.";

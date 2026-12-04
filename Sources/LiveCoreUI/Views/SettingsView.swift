@@ -343,7 +343,7 @@ struct SettingsView: View {
 
     private var recordTab: some View {
         Form {
-            RecordingProfileForm(settings: $draft.recording, output: draft.output)
+            RecordingProfileForm(settings: $draft.recording, output: draft.output, canShareStream: true)
             Toggle(L10n.t("recprofile.multitrack"), isOn: Binding(get: { draft.recording.multitrackAudio == true },
                                                                    set: { draft.recording.multitrackAudio = $0 ? true : nil }))
                 .help(L10n.t("recprofile.multitrack_help"))

@@ -205,11 +205,14 @@ public final class ProductionEngine {
         droppedRenderFrames.add(n); cause.add(n)
     }
     let gpuMsAverage = AtomicFloat(0)
+    let renderCPUMsAverage = AtomicFloat(0)
     let renderedFrames = AtomicCounter()
     var lastFPSSample: (time: Double, frames: UInt64) = (0, 0)
 
     struct Outputs {
         var streamEncoder: H264Encoder?
+        /// Set while RECORD takes the stream's H.264 (0.81.0); stays alive if the stream ends first.
+        var recordEncoder: H264Encoder?
         var recording = false
         var replay = false
         /// MultiCorder: one recorder per ISO input while it runs.
@@ -431,6 +434,12 @@ public final class ProductionEngine {
         }
         lastFrameIndex = index
         let frameHost = clockStart + Double(index) / fps
+        // CPU time of this tick (0.81.0), shown next to the GPU time so tuning starts from numbers.
+        defer {
+            let ms = Float((HostClock.now() - now) * 1000)
+            let avg = renderCPUMsAverage.value
+            renderCPUMsAverage.value = avg == 0 ? ms : avg * 0.95 + ms * 0.05
+        }
 
         // Snapshot control state and advance transitions.
         var events: [SwitcherEvent] = []
@@ -499,7 +508,8 @@ public final class ProductionEngine {
             guard let program = result.program else { self.countDrop(self.droppedFailed, now: now); return }
             let outs = self.outputs.current
             outs.streamEncoder?.encode(program, pts: pts)
-            if outs.recording { self.recorder.append(video: program, pts: pts) }
+            if let r = outs.recordEncoder, r !== outs.streamEncoder { r.encode(program, pts: pts) }
+            if outs.recording && outs.recordEncoder == nil { self.recorder.append(video: program, pts: pts) }
             for (id, r) in outs.iso { if let pb = result.extra[id] { r.append(video: pb, pts: pts) } }
             if outs.replay { self.replay.append(program, hostTime: pts.seconds) }
             self.outputFrameHandler?(OutputFrames(program: program, preview: result.fullPreview, inputs: result.extra, pts: pts))
@@ -535,7 +545,7 @@ public final class ProductionEngine {
         let frames = renderedFrames.value
         let fps = lastFPSSample.time > 0 ? Double(frames - lastFPSSample.frames) / max(now - lastFPSSample.time, 0.001) : 0
         lastFPSSample = (now, frames)
-        return performance.sample(gpuFrameMs: Double(gpuMsAverage.value), renderFPS: fps, dropped: droppedRenderFrames.value)
+        return performance.sample(gpuFrameMs: Double(gpuMsAverage.value), renderCPUMs: Double(renderCPUMsAverage.value), renderFPS: fps, dropped: droppedRenderFrames.value)
     }
 }
 

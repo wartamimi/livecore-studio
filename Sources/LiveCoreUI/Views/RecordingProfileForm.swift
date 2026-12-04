@@ -12,6 +12,8 @@ struct RecordingProfileForm: View {
     let output: OutputFormat
     /// Files written at once with these settings (MultiCorder: one per chosen input).
     var files = 1
+    /// Main recorder only: offer to take the stream's H.264 (0.81.0).
+    var canShareStream = false
 
     var body: some View {
         LabeledContent(L10n.t("record.folder")) {
@@ -37,6 +39,11 @@ struct RecordingProfileForm: View {
         .disabled(settings.videoCodec.isProRes || settings.pcmAudio == true)
         if settings.effectiveContainer != settings.container {
             Text(L10n.t("recprofile.mov_forced")).font(.caption).foregroundStyle(Theme.textDim)
+        }
+        if canShareStream && settings.videoCodec == .h264 {
+            Toggle(L10n.t("recprofile.share_stream"), isOn: Binding(get: { settings.shareStreamEncoder == true },
+                                                                    set: { settings.shareStreamEncoder = $0 }))
+                .help(L10n.t("recprofile.share_stream_help"))
         }
         if settings.videoCodec.usesBitrate {
             Stepper(value: Binding(get: { settings.bitrateKbps / 1000 }, set: { settings.bitrateKbps = $0 * 1000 }),

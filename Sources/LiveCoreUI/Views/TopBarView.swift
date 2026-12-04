@@ -138,6 +138,8 @@ struct PerformanceReadouts: View {
              warn: model.performance.cpuPercentOfMachine > 70, alert: model.performance.cpuPercentOfMachine > 90)
         stat(L10n.t("top.gpu"), String(format: "%.1f ms", model.performance.gpuFrameMs),
              warn: model.performance.gpuFrameMs > 1000 / Double(max(model.settings.output.frameRate, 1)) * 0.8)
+            .help(L10n.f("top.render_help", String(format: "%.1f", model.performance.gpuFrameMs),
+                         String(format: "%.1f", model.performance.renderCPUMs)))
         stat(L10n.t("top.mem"), String(format: "%.0f MB", model.performance.memoryMB), warn: false)
     }
 

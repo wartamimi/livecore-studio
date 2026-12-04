@@ -2024,3 +2024,6 @@
 "inputs.edit" = "Edit…";
 "transport.play" = "Putar";
 "transport.pause" = "Jeda";
+"top.render_help" = "GPU %@ ms dan CPU render %@ ms per frame (rata-rata)";
+"recprofile.share_stream" = "Pakai encoder stream saat streaming";
+"recprofile.share_stream_help" = "Selama stream berjalan, rekaman memakai H.264 dari stream, jadi Program tidak di-encode dua kali: beban encoder lebih ringan, kualitas dan bitrate sama dengan stream. Tanpa stream, rekaman memakai pengaturan di bawah.";
