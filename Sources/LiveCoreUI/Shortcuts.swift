@@ -208,7 +208,7 @@ struct ShortcutSettingsView: View {
             Spacer()
             Button { recording == a ? stopRecording() : startRecording(a) } label: {
                 Text(recording == a ? L10n.t("shortcut.press_key") : (map.combo(for: a)?.display ?? "—"))
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(.system(size: Theme.sizeM, weight: .semibold, design: .monospaced))
                     .frame(minWidth: 110)
                     .padding(.vertical, 3)
                     .background(recording == a ? Theme.accent.opacity(0.35) : Theme.panelRaised)

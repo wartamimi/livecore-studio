@@ -34,6 +34,21 @@ enum Theme {
     static let radiusS: CGFloat = 4
     static let radiusM: CGFloat = 8
     static let radiusL: CGFloat = 12
+    /// Type scale (0.81.0): four sizes for all UI text, 10 pt the smallest so labels stay readable in a
+    /// dark venue. `sizeMicro` is only for the dB marks beside the mixer meters.
+    static let sizeMicro: CGFloat = 8
+    static let sizeXS: CGFloat = 10
+    static let sizeS: CGFloat = 11
+    static let sizeM: CGFloat = 13
+    static let sizeL: CGFloat = 15
+    static let fontXS = Font.system(size: sizeXS)
+    static let fontS = Font.system(size: sizeS)
+    static let fontM = Font.system(size: sizeM)
+    static let fontL = Font.system(size: sizeL)
+    /// AI Assistant accent (button and chat window share it).
+    static let aiGradient = LinearGradient(colors: [Color(red: 0.55, green: 0.36, blue: 1), Color(red: 0.2, green: 0.6, blue: 1),
+                                                    Color(red: 1, green: 0.45, blue: 0.6)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
     /// One short ease for state changes (tally, selection, hover, docks), so the UI moves the same way everywhere.
     static let motion = Animation.easeOut(duration: 0.18)
 }
@@ -102,7 +117,7 @@ struct ThemePalette {
         background = base.0; panel = base.1; panelRaised = base.2; panelHover = base.3
         border = Color.white.opacity(a.theme == .contrast ? 0.35 : (a.theme == .oled || a.theme == .studio ? 0.10 : 0.08))
         text = Color.white.opacity(a.theme == .contrast ? 1 : 0.93)
-        textDim = Color.white.opacity(a.theme == .contrast ? 0.78 : 0.58)
+        textDim = Color.white.opacity(a.theme == .contrast ? 0.78 : 0.66)  // 0.66 since 0.81.0 (was 0.58): readable in a dark venue
         switch a.accent {
         case .theme: accent = base.4
         case .blue: accent = rgb(0.25, 0.55, 1.0)
@@ -162,7 +177,7 @@ struct SectionHeader: View {
     let title: String
     var body: some View {
         Text(title.uppercased())
-            .font(.system(size: 10, weight: .bold))
+            .font(.system(size: Theme.sizeXS, weight: .bold))
             .foregroundStyle(Theme.textDim)
             .tracking(1.1)
     }
@@ -193,7 +208,7 @@ private struct StudioButtonBody: View {
         let fill: Color = active ? color : (pressed ? color.opacity(0.7) : (lit ? Theme.panelHover : Theme.panelRaised))
         let edge: Color = active ? color : (lit ? Color.white.opacity(0.25) : Theme.border)
         configuration.label
-            .font(.system(size: 13, weight: .bold))
+            .font(.system(size: Theme.sizeM, weight: .bold))
             // Always one line ("FULLSCREEN" must not wrap); shrinks a little instead.
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -210,6 +225,27 @@ private struct StudioButtonBody: View {
             .onHover { hovering = $0 }
     }
 }
+/// One warning look everywhere (0.81.0): amber icon and text on a light amber card.
+struct WarningNote<Trailing: View>: View {
+    let text: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
+            Text(text).font(Theme.fontS).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            trailing
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(Theme.warning.opacity(0.12)))
+    }
+}
+
+extension WarningNote where Trailing == EmptyView {
+    init(text: String) { self.init(text: text) { EmptyView() } }
+}
+
 /// Empty panel (0.78.0): an icon, one line on what goes here and the action that fills it.
 struct EmptyState<Actions: View>: View {
     let symbol: String
@@ -219,7 +255,7 @@ struct EmptyState<Actions: View>: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(Theme.textDim)
-            Text(text).font(.system(size: 12)).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
+            Text(text).font(Theme.fontM).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             actions
         }
         .padding(16)

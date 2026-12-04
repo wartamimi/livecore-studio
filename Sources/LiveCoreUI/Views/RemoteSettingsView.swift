@@ -30,7 +30,7 @@ struct RemoteSettingsView: View {
                 HStack {
                     Text("PIN")
                     Text(showPIN ? model.remotePIN : String(repeating: "•", count: model.remotePIN.count))
-                        .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                        .font(.system(size: Theme.sizeL, weight: .semibold).monospacedDigit())
                         .textSelection(.enabled)
                     Button { showPIN.toggle() } label: { Image(systemName: showPIN ? "eye.slash" : "eye") }
                         .buttonStyle(.borderless)
@@ -46,7 +46,7 @@ struct RemoteSettingsView: View {
                     }
                     ForEach(model.remoteURLs, id: \.self) { url in
                         HStack {
-                            Text(url).font(.system(size: 13).monospaced()).textSelection(.enabled)
+                            Text(url).font(.system(size: Theme.sizeM).monospaced()).textSelection(.enabled)
                             Button { copy(url) } label: { Image(systemName: "doc.on.doc") }
                                 .buttonStyle(.borderless).help(L10n.t("remote.copy"))
                         }
@@ -101,7 +101,7 @@ struct RemoteOnlineSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Divider()
-            Text(L10n.t("remote.online")).font(.system(size: 12, weight: .semibold))
+            Text(L10n.t("remote.online")).font(.system(size: Theme.sizeM, weight: .semibold))
             Text(L10n.t("remote.online_about"))
                 .font(.caption).foregroundStyle(Theme.textDim)
             if !tunnel.isInstalled {
@@ -119,7 +119,7 @@ struct RemoteOnlineSection: View {
             }
             if let u = tunnel.url {
                 HStack {
-                    Text(u).font(.system(size: 12).monospaced()).textSelection(.enabled)
+                    Text(u).font(.system(size: Theme.sizeM).monospaced()).textSelection(.enabled)
                     Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(u, forType: .string) } label: {
                         Image(systemName: "doc.on.doc")
                     }.buttonStyle(.borderless)

@@ -70,7 +70,7 @@ struct IconChip: View {
 
     var body: some View {
         Image(systemName: icon)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: Theme.sizeL, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 30, height: 30)
             .background(color.opacity(0.16))
@@ -102,7 +102,7 @@ struct TallyBadge: View {
 
     var body: some View {
         Text("\(number)")
-            .font(.system(size: 11, weight: .heavy).monospacedDigit())
+            .font(.system(size: Theme.sizeS, weight: .heavy).monospacedDigit())
             .foregroundStyle(Color.white)
             .padding(.horizontal, 6).padding(.vertical, 1)
             .background(color ?? Color.black.opacity(0.6))
@@ -124,11 +124,11 @@ struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: Theme.sizeM, weight: .semibold))
                     .frame(width: 24, height: 24)
                     .background(Color.white.opacity(selected ? 0.22 : 0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
+                Text(title).font(.system(size: Theme.sizeM, weight: selected ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 7).padding(.vertical, 5)

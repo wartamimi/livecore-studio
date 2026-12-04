@@ -42,7 +42,7 @@ struct OutputDockView: View {
                     // Icon only on narrow windows, like the top bar.
                     Label(L10n.t("dock.add_input"), systemImage: "plus.circle.fill")
                         .labelStyle(AdaptiveLabelStyle(iconOnly: compactStats))
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: Theme.sizeM, weight: .bold))
                         .lineLimit(1)
                 }
                 .menuStyle(.borderlessButton)
@@ -61,7 +61,7 @@ struct OutputDockView: View {
                        help: L10n.t("lock.dock_help"))
             group {
                 Live(model.live) {
-                    mainButton(L10n.t("dock.record"), icon: model.isRecording ? "stop.circle.fill" : "record.circle",
+                    mainButton(L10n.t("dock.record"), compact: compactStats, icon: model.isRecording ? "stop.circle.fill" : "record.circle",
                                status: recordStatus, color: Theme.program, active: model.isRecording) {
                         model.requestToggleRecord()
                     }
@@ -76,7 +76,7 @@ struct OutputDockView: View {
                 }
             }
             group {
-                mainButton("MULTICORDER", icon: model.isMultiCorderRunning ? "stop.circle.fill" : "square.grid.2x2",
+                mainButton(L10n.t("dock.multicorder"), compact: compactStats, icon: model.isMultiCorderRunning ? "stop.circle.fill" : "square.grid.2x2",
                            status: L10n.t("multicorder.button_help") + "\n" + multiCorderStatus,
                            color: Theme.program, active: model.isMultiCorderRunning) {
                     model.requestToggleMultiCorder()
@@ -91,11 +91,16 @@ struct OutputDockView: View {
                 }
             }
             group {
-                mainButton(L10n.t("dock.stream"), icon: "dot.radiowaves.left.and.right",
+                mainButton(L10n.t("dock.stream"), compact: compactStats, icon: "dot.radiowaves.left.and.right",
                            status: streamStatus, color: Theme.program, active: model.isStreamingActive) {
                     if !model.isStreamingActive && model.readyDestinationCount == 0 { openSettings(1) } else { model.requestToggleStream() }
                 }
                 .disabled(model.streamLocked)
+                // Pre-flight beside STREAM (0.81.0): a pre-show step, no longer a Settings page.
+                Button { model.showPreflight = true } label: { Image(systemName: "checklist") }
+                    .buttonStyle(StudioButtonStyle())
+                    .frame(width: 36)
+                    .help(L10n.t("preflight.menu"))
                 gear($showStream, help: L10n.t("dock.stream_settings")) {
                     VStack(alignment: .leading, spacing: 10) {
                         StreamDetails()
@@ -106,7 +111,7 @@ struct OutputDockView: View {
             }
             // OUTPUTS (fullscreen / external) moved here from the top bar where PHOTO was (0.49.0);
             // Screenshot / Grab as Still are on the Program monitor's right-click menu.
-            mainButton(L10n.t("outputs.button"), icon: "square.stack.3d.up", status: L10n.t("outputs.help"),
+            mainButton(L10n.t("outputs.button"), compact: compactStats, icon: "square.stack.3d.up", status: L10n.t("outputs.help"),
                        color: Theme.accent, active: false) { model.showOutputsPanel = true }
                 .padding(.leading, 4)
             Spacer(minLength: 0)
@@ -117,12 +122,13 @@ struct OutputDockView: View {
 
     /// RECORD / ISOCORDER / STREAM / EXTERNAL. The status (time, size, destinations) is in the
     /// tooltip and in the ⚙ panel, so the dock itself stays uncluttered.
-    private func mainButton(_ title: String, icon: String, status: String, color: Color, active: Bool,
+    /// Narrow windows (0.81.0): icon only, so nothing is pushed off the dock; the name stays in the tooltip.
+    private func mainButton(_ title: String, compact: Bool, icon: String, status: String, color: Color, active: Bool,
                             action: @escaping () -> Void) -> some View {
-        Button(action: action) { Label(title, systemImage: icon) }
+        Button(action: action) { Label(title, systemImage: icon).labelStyle(AdaptiveLabelStyle(iconOnly: compact)) }
             .buttonStyle(StudioButtonStyle(color: color, active: active))
-            .frame(width: Self.buttonWidth)
-            .help(status)
+            .frame(width: compact ? 48 : Self.buttonWidth)
+            .help(compact ? title + "\n" + status : status)
     }
 
     /// Button and ⚙ with room between them, then a divider before the next group.
@@ -184,7 +190,7 @@ struct ExternalSettingsView: View {
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 ForEach(1...OutputRouting.count, id: \.self) { i in
                     GridRow {
-                        Text(L10n.f("output.title", i)).font(.system(size: 11, weight: .bold))
+                        Text(L10n.f("output.title", i)).font(.system(size: Theme.sizeS, weight: .bold))
                         Picker("", selection: Binding(get: { model.outputRouting.slot(i).source },
                                                       set: { model.setOutputSource(i, $0) })) {
                             Text(L10n.t("monitor.program")).tag(OutputSource.program)
@@ -200,7 +206,7 @@ struct ExternalSettingsView: View {
                         if let fs = model.outputFullscreens[i] { FullscreenButton(output: fs, compact: true) }
                         Toggle(L10n.t("output.ndi"), isOn: Binding(get: { model.outputRouting.slot(i).ndi },
                                                                    set: { model.setOutputNDI(i, $0) }))
-                            .toggleStyle(.checkbox).font(.system(size: 11))
+                            .toggleStyle(.checkbox).font(Theme.fontS)
                             .disabled(!model.ndiAvailable && !model.outputRouting.slot(i).ndi)
                             .help(L10n.f("output.ndi_help", OutputRouting.ndiName(i)))
                         VStack(alignment: .leading, spacing: 1) {
@@ -211,11 +217,11 @@ struct ExternalSettingsView: View {
             }
             if !model.externalActive {
                 Label(L10n.t("output.external_off_hint"), systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11)).foregroundStyle(Theme.warning)
+                    .font(Theme.fontS).foregroundStyle(Theme.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ndiSection
-            Text(L10n.t("output.obs_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("output.obs_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { model.refreshExternalStatus() }
@@ -225,30 +231,30 @@ struct ExternalSettingsView: View {
     @ViewBuilder private var ndiSection: some View {
         if model.ndiAvailable {
             Label(L10n.t("output.ndi_zoom_hint"), systemImage: "video.fill")
-                .font(.system(size: 11)).foregroundStyle(Theme.text)
+                .font(Theme.fontS).foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let v = NDIRuntime.version {
-                Text(L10n.f("output.ndi_runtime", v)).font(.system(size: 9)).foregroundStyle(Theme.textDim).lineLimit(1)
+                Text(L10n.f("output.ndi_runtime", v)).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Label(L10n.t("output.ndi_missing"), systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11)).foregroundStyle(Theme.warning)
+                    .font(Theme.fontS).foregroundStyle(Theme.warning)
                     .fixedSize(horizontal: false, vertical: true)
-                Link(L10n.t("output.ndi_download"), destination: NDIRuntime.downloadURL).font(.system(size: 11))
+                Link(L10n.t("output.ndi_download"), destination: NDIRuntime.downloadURL).font(Theme.fontS)
             }
         }
-        Text(L10n.t("output.ndi_trademark")).font(.system(size: 9)).foregroundStyle(Theme.textDim)
+        Text(L10n.t("output.ndi_trademark")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
     }
 
     /// Whether this output's NDI source is offered, and how many receivers take it.
     @ViewBuilder private func ndiState(_ i: Int) -> some View {
         if let n = model.ndiStatus[i] {
             Text(n > 0 ? L10n.f("output.ndi_connected", n) : L10n.t("output.ndi_waiting"))
-                .font(.system(size: 10)).foregroundStyle(n > 0 ? Theme.preview : Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(n > 0 ? Theme.preview : Theme.textDim)
         } else if model.outputRouting.slot(i).ndi {
             Text(model.ndiAvailable ? L10n.t("output.ndi_off_external") : L10n.t("output.ndi_no_runtime"))
-                .font(.system(size: 10)).foregroundStyle(model.ndiAvailable ? Theme.textDim : Theme.warning)
+                .font(Theme.fontXS).foregroundStyle(model.ndiAvailable ? Theme.textDim : Theme.warning)
         }
     }
 
@@ -276,7 +282,7 @@ struct NotRecordingBadge: View {
         // 4 updates a second are enough for a 2 s blink (was 10, 0.48.0).
         TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
             Text(L10n.t("record.not_recording"))
-                .font(.system(size: 13, weight: .heavy)).tracking(1)
+                .font(.system(size: Theme.sizeM, weight: .heavy)).tracking(1)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10).padding(.vertical, 3)
                 .background(Theme.program)

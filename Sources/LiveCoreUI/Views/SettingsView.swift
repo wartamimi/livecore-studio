@@ -26,19 +26,25 @@ struct SettingsView: View {
     @State private var canvasLines = 1080
     @State private var customWidth = 1920
     @State private var customHeight = 1080
-    /// Tab shown first (6 Canvas, 0 Output, 1 Stream, 2 Record, ..., 7 Remote, 8 MultiCorder, 9 Pre-flight).
+    /// Tab shown first (6 Canvas, 0 Output, 1 Stream, 2 Record, ..., 7 Remote, 8 MultiCorder).
     var initialTab = 0
 
     init(initialTab: Int = 0) { self.initialTab = initialTab }
 
-    static var sections: [(tag: Int, title: String, icon: String)] {
-        [(12, L10n.t("appearance.title"), "paintpalette"),
-         (6, L10n.t("canvas.title"), "rectangle.dashed"), (0, L10n.t("settings.output"), "display"),
-         (1, L10n.t("stream.title"), "dot.radiowaves.left.and.right"), (2, L10n.t("record.title"), "record.circle"),
-         (8, "MultiCorder", "square.grid.2x2"), (3, L10n.t("audio.title"), "speaker.wave.2"),
-         (4, L10n.t("settings.shortcuts"), "keyboard"), (5, "MIDI", "pianokeys"), (7, "Remote", "iphone"),
-         (9, L10n.t("preflight.button"), "checklist"), (10, L10n.t("settings.language"), "globe"),
-         (11, "Security", "lock")]
+    typealias Section = (tag: Int, title: String, icon: String)
+    /// Grouped side list (0.81.0): Production, Broadcast, Control, App. Pre-flight moved to the bottom dock.
+    static var groups: [(title: String, sections: [Section])] {
+        [(L10n.t("settings.group.production"), [(6, L10n.t("canvas.title"), "rectangle.dashed"),
+                                                (0, L10n.t("settings.output"), "display"),
+                                                (3, L10n.t("audio.title"), "speaker.wave.2")]),
+         (L10n.t("settings.group.broadcast"), [(1, L10n.t("stream.title"), "dot.radiowaves.left.and.right"),
+                                               (2, L10n.t("record.title"), "record.circle"),
+                                               (8, "MultiCorder", "square.grid.2x2")]),
+         (L10n.t("settings.group.control"), [(4, L10n.t("settings.shortcuts"), "keyboard"), (5, "MIDI", "pianokeys"),
+                                             (7, L10n.t("settings.remote"), "iphone")]),
+         (L10n.t("settings.group.app"), [(12, L10n.t("appearance.title"), "paintpalette"),
+                                         (10, L10n.t("settings.language"), "globe"),
+                                         (11, L10n.t("settings.security"), "lock")])]
     }
 
     var body: some View {
@@ -47,8 +53,12 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 ScrollView {
                     VStack(spacing: 3) {
-                        ForEach(Self.sections, id: \.tag) { s in
-                            SidebarRow(title: s.title, icon: s.icon, selected: tab == s.tag) { tab = s.tag }
+                        ForEach(Self.groups, id: \.title) { g in
+                            Text(g.title.uppercased()).font(Theme.fontXS.weight(.bold)).foregroundStyle(Theme.textDim)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6).padding(.leading, 4)
+                            ForEach(g.sections, id: \.tag) { s in
+                                SidebarRow(title: s.title, icon: s.icon, selected: tab == s.tag) { tab = s.tag }
+                            }
                         }
                     }
                     .padding(8)
@@ -65,7 +75,6 @@ struct SettingsView: View {
                     case 4: shortcutTab
                     case 5: MIDISettingsView()
                     case 7: RemoteSettingsView()
-                    case 9: PreflightSheet(embedded: true)
                     case 10: languageTab
                     case 11: SecretStorageSettings()
                     case 12: AppearanceSettingsView()
@@ -164,7 +173,7 @@ struct SettingsView: View {
                 HStack(alignment: .center, spacing: 14) {
                     canvasPreview
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(draft.output.label).font(.system(size: 13, weight: .semibold).monospacedDigit())
+                        Text(draft.output.label).font(.system(size: Theme.sizeM, weight: .semibold).monospacedDigit())
                         Text(L10n.t("canvas.help_\(canvasMode.rawValue)")).font(.caption).foregroundStyle(Theme.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -479,7 +488,7 @@ struct MIDISettingsView: View {
                             Button(L10n.t("settings.cancel")) { model.midiLearning = nil }
                         } else {
                             Text(model.midiMap.trigger(for: a)?.description ?? "—")
-                                .font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.textDim)
+                                .font(.system(size: Theme.sizeS).monospacedDigit()).foregroundStyle(Theme.textDim)
                             Button(L10n.t("midi.learn")) { model.midiLearning = a }
                             Button {
                                 model.midiMap.clear(a)

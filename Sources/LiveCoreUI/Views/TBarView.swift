@@ -23,7 +23,7 @@ struct TBarControl: View {
         VStack(spacing: 3) {
             lever
             Text("\(Int((progress * 100).rounded()))%")
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                .font(.system(size: Theme.sizeM, weight: .bold, design: .monospaced))
                 .foregroundStyle(lit ? Theme.accent : Theme.textDim)
         }
         .help(L10n.t("tbar.help"))

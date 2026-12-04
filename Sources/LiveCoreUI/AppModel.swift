@@ -95,6 +95,10 @@ public final class AppModel: ObservableObject {
 
     // Project
     @Published public internal(set) var projectURL: URL?
+    /// The project has changes that are not saved yet (checked every 5 s, 0.81.0).
+    @Published public internal(set) var projectEdited = false
+    var savedProject: Data?
+    var editedTimer: Timer?
 
     // Outputs
     @Published public var settings = ProductionSettings()

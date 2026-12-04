@@ -114,13 +114,13 @@ struct LiveCallSheet: View {
         }()
         return HStack(spacing: 6) {
             Circle().fill(color).frame(width: 9, height: 9)
-            Text(text).font(.system(size: 12, weight: .semibold))
+            Text(text).font(.system(size: Theme.sizeM, weight: .semibold))
         }
     }
 
     private func linkRow(_ s: String) -> some View {
         HStack {
-            Text(s).font(.system(size: 11).monospaced()).textSelection(.enabled).lineLimit(2)
+            Text(s).font(.system(size: Theme.sizeS).monospaced()).textSelection(.enabled).lineLimit(2)
             Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s, forType: .string) } label: {
                 Image(systemName: "doc.on.doc")
             }.buttonStyle(.borderless).help(L10n.t("lcslive.copy"))

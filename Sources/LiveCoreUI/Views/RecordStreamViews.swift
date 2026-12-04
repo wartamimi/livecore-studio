@@ -14,7 +14,7 @@ struct ReplaySection: View {
     @ViewBuilder private var content: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
-                Text(L10n.t("replay.title").uppercased()).font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("replay.title").uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.textDim)
                 Spacer(minLength: 0)
                 Toggle(L10n.t("replay.buffer"), isOn: Binding(get: { model.replayEnabled }, set: { model.setReplayEnabled($0) }))
                     .toggleStyle(.switch).controlSize(.mini).labelsHidden()
@@ -24,7 +24,7 @@ struct ReplaySection: View {
                 HStack(spacing: 3) {
                     ForEach(ReplayIndex.lengths, id: \.self) { sec in
                         Button("\(Int(sec))s") { model.replayLast(sec) }
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(size: Theme.sizeXS, weight: .bold))
                             .buttonStyle(.bordered).controlSize(.small)
                             .disabled(model.replayAvailable < 1)
                             .help(L10n.f("replay.last", Int(sec)))
@@ -44,7 +44,7 @@ struct ReplaySection: View {
                     }
                 }
                 Text(L10n.f("replay.available", Int(model.replayAvailable)))
-                    .font(.system(size: 9).monospacedDigit()).foregroundStyle(Theme.textDim)
+                    .font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
             }
         }
     }
@@ -62,9 +62,9 @@ struct StreamDetails: View {
             ForEach(destinationRows, id: \.id) { row in
                 HStack(spacing: 6) {
                     Circle().fill(color(row.stats)).frame(width: 7, height: 7)
-                    Text(row.name).font(.system(size: 11)).lineLimit(1)
+                    Text(row.name).font(Theme.fontS).lineLimit(1)
                     Spacer()
-                    Text(row.detail).font(.system(size: 10).monospacedDigit()).foregroundStyle(row.warn ? Theme.warning : Theme.textDim)
+                    Text(row.detail).font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(row.warn ? Theme.warning : Theme.textDim)
                         .lineLimit(1).truncationMode(.tail)
                 }
             }
@@ -84,7 +84,7 @@ struct StreamDetails: View {
                 GridRow { label("Encoder"); value(s.encoderHardware ? L10n.t("stream.encoder_hw") : L10n.t("stream.encoder_sw")) }
             }
         case let .failed(reason):
-            Text(reason).font(.system(size: 11)).foregroundStyle(Theme.warning).fixedSize(horizontal: false, vertical: true)
+            Text(reason).font(Theme.fontS).foregroundStyle(Theme.warning).fixedSize(horizontal: false, vertical: true)
         default:
             EmptyView()
         }
@@ -139,8 +139,8 @@ struct StreamDetails: View {
         }
     }
 
-    private func label(_ s: String) -> some View { Text(s).font(.system(size: 10)).foregroundStyle(Theme.textDim) }
-    private func value(_ s: String) -> some View { Text(s).font(.system(size: 11).monospacedDigit()) }
+    private func label(_ s: String) -> some View { Text(s).font(Theme.fontXS).foregroundStyle(Theme.textDim) }
+    private func value(_ s: String) -> some View { Text(s).font(.system(size: Theme.sizeS).monospacedDigit()) }
 }
 
 /// Padlock next to Stream / Record: while locked the button cannot start or stop anything.
@@ -165,33 +165,33 @@ struct RecordDetails: View {
     @ViewBuilder private var content: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionHeader(title: L10n.t("record.title"))
-            Text(folderLabel).font(.system(size: 11)).foregroundStyle(Theme.textDim).lineLimit(1).truncationMode(.head)
+            Text(folderLabel).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1).truncationMode(.head)
             Picker(L10n.t("record.reminder"), selection: $reminder) {
                 ForEach(RecordReminderMode.allCases, id: \.self) { m in Text(L10n.t("record.reminder." + m.rawValue)).tag(m.rawValue) }
             }
-            .font(.system(size: 11))
+            .font(Theme.fontS)
             .help(L10n.t("record.reminder_help"))
             Toggle(L10n.t("record.with_stream"), isOn: $model.recordWithStream)
-                .toggleStyle(.checkbox).font(.system(size: 11))
+                .toggleStyle(.checkbox).font(Theme.fontS)
                 .help(L10n.t("record.with_stream_help"))
             if let snap = model.lastSnapshotURL {
                 Button(L10n.f("snapshot.saved", snap.lastPathComponent)) { NSWorkspace.shared.activateFileViewerSelecting([snap]) }
-                    .buttonStyle(.link).font(.system(size: 10)).lineLimit(1)
+                    .buttonStyle(.link).font(Theme.fontXS).lineLimit(1)
             }
             switch model.recordStats.state {
             case let .recording(url):
-                Text(url.lastPathComponent).font(.system(size: 10)).lineLimit(1)
+                Text(url.lastPathComponent).font(Theme.fontXS).lineLimit(1)
                 Text("\(formatDuration(model.recordStats.duration)) · \(ByteCountFormatter.string(fromByteCount: model.recordStats.fileBytes, countStyle: .file)) · \(L10n.t("record.free")) \(ByteCountFormatter.string(fromByteCount: model.recordStats.freeBytes, countStyle: .file))")
-                    .font(.system(size: 10).monospacedDigit()).foregroundStyle(Theme.textDim)
+                    .font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
                 if model.recordStats.droppedVideoFrames > 0 {
-                    Text("\(model.recordStats.droppedVideoFrames) frames dropped by writer").font(.system(size: 10)).foregroundStyle(Theme.warning)
+                    Text("\(model.recordStats.droppedVideoFrames) frames dropped by writer").font(Theme.fontXS).foregroundStyle(Theme.warning)
                 }
             case let .finished(url, bytes):
-                Text(L10n.f("record.saved", url.lastPathComponent)).font(.system(size: 10)).lineLimit(2)
-                Text(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.f("record.saved", url.lastPathComponent)).font(Theme.fontXS).lineLimit(2)
+                Text(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 Button(L10n.t("record.reveal")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }.buttonStyle(.link)
             case let .failed(msg):
-                Text(msg).font(.system(size: 11)).foregroundStyle(Theme.warning).fixedSize(horizontal: false, vertical: true)
+                Text(msg).font(Theme.fontS).foregroundStyle(Theme.warning).fixedSize(horizontal: false, vertical: true)
             case .finishing:
                 ProgressView().controlSize(.small)
             case .idle:
@@ -215,7 +215,7 @@ struct MultiCorderDetails: View {
             SectionHeader(title: "MultiCorder")
             let p = model.settings.multiCorderRecording
             Text("\(p.videoCodec.label)\(p.videoCodec.usesBitrate ? " · \(p.bitrateKbps / 1000) Mbps" : "") · \(p.effectiveContainer.rawValue.uppercased()) · \(model.settings.output.size.width)×\(model.settings.output.size.height) \(model.settings.output.frameRate) fps")
-                .font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             ForEach(model.inputs) { i in
                 let on = model.multiCorder.contains(i.id)
                 HStack(spacing: 6) {
@@ -225,7 +225,7 @@ struct MultiCorderDetails: View {
                             Text("\(i.number)  \(i.name)").lineLimit(1)
                         }
                     }
-                    .toggleStyle(.checkbox).font(.system(size: 11))
+                    .toggleStyle(.checkbox).font(Theme.fontS)
                     .disabled(model.isMultiCorderRunning || (!on && model.multiCorder.isFull))
                     Spacer(minLength: 4)
                     if on {
@@ -243,13 +243,13 @@ struct MultiCorderDetails: View {
                 }
             }
             if model.inputs.isEmpty {
-                Text(L10n.t("multicorder.no_inputs")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("multicorder.no_inputs")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
-            Text(L10n.f("multicorder.help", MultiCorderConfig.maxInputs)).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.f("multicorder.help", MultiCorderConfig.maxInputs)).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             Text(L10n.f("recprofile.estimate", p.gigabytesPerHour(output: model.settings.output, files: model.multiCorder.inputs.count),
                         model.multiCorder.inputs.count))
-                .font(.system(size: 10).monospacedDigit()).foregroundStyle(Theme.textDim)
+                .font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
             ForEach(model.isoFiles) { f in isoRow(f.input, f.stats) }
         }
     }
@@ -277,7 +277,7 @@ struct MultiCorderDetails: View {
                 EmptyView()
             }
         }
-        .font(.system(size: 10).monospacedDigit())
+        .font(.system(size: Theme.sizeXS).monospacedDigit())
     }
 }
 /// Transparent click target that tells a primary click from a secondary one (two-finger click

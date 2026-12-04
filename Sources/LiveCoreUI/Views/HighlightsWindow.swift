@@ -19,7 +19,7 @@ struct HighlightsWindow: View {
                 Button(L10n.t("highlights.open")) { model.openHighlightRecording() }
             }
             if let s = model.highlightSession {
-                Text(s.recording.lastPathComponent).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.middle)
+                Text(s.recording.lastPathComponent).font(.system(size: Theme.sizeM, weight: .semibold)).lineLimit(1).truncationMode(.middle)
                 marksList(s)
                 settings
                 footer(s)
@@ -93,7 +93,7 @@ struct HighlightsWindow: View {
                 Toggle(L10n.t("highlights.separate"), isOn: $model.highlightSettings.separateClips).gridCellColumns(2)
             }
         }
-        .font(.system(size: 12))
+        .font(Theme.fontM)
     }
 
     private func footer(_ s: HighlightSession) -> some View {
@@ -102,11 +102,11 @@ struct HighlightsWindow: View {
         let total = HighlightPlan.totalDuration(HighlightPlan.timeline(ranges, crossfade: model.highlightSettings.crossfade))
         return HStack {
             Text(L10n.f("highlights.estimate", "\(ranges.count)", ClientPackage.timestamp(total)))
-                .font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                .font(Theme.fontS).foregroundStyle(Theme.textDim)
             Spacer()
             if let p = model.highlightProgress {
                 ProgressView().controlSize(.small)
-                Text(p).font(.system(size: 11))
+                Text(p).font(Theme.fontS)
             }
             Button(L10n.t("highlights.make")) { model.makeHighlightVideo() }
                 .keyboardShortcut(.defaultAction)

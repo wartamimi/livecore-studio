@@ -35,8 +35,7 @@ struct MacrosWindow: View {
             Button { selection = model.addMacro() } label: { Label(L10n.t("macro.new"), systemImage: "plus") }
             Toggle(L10n.t("macro.triggers_on"), isOn: $model.macroTriggersEnabled).toggleStyle(.switch).controlSize(.small)
             if model.macroTriggersTripped {
-                Label(L10n.t("macro.loop_stopped"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Button(L10n.t("macro.rearm")) { model.rearmMacroTriggers() }
+                WarningNote(text: L10n.t("macro.loop_stopped")) { Button(L10n.t("macro.rearm")) { model.rearmMacroTriggers() } }
             }
             Spacer()
             Button(L10n.t("macro.stop_all")) { model.stopAllMacros() }.disabled(model.runningMacros.isEmpty)
@@ -48,12 +47,12 @@ struct MacrosWindow: View {
         List(selection: $selection) {
             ForEach(Array(model.macroBook.macros.enumerated()), id: \.element.id) { k, m in
                 HStack(spacing: 6) {
-                    Text("M\(k + 1)").font(.system(size: 11, weight: .bold)).monospacedDigit()
+                    Text("M\(k + 1)").font(.system(size: Theme.sizeS, weight: .bold)).monospacedDigit()
                         .foregroundStyle(k < MacroBook.maxNumber ? Theme.text : Theme.textDim)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(m.name).lineLimit(1)
                         let trig = m.triggers.filter(\.enabled).count
-                        Text(L10n.f("macro.summary", m.steps.count, trig)).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                        Text(L10n.f("macro.summary", m.steps.count, trig)).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     }
                     Spacer()
                     let running = model.runningMacros.contains(m.id)
@@ -127,7 +126,7 @@ private struct MacroEditor: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(4)
                 }
-                Text(L10n.t("macro.help")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("macro.help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
@@ -234,7 +233,7 @@ private struct MacroEditor: View {
                 }
             } label: { Image(systemName: v.condition == nil ? "questionmark.diamond" : "questionmark.diamond.fill") }
                 .menuStyle(.borderlessButton).fixedSize().help(L10n.t("macro.cond.help"))
-            if !v.isComplete { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).help(L10n.t("macro.incomplete")) }
+            if !v.isComplete { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).help(L10n.t("macro.incomplete")) }
             Spacer()
             Button { move(k, -1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.borderless).disabled(k == 0)
             Button { move(k, 1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.borderless)
@@ -249,7 +248,7 @@ private struct MacroEditor: View {
                         inputPicker(Binding(get: { s.wrappedValue.condition?.input }, set: { s.wrappedValue.condition?.input = $0 }), allowAny: false)
                     }
                 }
-                .font(.system(size: 11))
+                .font(Theme.fontS)
                 .padding(.leading, 30)
             }
         }
@@ -290,7 +289,7 @@ private struct MacroEditor: View {
                 TextField("HH:mm", text: Binding(get: { v.time ?? "" }, set: { t.wrappedValue.time = $0 }))
                     .textFieldStyle(.roundedBorder).frame(width: 70)
                 if MacroTrigger.normalizedTime(v.time) == nil {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).help(L10n.t("macro.time_invalid"))
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).help(L10n.t("macro.time_invalid"))
                 }
             }
             Spacer()

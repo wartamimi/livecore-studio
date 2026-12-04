@@ -32,7 +32,7 @@ struct FrameSheet: View {
                             }
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
-                            Text(L10n.t("frametpl." + t.rawValue)).font(.system(size: 10, weight: design.template == t ? .bold : .regular))
+                            Text(L10n.t("frametpl." + t.rawValue)).font(.system(size: Theme.sizeXS, weight: design.template == t ? .bold : .regular))
                         }
                         .padding(4)
                         .background(design.template == t ? Theme.accent.opacity(0.25) : Color.clear)
@@ -70,7 +70,7 @@ struct FrameSheet: View {
                 colorPicker(L10n.t("frame.text"), \.textColor)
             }
             Toggle(L10n.t("frame.transparent"), isOn: $design.transparentBackground)
-            Text(L10n.t("frame.help")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("frame.help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()

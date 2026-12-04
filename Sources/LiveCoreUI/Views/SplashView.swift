@@ -50,7 +50,7 @@ struct SplashView: View {
                             .shadow(color: .red, radius: pulse ? 6 : 1)
                             .opacity(phase >= 4 ? 1 : 0)
                         Text("STUDIO")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: Theme.sizeM, weight: .semibold))
                             .tracking(phase >= 3 ? 9 : 2)
                             .foregroundStyle(Color.white.opacity(0.7))
                     }

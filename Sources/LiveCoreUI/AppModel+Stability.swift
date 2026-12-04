@@ -53,6 +53,22 @@ extension AppModel {
         let t = Timer(timeInterval: Self.autosaveInterval, repeats: true) { [weak self] _ in self?.autosaveNow() }
         RunLoop.main.add(t, forMode: .common)
         autosaveTimer = t
+        let d = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.checkProjectEdited() }
+        RunLoop.main.add(d, forMode: .common)
+        editedTimer = d
+    }
+
+    /// Unsaved-changes dot in the top bar (0.81.0): the project as it would be saved now, compared
+    /// with what was last opened or saved.
+    func checkProjectEdited() {
+        let edited = encodedProject(directory: projectURL?.deletingLastPathComponent()) != savedProject
+        if edited != projectEdited { projectEdited = edited }
+    }
+
+    /// The current production becomes the "saved" state (after open, new or save).
+    func markProjectSaved() {
+        savedProject = encodedProject(directory: projectURL?.deletingLastPathComponent())
+        projectEdited = false
     }
 
     /// Writes the current production to the autosave file (skipped when nothing changed).
@@ -77,6 +93,7 @@ extension AppModel {
 
     func endAutosaveSession() {
         autosaveTimer?.invalidate()
+        editedTimer?.invalidate()
         autosaveNow()
         autosave?.endSession()
         FileLog.shared.info("LiveCore Studio quit normally")

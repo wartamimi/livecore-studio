@@ -21,9 +21,7 @@ struct AIAgentWindow: View {
     @FocusState private var inputFocused: Bool
     @Environment(\.openWindow) private var openWindow
 
-    private static let gradient = LinearGradient(colors: [Color(red: 0.55, green: 0.36, blue: 1), Color(red: 0.2, green: 0.6, blue: 1),
-                                                          Color(red: 1, green: 0.45, blue: 0.6)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing)
+    private static let gradient = Theme.aiGradient
 
     var body: some View {
         VStack(spacing: 0) {
@@ -56,19 +54,19 @@ struct AIAgentWindow: View {
         HStack(spacing: 10) {
             ZStack {
                 Circle().fill(Self.gradient).frame(width: 30, height: 30)
-                Image(systemName: "sparkles").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "sparkles").font(.system(size: Theme.sizeL, weight: .bold)).foregroundStyle(.white)
                     .rotationEffect(.degrees(session.busy ? 360 : 0))
                     .animation(session.busy ? .linear(duration: 2).repeatForever(autoreverses: false) : .default, value: session.busy)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(L10n.t("ai.title")).font(.system(size: 14, weight: .bold))
+                Text(L10n.t("ai.title")).font(.system(size: Theme.sizeL, weight: .bold))
                 Text("\(provider.displayName) · \(modelID.isEmpty ? provider.defaultModel : modelID)" + (session.totalUsage.total > 0 ? " · Σ \(session.totalUsage.label)" : ""))
-                    .font(.system(size: 11)).foregroundStyle(Theme.textDim).lineLimit(1).truncationMode(.middle)
+                    .font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 8)
             if allowOutputs {
                 Label("Stream/Rec", systemImage: "dot.radiowaves.left.and.right")
-                    .font(.system(size: 10, weight: .semibold)).padding(.horizontal, 7).padding(.vertical, 3)
+                    .font(.system(size: Theme.sizeXS, weight: .semibold)).padding(.horizontal, 7).padding(.vertical, 3)
                     .background(Capsule().fill(Theme.program.opacity(0.25))).foregroundStyle(Theme.program)
                     .help(L10n.t("ai.allow_outputs"))
             }
@@ -81,7 +79,7 @@ struct AIAgentWindow: View {
 
     private func iconButton(_ name: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: name).font(.system(size: 13)).frame(width: 28, height: 28)
+            Image(systemName: name).font(Theme.fontM).frame(width: 28, height: 28)
                 .background(Circle().fill(Theme.panelRaised))
         }
         .buttonStyle(.plain).help(help)
@@ -183,7 +181,7 @@ struct AIAgentWindow: View {
         HStack {
             Button { withAnimation { session.regenerate() } } label: {
                 Label(L10n.t("ai.regenerate"), systemImage: "arrow.clockwise")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: Theme.sizeS, weight: .semibold))
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Capsule().strokeBorder(Self.gradient, lineWidth: 1.2))
             }
@@ -222,29 +220,29 @@ struct AIAgentWindow: View {
         case .user:
             HStack {
                 Spacer(minLength: 60)
-                Text(line.text).font(.system(size: 13)).foregroundStyle(.white).textSelection(.enabled)
+                Text(line.text).font(Theme.fontM).foregroundStyle(.white).textSelection(.enabled)
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.accent))
+                    .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.accent))
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .assistant:
             HStack(alignment: .top, spacing: 8) {
                 ZStack {
                     Circle().fill(Self.gradient).frame(width: 24, height: 24)
-                    Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "sparkles").font(.system(size: Theme.sizeS, weight: .bold)).foregroundStyle(.white)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(line.text).font(.system(size: 13)).textSelection(.enabled)
+                    Text(line.text).font(Theme.fontM).textSelection(.enabled)
                         .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panelRaised))
+                        .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
                         .fixedSize(horizontal: false, vertical: true)
                     // Ready answers: shown only under the newest answer, one tap sends it.
                     if !line.suggestions.isEmpty, line.id == session.lines.last(where: { $0.role == .assistant })?.id {
                         ForEach(Array(line.suggestions.enumerated()), id: \.offset) { k, sug in
                             Button { session.send(sug) } label: {
                                 HStack(spacing: 6) {
-                                    Image(systemName: k == 0 ? "sparkles" : "arrow.turn.down.right").font(.system(size: 10, weight: .bold))
-                                    Text(sug).font(.system(size: 12, weight: .medium)).multilineTextAlignment(.leading)
+                                    Image(systemName: k == 0 ? "sparkles" : "arrow.turn.down.right").font(.system(size: Theme.sizeXS, weight: .bold))
+                                    Text(sug).font(.system(size: Theme.sizeM, weight: .medium)).multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -261,15 +259,15 @@ struct AIAgentWindow: View {
             }
         case .action:
             HStack(spacing: 6) {
-                Image(systemName: "bolt.fill").font(.system(size: 10)).foregroundStyle(.yellow)
-                Text(line.text).font(.system(size: 11, design: .monospaced)).lineLimit(3).textSelection(.enabled)
+                Image(systemName: "bolt.fill").font(Theme.fontXS).foregroundStyle(.yellow)
+                Text(line.text).font(.system(size: Theme.sizeS, design: .monospaced)).lineLimit(3).textSelection(.enabled)
                 if let url = line.file {
                     Button { NSWorkspace.shared.activateFileViewerSelecting([url]) } label: {
-                        Label(L10n.t("ai.show_in_finder"), systemImage: "folder").font(.system(size: 10, weight: .semibold))
+                        Label(L10n.t("ai.show_in_finder"), systemImage: "folder").font(.system(size: Theme.sizeXS, weight: .semibold))
                     }
                     .buttonStyle(.plain).foregroundStyle(Theme.accent)
                     Button { NSWorkspace.shared.open(url) } label: {
-                        Label(L10n.t("ai.open_file"), systemImage: "arrow.up.forward.square").font(.system(size: 10, weight: .semibold))
+                        Label(L10n.t("ai.open_file"), systemImage: "arrow.up.forward.square").font(.system(size: Theme.sizeXS, weight: .semibold))
                     }
                     .buttonStyle(.plain).foregroundStyle(Theme.accent)
                 }
@@ -280,20 +278,13 @@ struct AIAgentWindow: View {
             .padding(.leading, 32)
         case .info:
             HStack(spacing: 4) {
-                Image(systemName: "gauge.with.dots.needle.33percent").font(.system(size: 9))
-                Text(line.text).font(.system(size: 10, design: .monospaced))
+                Image(systemName: "gauge.with.dots.needle.33percent").font(Theme.fontXS)
+                Text(line.text).font(.system(size: Theme.sizeXS, design: .monospaced))
             }
             .foregroundStyle(Theme.textDim)
             .padding(.leading, 32)
         case .error:
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text(line.text).font(.system(size: 12)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.orange.opacity(0.12)))
-            .padding(.leading, 32)
+            WarningNote(text: line.text).padding(.leading, 32)
         }
     }
 
@@ -310,7 +301,7 @@ struct AIAgentWindow: View {
             HStack(spacing: 6) {
                 ForEach(suggestions, id: \.1) { icon, text in
                     Button { command = text; inputFocused = true } label: {
-                        Label(text, systemImage: icon).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        Label(text, systemImage: icon).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1)
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .background(Capsule().fill(Theme.panelRaised))
                             .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
@@ -325,19 +316,19 @@ struct AIAgentWindow: View {
     private var inputBar: some View {
         HStack(spacing: 8) {
             TextField(L10n.t("ai.placeholder"), text: $command, axis: .vertical)
-                .textFieldStyle(.plain).font(.system(size: 13)).lineLimit(1...4)
+                .textFieldStyle(.plain).font(Theme.fontM).lineLimit(1...4)
                 .focused($inputFocused)
                 .onSubmit(send)
                 .disabled(session.busy)
             if session.busy {
                 Button { session.stop() } label: {
-                    Image(systemName: "stop.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "stop.fill").font(.system(size: Theme.sizeS, weight: .bold)).foregroundStyle(.white)
                         .frame(width: 28, height: 28).background(Circle().fill(Theme.program))
                 }
                 .buttonStyle(.plain).help(L10n.t("ai.stop"))
             } else {
                 Button(action: send) {
-                    Image(systemName: "arrow.up").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "arrow.up").font(.system(size: Theme.sizeM, weight: .bold)).foregroundStyle(.white)
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(canSend ? AnyShapeStyle(Self.gradient) : AnyShapeStyle(Theme.panelHover)))
                 }
@@ -346,8 +337,8 @@ struct AIAgentWindow: View {
             }
         }
         .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.panelRaised))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous)
             .stroke(inputFocused ? AnyShapeStyle(Self.gradient) : AnyShapeStyle(Theme.border), lineWidth: inputFocused ? 1.5 : 1))
         .padding(.horizontal, 12).padding(.bottom, 12)
         .animation(.easeInOut(duration: 0.15), value: inputFocused)
@@ -383,7 +374,7 @@ private struct ThinkingDots: View {
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panelRaised))
+            .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
             .padding(.leading, 32)
         }
     }

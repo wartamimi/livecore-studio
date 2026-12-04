@@ -52,7 +52,7 @@ struct NDIInputSheet: View {
                                         Text(L10n.f("ndi.signal_value", s.width, s.height, s.fps,
                                                     s.audioChannels > 0 ? "\(s.audioChannels) ch \(s.audioRate / 1000) kHz" : "—",
                                                     s.alpha ? "alpha" : ""))
-                                            .font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.textDim)
+                                            .font(.system(size: Theme.sizeS).monospacedDigit()).foregroundStyle(Theme.textDim)
                                     }
                                 }
                             }
@@ -60,7 +60,7 @@ struct NDIInputSheet: View {
                     }
                 }
                 .formStyle(.grouped)
-                Text(L10n.t("ndi.note")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("ndi.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -96,14 +96,14 @@ struct NDIInputSheet: View {
                 Image(systemName: selection == s ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right")
                     .foregroundStyle(selection == s ? Theme.accent : Theme.textDim)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(parts.name).font(.system(size: 12, weight: .semibold))
-                    Text(parts.machine).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                    Text(parts.name).font(.system(size: Theme.sizeM, weight: .semibold))
+                    Text(parts.machine).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 }
                 Spacer()
                 if let used {
-                    Text(L10n.f("inputs.in_use", used)).font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.warning)
+                    Text(L10n.f("inputs.in_use", used)).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.warning)
                 } else if own {
-                    Text(L10n.t("ndi.own_output")).font(.system(size: 10)).foregroundStyle(Theme.warning)
+                    Text(L10n.t("ndi.own_output")).font(Theme.fontXS).foregroundStyle(Theme.warning)
                 }
             }
             .contentShape(Rectangle())

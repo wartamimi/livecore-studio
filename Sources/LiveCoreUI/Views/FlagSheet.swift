@@ -94,7 +94,7 @@ struct FlagSheet: View {
                             if let img = FlagLibrary.thumbnail(f.code) {
                                 Image(nsImage: img).resizable().aspectRatio(contentMode: .fit).frame(height: 52)
                             }
-                            Text(f.name).font(.system(size: 10)).lineLimit(1)
+                            Text(f.name).font(Theme.fontXS).lineLimit(1)
                         }
                         .padding(4)
                         .frame(maxWidth: .infinity)

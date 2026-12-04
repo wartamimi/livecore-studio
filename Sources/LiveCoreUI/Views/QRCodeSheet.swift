@@ -68,17 +68,17 @@ struct QRCodeSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                     .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.border))
                     if let p = design.current.payload {
-                        Text(p).font(.system(size: 10, design: .monospaced)).foregroundStyle(Theme.textDim)
+                        Text(p).font(.system(size: Theme.sizeXS, design: .monospaced)).foregroundStyle(Theme.textDim)
                             .lineLimit(3).textSelection(.enabled)
                     } else if design.current.kind != .image {
-                        Text(L10n.t("qr.empty")).font(.system(size: 11)).foregroundStyle(.orange)
+                        Text(L10n.t("qr.empty")).font(Theme.fontS).foregroundStyle(Theme.warning)
                     }
-                    if let note { Text(note).font(.system(size: 11)).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true) }
+                    if let note { Text(note).font(Theme.fontS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true) }
                 }
                 .frame(width: 300)
             }
             HStack {
-                Text(L10n.t("qr.help")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("qr.help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(L10n.t("settings.cancel")) { dismiss() }
@@ -99,7 +99,7 @@ struct QRCodeSheet: View {
 
     private var itemList: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(L10n.t("qr.items")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("qr.items")).font(.system(size: Theme.sizeS, weight: .semibold)).foregroundStyle(Theme.textDim)
             List(selection: Binding(get: { design.selected }, set: { if let v = $0 { design.selected = v } })) {
                 ForEach(Array(design.items.enumerated()), id: \.offset) { i, it in
                     HStack(spacing: 6) {
@@ -213,7 +213,7 @@ struct QRCodeSheet: View {
 
     private func editor(_ text: Binding<String>, height: CGFloat = 70) -> some View {
         TextEditor(text: text)
-            .font(.system(size: 12))
+            .font(Theme.fontM)
             .frame(height: height)
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.border))
     }
@@ -221,7 +221,7 @@ struct QRCodeSheet: View {
     private func note(_ s: String) -> some View {
         GridRow {
             Text("")
-            Text(s).font(.system(size: 11)).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(s).font(Theme.fontS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -314,7 +314,7 @@ struct QRCodeSheet: View {
     private func colorPicker(_ label: String, _ kp: WritableKeyPath<QRStyle, ProjectColor>, opacity: Bool = false) -> some View {
         ColorPicker(label, selection: Binding(get: { Color(nsColor: design.style[keyPath: kp].nsColor) },
                                               set: { design.style[keyPath: kp] = ProjectColor(NSColor($0)) }), supportsOpacity: opacity)
-            .font(.system(size: 11))
+            .font(Theme.fontS)
     }
 
     // MARK: Show

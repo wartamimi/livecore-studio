@@ -98,7 +98,7 @@ struct RundownView: View {
                         .tint(model.rundownIndex == i ? .red : nil)
                 }
                 .padding(.vertical, 3)
-                .listRowBackground(model.rundownIndex == i ? Color.red.opacity(0.18) : Color.clear)
+                .listRowBackground(model.rundownIndex == i ? Theme.program.opacity(0.18) : Color.clear)
                 .tag(s.id)
             }
             .onMove { from, to in
@@ -140,7 +140,7 @@ struct RundownView: View {
     private func remainingColor(_ i: Int) -> Color {
         guard let start = model.rundownStart,
               let left = Rundown.remaining(segments[i], elapsed: Date().timeIntervalSince(start)) else { return .primary }
-        return left < 0 ? .red : left < 60 ? .orange : .primary
+        return left < 0 ? Theme.meterRed : left < 60 ? Theme.warning : .primary
     }
 
     // MARK: Editing

@@ -54,8 +54,8 @@ struct MissingFilesSheet: View {
             Image(systemName: found == nil ? "xmark.circle.fill" : "checkmark.circle.fill")
                 .foregroundStyle(found == nil ? Theme.program : Theme.preview)
             VStack(alignment: .leading, spacing: 2) {
-                Text((path as NSString).lastPathComponent).font(.system(size: 12, weight: .semibold))
-                Text(found ?? path).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text((path as NSString).lastPathComponent).font(.system(size: Theme.sizeM, weight: .semibold))
+                Text(found ?? path).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     .lineLimit(1).truncationMode(.middle)
             }
             Spacer()

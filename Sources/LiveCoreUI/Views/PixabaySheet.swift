@@ -122,12 +122,12 @@ struct PixabaySheet: View {
                 .frame(height: 96).frame(maxWidth: .infinity).clipped()
                 if h.isVideo {
                     Text(h.duration.map { TimerMath.duration(Double($0)) } ?? "▶")
-                        .font(.system(size: 10, weight: .bold).monospacedDigit())
+                        .font(.system(size: Theme.sizeXS, weight: .bold).monospacedDigit())
                         .padding(.horizontal, 4).background(.black.opacity(0.7)).foregroundStyle(.white).padding(4)
                 }
             }
-            Text(h.tags).font(.system(size: 10)).lineLimit(1)
-            Text("\(h.width)×\(h.height) · \(h.user)").font(.system(size: 9)).foregroundStyle(Theme.textDim).lineLimit(1)
+            Text(h.tags).font(Theme.fontXS).lineLimit(1)
+            Text("\(h.width)×\(h.height) · \(h.user)").font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
         }
         .padding(4)
         .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(isOn ? Theme.preview.opacity(0.25) : Color.clear))

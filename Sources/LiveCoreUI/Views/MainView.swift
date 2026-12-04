@@ -80,13 +80,8 @@ struct MainView: View {
         }
         .onChange(of: showSettings) { shown in if !shown { settingsTab = 6 } }
         .background(KeyboardShortcuts())
-        // Pre-flight lives in Settings (0.38.0); the menu command opens that tab.
-        .onChange(of: model.showPreflight) { show in
-            guard show else { return }
-            model.showPreflight = false
-            settingsTab = 9
-            showSettings = true
-        }
+        // Pre-flight is a pre-show step (0.81.0): its own dialog, opened from the bottom dock or ⇧⌘P.
+        .dialog(isPresented: $model.showPreflight, model) { PreflightSheet() }
         .onChange(of: model.openSettingsRequest) { open in
             guard open else { return }
             model.openSettingsRequest = false
@@ -242,9 +237,9 @@ struct DockBar: View {
             Group {
                 if axis == .vertical {
                     VStack(spacing: 8) {
-                        Image(systemName: "chevron.right.2").font(.system(size: 9, weight: .bold))
+                        Image(systemName: "chevron.right.2").font(.system(size: Theme.sizeXS, weight: .bold))
                         Text(title.uppercased())
-                            .font(.system(size: 10, weight: .semibold)).tracking(0.8)
+                            .font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
                             .fixedSize()
                             .rotationEffect(.degrees(90))
                             .frame(width: 14, height: 120)
@@ -255,8 +250,8 @@ struct DockBar: View {
                     .frame(maxHeight: .infinity)
                 } else {
                     HStack(spacing: 8) {
-                        Image(systemName: "chevron.down.2").font(.system(size: 9, weight: .bold))
-                        Text(title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(0.8)
+                        Image(systemName: "chevron.down.2").font(.system(size: Theme.sizeXS, weight: .bold))
+                        Text(title.uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
                         Spacer()
                     }
                     .padding(.horizontal, 8)
@@ -280,7 +275,7 @@ extension View {
         overlay(alignment: .top) {
             Button { withAnimation(Theme.motion) { minimize() } } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: Theme.sizeXS, weight: .bold))
                     .frame(width: 30, height: 11)
                     .background(Theme.panelRaised)
                     .clipShape(Capsule())
@@ -310,7 +305,7 @@ struct ToastView: View {
     var body: some View {
         if let t = model.toast {
             Label(t, systemImage: "checkmark.circle.fill")
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: Theme.sizeM, weight: .medium))
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background(Theme.panelRaised, in: Capsule())
                 .overlay(Capsule().strokeBorder(Theme.border))
@@ -330,7 +325,7 @@ struct ErrorBanner: View {
                 ForEach(model.errors) { e in
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
-                        Text(e.message).font(.system(size: 12)).lineLimit(3)
+                        Text(e.message).font(Theme.fontM).lineLimit(3)
                         Spacer()
                         Button(L10n.t("common.dismiss")) { model.dismissError(e) }.buttonStyle(.borderless)
                     }

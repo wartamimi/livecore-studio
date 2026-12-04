@@ -142,7 +142,7 @@ struct LayerDesignerCanvas: View {
                         if l.isHidden { Image(systemName: "eye.slash").fixedSize() }
                         Text("\(i + 1) \(name(l.source))").lineLimit(1).truncationMode(.tail)
                     }
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: Theme.sizeXS, weight: .bold))
                     .padding(.horizontal, 3).padding(.vertical, 1)
                     .background(Color.black.opacity(0.65))
                     .frame(maxWidth: max(f.width - (sel ? 22 : 4), 18), alignment: .leading)
@@ -290,7 +290,7 @@ struct LayerDesignerBar: View {
             Button { state.close() } label: { Image(systemName: "xmark.circle.fill") }
                 .buttonStyle(.borderless).help(L10n.t("designer.close"))
         }
-        .font(.system(size: 11))
+        .font(Theme.fontS)
         .padding(.horizontal, 4).padding(.top, 3)
     }
 
@@ -428,21 +428,21 @@ private struct LayerStylePopover: View {
                 }
             }
             Text(String(format: L10n.t("designer.crop_values"), st.crop.left * 100, st.crop.top * 100, st.crop.right * 100, st.crop.bottom * 100))
-                .font(.system(size: 10).monospacedDigit()).foregroundStyle(Theme.textDim)
+                .font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
             HStack {
                 Button(L10n.t("designer.crop_reset")) { resetCrop() }.disabled(st.crop.isNone)
                 Button(L10n.t("scene.style_reset")) { state.update(model, state.selected) { $0.style = nil } }
                     .disabled(state.selectedLayer?.style == nil)
             }
         }
-        .font(.system(size: 11))
+        .font(Theme.fontS)
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack(spacing: 4) {
             Text(title).frame(width: 70, alignment: .leading)
             SoftSlider(value: value, in: range)
-            Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: 10).monospacedDigit()).frame(width: 34, alignment: .trailing)
+            Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 34, alignment: .trailing)
         }
     }
 
