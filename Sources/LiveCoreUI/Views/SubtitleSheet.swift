@@ -118,7 +118,7 @@ struct SubtitleSheet: View {
                 Text("Custom vocabulary (names, places; one per line)").font(.caption.bold())
                 TextEditor(text: Binding(get: { adv.vocabulary.joined(separator: "\n") },
                                          set: { adv.vocabulary = $0.components(separatedBy: "\n") }))
-                    .font(.system(size: 12)).frame(height: 60)
+                    .font(Theme.fontM).frame(height: 60)
                 if provider == .apple {
                     Picker("Speech type", selection: $adv.appleTaskHint) {
                         Text("Unspecified").tag(TranscriptionAdvanced.TaskHint.unspecified)

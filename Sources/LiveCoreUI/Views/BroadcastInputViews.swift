@@ -43,7 +43,7 @@ struct SRTInputSheet: View {
                         if addresses.isEmpty { Text("srt://<IP>:\(c.port)").textSelection(.enabled) }
                         ForEach(addresses, id: \.self) { a in
                             HStack {
-                                Text(c.callerURL(host: a)).font(.system(size: 11).monospaced()).textSelection(.enabled)
+                                Text(c.callerURL(host: a)).font(.system(size: Theme.sizeS).monospaced()).textSelection(.enabled)
                                 Spacer()
                                 Button(L10n.t("srtin.copy")) {
                                     NSPasteboard.general.clearContents()
@@ -67,17 +67,17 @@ struct SRTInputSheet: View {
                                 }
                                 Text(L10n.f("srtin.stats", s.srt.rttMs, s.srt.latencyMs, s.srt.lostPackets, s.srt.recoveredPackets, s.srt.droppedPackets))
                             }
-                            .font(.system(size: 11).monospacedDigit())
+                            .font(.system(size: Theme.sizeS).monospacedDigit())
                             .foregroundStyle(Theme.textDim)
                         }
                     }
                 }
             }
             .formStyle(.grouped)
-            Text(L10n.t("srtin.note")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("srtin.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             if let msg = problem {
-                Text(msg).font(.system(size: 11)).foregroundStyle(Theme.warning)
+                Text(msg).font(Theme.fontS).foregroundStyle(Theme.warning)
             }
             HStack {
                 Spacer()
@@ -164,7 +164,7 @@ struct DeckLinkInputSheet: View {
                                         Text(L10n.f("decklink.signal", s.width, s.height, s.fps, s.rgb ? "RGB 4:4:4" : "YUV 4:2:2"))
                                     }
                                 }
-                                .font(.system(size: 11).monospacedDigit())
+                                .font(.system(size: Theme.sizeS).monospacedDigit())
                                 .foregroundStyle(Theme.textDim)
                             }
                         }
@@ -172,7 +172,7 @@ struct DeckLinkInputSheet: View {
                 }
                 .formStyle(.grouped)
             }
-            Text(L10n.f("decklink.note", available ? DeckLinkRuntime.version : "—")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.f("decklink.note", available ? DeckLinkRuntime.version : "—")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()

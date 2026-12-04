@@ -215,7 +215,7 @@ struct MotionSection: View {
                 }
                 Button(L10n.t("motion.off")) { adjust.motion = InputMotion() }
             }
-            Text(L10n.t("motion.hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("motion.hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
     }
 }

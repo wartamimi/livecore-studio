@@ -153,7 +153,6 @@
 
 "browser.add" = "Web page (browser)…";
 "browser.title" = "Browser source";
-"browser.edit" = "Edit web page…";
 "browser.reload" = "Reload page";
 "browser.file" = "Local file…";
 "browser.size" = "Page size";
@@ -173,7 +172,6 @@
 "timer.start" = "Start timer";
 "timer.pause" = "Pause timer";
 "timer.reset" = "Reset timer";
-"timer.edit" = "Edit timer…";
 "snapshot.saved" = "Saved %@";
 
 "midi.stream" = "Start/stop stream";
@@ -348,7 +346,6 @@
 "ticker.pause" = "Pause";
 "ticker.resume" = "Resume";
 "ticker.restart" = "Restart from the right";
-"ticker.edit" = "Edit running text…";
 "slideshow.add" = "Photo slideshow…";
 "slideshow.title" = "Photo slideshow";
 "slideshow.pick_folder" = "Choose folder…";
@@ -357,7 +354,6 @@
 "slideshow.interval" = "Time per photo";
 "slideshow.fade" = "Cross-fade";
 "slideshow.loop" = "Loop";
-"slideshow.edit" = "Edit slideshow…";
 "ticker.from_file" = "From .txt file…";
 "ticker.file_hint" = "The text comes from the file (one item per line) and updates within about 2 seconds when the file is saved.";
 "slideshow.kenburns" = "Ken Burns (slow zoom and pan)";
@@ -533,7 +529,6 @@
 /* 0.29.0 — NDI inputs */
 "ndi.add" = "NDI® source…";
 "ndi.add_title" = "Add NDI® source";
-"lcslive.edit" = "LCS Live…";
 "lcslive.about" = "A remote guest joins from a web browser (phone or computer) with camera and microphone. Their picture and sound become this input and its own mixer channel. The guest sees the Program and hears a mix-minus (the show without their own voice). Media goes peer to peer over WebRTC.";
 "lcslive.online" = "Guest link (online, https)";
 "lcslive.online_start" = "Make online link";
@@ -792,7 +787,6 @@
 "presentation.live_help" = "PowerPoint plays this slide show in a window and the input captures it with its sound. Keep the window open (it may stay behind other windows).";
 "presentation.starting_live" = "Starting PowerPoint…";
 "frame.add" = "Camera frame…";
-"frame.edit" = "Edit frame…";
 "frame.add_title" = "New camera frame";
 "frame.edit_title" = "Edit camera frame";
 "frame.camera" = "Camera in the frame";
@@ -830,7 +824,6 @@
 "diagnostics.menu" = "Export Logs & Diagnostics…";
 "diagnostics.reveal_log" = "Show Log Folder";
 "diagnostics.failed" = "Could not export diagnostics: %@";
-"preflight.button" = "PRE-FLIGHT";
 "preflight.menu" = "Pre-flight Check…";
 "preflight.title" = "Pre-flight Check";
 "preflight.intro" = "Listens to the master for 3 seconds and tests a connection to each stream server. Nothing is sent live.";
@@ -925,7 +918,6 @@
 "inputs.media_group" = "Media";
 "inputs.graphics_group" = "Graphics";
 "inputs.other_group" = "Other";
-"titled.edit_menu" = "Edit Title…";
 "data.menu" = "Data Source (CSV / Sheets)…";
 "data.title" = "Title Data Source";
 "data.intro" = "Fill this title from a table: a CSV file, an Excel file (.xlsx, first sheet) or a Google Sheets link. Step through rows with Next / Previous, the Web Controller or Companion.";
@@ -1042,7 +1034,6 @@
 "rundown.delete" = "Delete";
 
 /* 0.43.0: AI, subtitles, client package */
-"subtitles.edit" = "Subtitle settings…";
 "subtitles.language" = "Language";
 "subtitles.allow_server" = "Allow Apple's servers when this Mac has no on-device model (needs internet)";
 "subtitles.font" = "Text size %@";
@@ -1415,7 +1406,6 @@
 "qr.add" = "QR Code";
 "qr.add_title" = "Add QR code";
 "qr.edit_title" = "Edit QR code";
-"qr.edit" = "Edit QR code…";
 "qr.show_item" = "Show item";
 "qr.on_air" = "Show / hide on Program";
 "qr.template" = "Start from";
@@ -1535,7 +1525,6 @@
 
 /* 0.59.0 Virtual Set */
 "vset.add" = "Virtual Set…";
-"vset.edit" = "Edit virtual set…";
 "vset.add_title" = "New virtual set";
 "vset.edit_title" = "Edit virtual set";
 "vset.talent" = "Talent %d";
@@ -1761,7 +1750,6 @@
 "mixer.unfold_inputs" = "Show the input strips";
 "mixer.inputs_folded" = "Inputs (%ld)";
 "project.recent_none" = "No recent projects";
-"top.file" = "File";
 "top.file_help" = "New, open, save projects and templates";
 "multiview.layout" = "Multiview layout";
 "multiview.layout.standard" = "Standard (Preview + Program, inputs below)";
@@ -2004,7 +1992,6 @@
 
 /* 0.79.0 Mix input */
 "mix.add" = "Mix (own Preview/Program)";
-"mix.open" = "Open Mix…";
 "mix.title" = "Mix";
 "mix.default_name" = "Mix %d";
 "mix.subtitle" = "Its own Preview and Program; click = Preview, double-click = Cut";
@@ -2021,3 +2008,22 @@
 "missing.search" = "Search Folder…";
 "missing.locate" = "Locate…";
 "missing.open" = "Open Project";
+
+/* 0.81.0 */
+"settings.group.production" = "Production";
+"settings.group.broadcast" = "Broadcast";
+"settings.group.control" = "Control";
+"settings.group.app" = "App";
+"settings.remote" = "Remote";
+"settings.security" = "Security";
+"menu.production" = "Production";
+"menu.tools" = "Tools";
+"dock.multicorder" = "MULTICORDER";
+"project.untitled" = "Untitled";
+"project.unsaved" = "Unsaved changes";
+"inputs.edit" = "Edit…";
+"transport.play" = "Play";
+"transport.pause" = "Pause";
+"top.render_help" = "GPU %@ ms and render CPU %@ ms per frame (average)";
+"recprofile.share_stream" = "Use the stream encoder while streaming";
+"recprofile.share_stream_help" = "While the stream is on, the recording takes the stream's H.264 instead of encoding Program a second time: less encoder load, same quality and bitrate as the stream. Without a stream it records with the settings below.";

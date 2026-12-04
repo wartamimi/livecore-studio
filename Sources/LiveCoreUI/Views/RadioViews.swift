@@ -23,7 +23,7 @@ struct RadioSearchSheet: View {
                 Text(L10n.t("radio.title")).font(.title2.bold())
                 Spacer()
             }
-            Text(L10n.t("radio.intro")).font(.system(size: 12)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("radio.intro")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 TextField(L10n.t("radio.name"), text: $name).onSubmit(search)
@@ -36,8 +36,8 @@ struct RadioSearchSheet: View {
             ZStack {
                 List(results, selection: $selection) { s in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(s.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                        Text(s.summary).font(.system(size: 10)).foregroundStyle(Theme.textDim).lineLimit(1)
+                        Text(s.name).font(.system(size: Theme.sizeM, weight: .semibold)).lineLimit(1)
+                        Text(s.summary).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
                     }
                     .tag(s.id)
                     .contentShape(Rectangle())
@@ -46,14 +46,14 @@ struct RadioSearchSheet: View {
                 if searching {
                     ProgressView().controlSize(.small)
                 } else if let message {
-                    Text(message).font(.system(size: 12)).foregroundStyle(Theme.textDim).multilineTextAlignment(.center).padding()
+                    Text(message).font(Theme.fontM).foregroundStyle(Theme.textDim).multilineTextAlignment(.center).padding()
                 }
             }
             .frame(minHeight: 280)
-            Text(L10n.t("radio.copyright")).font(.system(size: 10)).foregroundStyle(Theme.warning)
+            Text(L10n.t("radio.copyright")).font(Theme.fontXS).foregroundStyle(Theme.warning)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Text(L10n.t("radio.source")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("radio.source")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 Spacer()
                 Button(L10n.t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button(L10n.t("radio.add")) { if let s = results.first(where: { $0.id == selection }) { add(s) } }
@@ -98,14 +98,14 @@ struct RadioTransport: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(radio.nowPlaying ?? AppModel.radioStateText(radio.state))
-                .font(.system(size: 9)).lineLimit(1).truncationMode(.tail)
+                .font(Theme.fontXS).lineLimit(1).truncationMode(.tail)
                 .foregroundStyle(stateColor).frame(width: 84)
                 .help([radio.station.name, radio.station.summary, radio.nowPlaying, AppModel.radioStateText(radio.state)]
                     .compactMap { $0 }.joined(separator: "\n"))
             Button { radio.togglePlay() } label: {
                 Image(systemName: radio.isActive ? "stop.fill" : "play.fill")
             }
-            .buttonStyle(.borderless).font(.system(size: 10))
+            .buttonStyle(.borderless).font(Theme.fontXS)
             .help(radio.isActive ? L10n.t("radio.stop") : L10n.t("radio.play"))
         }
     }

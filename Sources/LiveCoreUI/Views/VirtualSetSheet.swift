@@ -81,14 +81,14 @@ struct VirtualSetSheet: View {
                         SoftSlider(value: $design.talentOffsetY, in: -0.3...0.3)
                     }
                 }
-                .font(.system(size: 12))
+                .font(Theme.fontM)
             }
             HStack(spacing: 14) {
                 Toggle(L10n.t("vset.desk_cut"), isOn: $design.deskCut)
                 Toggle(L10n.t("vset.auto_key"), isOn: $design.autoKey)
             }
-            .font(.system(size: 12))
-            Text(L10n.t("vset.help")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            .font(Theme.fontM)
+            Text(L10n.t("vset.help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
@@ -114,7 +114,7 @@ struct VirtualSetSheet: View {
                 }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
-                Text(L10n.t("vsettpl." + t.rawValue)).font(.system(size: 10, weight: design.template == t ? .bold : .regular)).lineLimit(1)
+                Text(L10n.t("vsettpl." + t.rawValue)).font(.system(size: Theme.sizeXS, weight: design.template == t ? .bold : .regular)).lineLimit(1)
             }
             .padding(4)
             .background(design.template == t ? Theme.accent.opacity(0.25) : Color.clear)

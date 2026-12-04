@@ -153,7 +153,6 @@
 
 "browser.add" = "Halaman web (browser)…";
 "browser.title" = "Browser source";
-"browser.edit" = "Ubah halaman web…";
 "browser.reload" = "Muat ulang halaman";
 "browser.file" = "File lokal…";
 "browser.size" = "Ukuran halaman";
@@ -173,7 +172,6 @@
 "timer.start" = "Mulai timer";
 "timer.pause" = "Jeda timer";
 "timer.reset" = "Reset timer";
-"timer.edit" = "Ubah timer…";
 "snapshot.saved" = "Tersimpan %@";
 
 "midi.stream" = "Mulai/hentikan stream";
@@ -348,7 +346,6 @@
 "ticker.pause" = "Jeda";
 "ticker.resume" = "Lanjutkan";
 "ticker.restart" = "Mulai lagi dari kanan";
-"ticker.edit" = "Ubah teks berjalan…";
 "slideshow.add" = "Slideshow foto…";
 "slideshow.title" = "Slideshow foto";
 "slideshow.pick_folder" = "Pilih folder…";
@@ -357,7 +354,6 @@
 "slideshow.interval" = "Durasi per foto";
 "slideshow.fade" = "Crossfade";
 "slideshow.loop" = "Ulang (loop)";
-"slideshow.edit" = "Ubah slideshow…";
 "ticker.from_file" = "Dari file .txt…";
 "ticker.file_hint" = "Teks diambil dari file (satu berita per baris) dan diperbarui sekitar 2 detik setelah file disimpan.";
 "slideshow.kenburns" = "Ken Burns (zoom & geser pelan)";
@@ -533,7 +529,6 @@
 /* 0.29.0 — NDI inputs */
 "ndi.add" = "Sumber NDI®…";
 "ndi.add_title" = "Tambah sumber NDI®";
-"lcslive.edit" = "LCS Live…";
 "lcslive.about" = "Tamu jarak jauh bergabung dari browser (HP atau komputer) dengan kamera dan mikrofon. Gambar dan suaranya menjadi input ini beserta kanal mixer sendiri. Tamu melihat Program dan mendengar mix-minus (acara tanpa suaranya sendiri). Media dikirim langsung (peer to peer) lewat WebRTC.";
 "lcslive.online" = "Link tamu (online, https)";
 "lcslive.online_start" = "Buat link online";
@@ -792,7 +787,6 @@
 "presentation.live_help" = "PowerPoint memutar slideshow ini di sebuah jendela dan input menangkapnya beserta suaranya. Biarkan jendelanya terbuka (boleh tertutup jendela lain).";
 "presentation.starting_live" = "Memulai PowerPoint…";
 "frame.add" = "Frame kamera…";
-"frame.edit" = "Ubah frame…";
 "frame.add_title" = "Frame kamera baru";
 "frame.edit_title" = "Ubah frame kamera";
 "frame.camera" = "Kamera di dalam frame";
@@ -830,7 +824,6 @@
 "diagnostics.menu" = "Ekspor Log & Diagnostik…";
 "diagnostics.reveal_log" = "Tampilkan Folder Log";
 "diagnostics.failed" = "Gagal mengekspor diagnostik: %@";
-"preflight.button" = "PRE-FLIGHT";
 "preflight.menu" = "Pemeriksaan Pre-flight…";
 "preflight.title" = "Pemeriksaan Pre-flight";
 "preflight.intro" = "Mendengarkan master selama 3 detik dan menguji koneksi ke setiap server stream. Tidak ada yang disiarkan.";
@@ -925,7 +918,6 @@
 "inputs.media_group" = "Media";
 "inputs.graphics_group" = "Grafis";
 "inputs.other_group" = "Lainnya";
-"titled.edit_menu" = "Edit Judul…";
 "data.menu" = "Sumber Data (CSV / Sheets)…";
 "data.title" = "Sumber Data Judul";
 "data.intro" = "Isi judul ini dari tabel: file CSV, file Excel (.xlsx, sheet pertama) atau tautan Google Sheets. Pindah baris dengan Berikutnya / Sebelumnya, Web Controller atau Companion.";
@@ -1042,7 +1034,6 @@
 "rundown.delete" = "Hapus";
 
 /* 0.43.0: AI, subtitles, client package */
-"subtitles.edit" = "Pengaturan subtitle…";
 "subtitles.language" = "Bahasa";
 "subtitles.allow_server" = "Izinkan server Apple bila Mac ini tidak punya model di perangkat (butuh internet)";
 "subtitles.font" = "Ukuran teks %@";
@@ -1415,7 +1406,6 @@
 "qr.add" = "Kode QR";
 "qr.add_title" = "Tambah kode QR";
 "qr.edit_title" = "Ubah kode QR";
-"qr.edit" = "Ubah kode QR…";
 "qr.show_item" = "Tampilkan item";
 "qr.on_air" = "Tampilkan / sembunyikan di Program";
 "qr.template" = "Mulai dari";
@@ -1535,7 +1525,6 @@
 
 /* 0.59.0 Virtual Set */
 "vset.add" = "Virtual Set…";
-"vset.edit" = "Edit virtual set…";
 "vset.add_title" = "Virtual set baru";
 "vset.edit_title" = "Edit virtual set";
 "vset.talent" = "Talent %d";
@@ -1761,7 +1750,6 @@
 "mixer.unfold_inputs" = "Tampilkan strip input";
 "mixer.inputs_folded" = "Input (%ld)";
 "project.recent_none" = "Belum ada proyek terakhir";
-"top.file" = "File";
 "top.file_help" = "Proyek baru, buka, simpan proyek dan template";
 "multiview.layout" = "Tata letak Multiview";
 "multiview.layout.standard" = "Standar (Preview + Program, input di bawah)";
@@ -2004,7 +1992,6 @@
 
 /* 0.79.0 Mix input */
 "mix.add" = "Mix (Preview/Program sendiri)";
-"mix.open" = "Buka Mix…";
 "mix.title" = "Mix";
 "mix.default_name" = "Mix %d";
 "mix.subtitle" = "Preview dan Program sendiri; klik = Preview, klik dua kali = Cut";
@@ -2021,3 +2008,22 @@
 "missing.search" = "Cari di Folder…";
 "missing.locate" = "Cari…";
 "missing.open" = "Buka Proyek";
+
+/* 0.81.0 */
+"settings.group.production" = "Produksi";
+"settings.group.broadcast" = "Siaran";
+"settings.group.control" = "Kontrol";
+"settings.group.app" = "Aplikasi";
+"settings.remote" = "Remote (HP)";
+"settings.security" = "Keamanan";
+"menu.production" = "Produksi";
+"menu.tools" = "Alat";
+"dock.multicorder" = "MULTICORDER";
+"project.untitled" = "Tanpa Judul";
+"project.unsaved" = "Ada perubahan yang belum disimpan";
+"inputs.edit" = "Edit…";
+"transport.play" = "Putar";
+"transport.pause" = "Jeda";
+"top.render_help" = "GPU %@ ms dan CPU render %@ ms per frame (rata-rata)";
+"recprofile.share_stream" = "Pakai encoder stream saat streaming";
+"recprofile.share_stream_help" = "Selama stream berjalan, rekaman memakai H.264 dari stream, jadi Program tidak di-encode dua kali: beban encoder lebih ringan, kualitas dan bitrate sama dengan stream. Tanpa stream, rekaman memakai pengaturan di bawah.";

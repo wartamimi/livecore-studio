@@ -25,8 +25,7 @@ public struct ShowAutomationWindow: View {
                     }
                 }
                 if let r = model.safeSlateReplaced {
-                    Label(L10n.f("slate.active", model.inputs.first { $0.id == r }?.name ?? "?"), systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                    WarningNote(text: L10n.f("slate.active", model.inputs.first { $0.id == r }?.name ?? "?"))
                 }
                 Text(L10n.t("slate.help")).font(.caption).foregroundStyle(Theme.textDim)
             } header: { Text(L10n.t("slate.title")) }

@@ -124,7 +124,7 @@ private struct TeleprompterBody: View {
     private var editor: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("prompter.edit_title")).font(.headline)
-            TextEditor(text: $p.script.text).font(.system(size: 14)).frame(minWidth: 560, minHeight: 360)
+            TextEditor(text: $p.script.text).font(Theme.fontL).frame(minWidth: 560, minHeight: 360)
             HStack {
                 Text(L10n.f("prompter.words", p.script.wordCount, Int((p.script.readingSeconds / 60).rounded(.up))))
                     .foregroundStyle(Theme.textDim)

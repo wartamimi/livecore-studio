@@ -32,6 +32,11 @@ public final class H264Encoder {
     public let frameRate: Int
     public private(set) var isHardwareAccelerated = false
     public var onFrame: ((EncodedFrame) -> Void)?
+    /// The encoded sample as VideoToolbox gave it (recording that shares this encoder, 0.81.0).
+    public var onSample: ((CMSampleBuffer) -> Void)?
+    /// Format of the last encoded frame (SPS/PPS), for a writer that appends these samples as-is.
+    public var formatDescription: CMFormatDescription? { format.read { $0 } }
+    private let format = Locked<CMFormatDescription?>(nil)
     public let encodedFrames = AtomicCounter()
     public let droppedFrames = AtomicCounter()
 
@@ -108,7 +113,9 @@ public final class H264Encoder {
             if status != noErr || flags.contains(.frameDropped) { self.droppedFrames.add(); return }
             guard let sample, let frame = Self.extract(sample) else { return }
             self.encodedFrames.add()
+            if let f = CMSampleBufferGetFormatDescription(sample) { self.format.mutate { $0 = f } }
             self.onFrame?(frame)
+            self.onSample?(sample)
         }
         if st != noErr { droppedFrames.add() }
     }

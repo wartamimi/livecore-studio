@@ -240,11 +240,15 @@ public struct RecordingSettings: Codable, Equatable, Sendable {
     public var pcmAudio: Bool?
     /// 0.71.0: every mixer channel also to its own WAV file (main recorder only).
     public var multitrackAudio: Bool?
+    /// 0.81.0 (main recorder only): while the stream is on, the recording takes the stream's H.264
+    /// instead of encoding Program a second time. Same quality and bitrate as the stream.
+    public var shareStreamEncoder: Bool?
     public init() {}
 
     public var videoCodec: RecordingCodec { codec ?? .h264 }
     public var keyframeInterval: Double { keyframeSeconds ?? 2 }
     public var bFrames: Bool { frameReordering ?? false }
+    public var sharesStreamEncoder: Bool { shareStreamEncoder == true && videoCodec == .h264 }
     public var audioKbps: Int { audioBitrateKbps ?? 192 }
     /// ProRes and PCM audio need MOV.
     public var effectiveContainer: RecordingContainer { videoCodec.isProRes || pcmAudio == true ? .mov : container }

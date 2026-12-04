@@ -59,7 +59,7 @@ struct MixSheet: View {
 
     private func monitor(_ label: String, _ id: InputID?, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 10, weight: .bold)).foregroundStyle(color)
+            Text(label).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(color)
             ZStack {
                 Color.black
                 if let id { PixelBufferView(feed: model.feed(for: id), transparent: true) }
@@ -73,7 +73,7 @@ struct MixSheet: View {
     private func inputButton(_ i: ProductionEngine.InputInfo) -> some View {
         let onProgram = state.program == i.id, onPreview = state.preview == i.id
         return Text("\(i.number)  \(i.name)")
-            .font(.system(size: 11, weight: .semibold)).lineLimit(1)
+            .font(.system(size: Theme.sizeS, weight: .semibold)).lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(onProgram ? Theme.program : onPreview ? Theme.preview : Theme.panelRaised)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))

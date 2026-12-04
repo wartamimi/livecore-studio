@@ -108,7 +108,8 @@ Diperbarui 2026-11-16 (0.78.0).
     File .txt dicek tiap ±2 s (bukan langsung). Feed RSS/Atom (0.19.0): hanya judul item (maks. 30), alamat http biasa
     diblokir macOS (App Transport Security) jadi pakai https; feed dengan encoding selain UTF-8 bisa tampil salah huruf;
     bila feed gagal, teks terakhir tetap berjalan dan dicoba lagi tiap 60 detik.
-52. **Slideshow foto**: crossfade digambar di CPU (30 fps); foto didekode satu langkah di depan, jadi melompat jauh
+52. **Slideshow foto**: sejak 0.81.0 foto tanpa bingkai (crossfade, slide, zoom, Ken Burns, blur) disusun di GPU
+    (Core Image/Metal); bingkai Polaroid dan rounded (bayangan, miring) masih digambar di CPU (30 fps); foto didekode satu langkah di depan, jadi melompat jauh
     dengan Berikut/Sebelumnya bisa menampilkan hitam sesaat untuk foto sangat besar. Folder dicek tiap 5 s sejak 0.18.0
     (hanya bila dipilih lewat "Pilih folder", tidak termasuk subfolder). Ken Burns digambar di CPU setiap frame (30 fps);
     pada Mac lama dengan output 1080p bisa memakai CPU cukup besar.
@@ -117,14 +118,17 @@ Diperbarui 2026-11-16 (0.78.0).
 54. **Dock playlist**: daftar diperbarui tiap 0,5 s; seret-urutkan nonaktif saat kolom cari terisi. Impor M3U hanya
     file lokal (URL stream http di M3U dilewati), dan file yang hilang dilewati dengan pesan.
 55. **4 output / EXTERNAL**: output yang memakai satu input atau Preview menambah satu render penuh resolusi output per
-    frame (hanya selama output itu dipakai: jendela/layar penuh terbuka atau Syphon nyala). Pengingat
+    frame (hanya selama output itu dipakai: jendela/layar penuh terbuka atau Syphon nyala). Sejak 0.81.0 output/ISO
+    yang gambarnya sama dengan Program (input itu sedang on air tanpa overlay/transisi) memakai gambar Program, dan
+    monitor Preview memakai Preview layar penuh bila ada, jadi tidak dirender dua kali. Pengingat
     NOT RECORDING hanya di monitor Program, tidak di Multiview atau output. Syphon: sumber di OBS bernama
     "LiveCore Studio – Output N"; bila tidak ada aplikasi yang menerima, tidak ada yang disalin. Jendela output
     dibuka kembali kosong sampai frame berikutnya. Sejak 0.23.0 server Syphon menyalin frame setiap frame walau belum
     ada aplikasi penerima (seperti server Syphon lain), sedikit menambah kerja GPU selama EXTERNAL nyala.
     OBS 32.0.x punya bug Syphon Client (gambar kosong untuk server yang IOSurface-nya tanpa format piksel); server
     LiveCore memberi format 32BGRA, tetapi bila OBS tetap kosong, coba versi OBS lain.
-56. **Dock bawah**: tidak bisa diperkecil (sesuai permintaan); di layar sempit tombol OUT 1–4 bisa terdorong ke kanan.
+56. **Dock bawah**: tidak bisa diperkecil (sesuai permintaan). Sejak 0.81.0 di jendela sempit RECORD, MULTICORDER,
+    STREAM dan OUTPUTS hanya ikon (nama di tooltip), jadi tidak ada tombol yang terdorong keluar.
 57. **Nomor overlay di kotak input**: overlay selalu layar penuh dengan fade (posisi diatur dari layer/scene inputnya).
     Satu kanal overlay hanya memegang satu input; menekan nomor yang sama di input lain memindahkan kanal itu.
 58. **Output NDI (0.24.0)**: butuh runtime NDI 5/6 dari NDI Tools atau NDI Runtime (LiveCore tidak menyertakannya);
@@ -257,3 +261,10 @@ Diperbarui 2026-11-16 (0.78.0).
 96. **Input SRT H.264 di CI (0.54.0)**: cek otomatis `macos-srt-input-check` masih menemukan error dekode H.264 lewat
     srt-live-transmit di Mac virtual CI (HEVC dan dekode dari file lolos; SRT dari Larix jalan di Mac pengguna). Langkah CI ini
     dilaporkan tanpa menggagalkan build sampai penyebabnya ketemu.
+97. **Rekam pakai encoder stream (0.81.0, opsi)**: hanya untuk RECORD utama dengan codec H.264, dan hanya bila stream
+    sudah berjalan saat RECORD dimulai; kualitas dan bitrate rekaman = stream. File dimulai di keyframe berikutnya
+    (paling lama 1 interval keyframe stream). Bila stream berhenti, rekaman jalan terus dengan encoder yang sama.
+98. **Animasi title per huruf (0.81.0)**: masih digambar di CPU 30×/dtk selama animasi masuk/keluar (beberapa detik).
+    Pindah ke GPU belum dikerjakan karena butuh renderer teks baru di Metal.
+99. **Timer render (0.81.0)**: satu tick per frame di tengah periode frame (sebelumnya 2× frame rate). Tick yang
+    terlambat lebih dari setengah frame dihitung sebagai dropped (late tick); perlu uji 2–4 jam di Mac.

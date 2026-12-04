@@ -232,7 +232,7 @@ struct TitleSheet: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
                 ForEach(galleryTabs, id: \.1) { tab, name in
                     Button { galleryTab = tab } label: {
-                        Text(name).font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(name).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity).padding(.vertical, 4)
                             .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous)
                                 .fill(galleryTab == tab ? Theme.accent : Color.white.opacity(0.07)))
@@ -298,7 +298,7 @@ struct TitleSheet: View {
                 }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
-                Text(name).font(.system(size: 10, weight: on ? .bold : .regular)).lineLimit(1)
+                Text(name).font(.system(size: Theme.sizeXS, weight: on ? .bold : .regular)).lineLimit(1)
             }
             .padding(4)
             .background(on ? Theme.accent.opacity(0.25) : Color.clear)
@@ -634,7 +634,7 @@ struct TitleSheet: View {
             content()
             Spacer(minLength: 0)
         }
-        .font(.system(size: 12))
+        .font(Theme.fontM)
     }
 
     private func slider(_ label: String, _ value: Binding<Double>, _ range: ClosedRange<Double>,
@@ -750,7 +750,7 @@ struct TickerEditorPanel: View {
     private var textTab: some View {
         Group {
             TextEditor(text: $config.text)
-                .font(.system(size: 13))
+                .font(Theme.fontM)
                 .frame(height: 110)
                 .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(0.4)))
                 .disabled(config.textFilePath != nil || !(config.feedURL ?? "").isEmpty)
@@ -767,7 +767,7 @@ struct TickerEditorPanel: View {
                 }
                 Spacer()
             }
-            Text(L10n.t(config.textFilePath == nil ? "ticker.text_hint" : "ticker.file_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t(config.textFilePath == nil ? "ticker.text_hint" : "ticker.file_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             HStack {
                 TextField(L10n.t("ticker.feed"), text: Binding(get: { config.feedURL ?? "" }, set: { config.feedURL = $0.isEmpty ? nil : $0 }),
                           prompt: Text("https://…/rss.xml"))
@@ -777,9 +777,9 @@ struct TickerEditorPanel: View {
                 ExperimentalTag()
             }
             if !(config.feedURL ?? "").isEmpty {
-                Text(L10n.t("ticker.feed_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("ticker.feed_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 if let id = editing, let st = model.tickerSource(id)?.feedStatus, !st.isEmpty {
-                    Text(st).font(.system(size: 10)).foregroundStyle(st.hasPrefix("Feed error") || st.hasPrefix("Invalid") ? Theme.warning : Theme.textDim)
+                    Text(st).font(Theme.fontXS).foregroundStyle(st.hasPrefix("Feed error") || st.hasPrefix("Invalid") ? Theme.warning : Theme.textDim)
                 }
             }
         }
@@ -909,7 +909,7 @@ struct TickerEditorPanel: View {
             content()
             Spacer(minLength: 0)
         }
-        .font(.system(size: 12))
+        .font(Theme.fontM)
     }
 
     private func slider(_ label: String, _ value: Binding<Double>, _ range: ClosedRange<Double>,

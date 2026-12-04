@@ -59,7 +59,7 @@ struct AudioMixerView: View {
                     DockBar(title: L10n.f("mixer.inputs_folded", model.audioChannels.count), axis: .vertical) { inputsFolded = false }
                     Spacer(minLength: 0)
                 } else if model.audioChannels.isEmpty {
-                    Text(L10n.t("audio.none")).font(.system(size: 12)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("audio.none")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView(.horizontal) {
@@ -98,14 +98,14 @@ struct ChannelStripView: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack(spacing: 2) {
-                if vm.isFileChannel { Image(systemName: "film").font(.system(size: 9)).help(L10n.t("audio.file")) }
-                if vm.isMusicChannel { Image(systemName: "music.note").font(.system(size: 9)).help(L10n.t("music.title")) }
-                if vm.isRadioChannel { Image(systemName: "antenna.radiowaves.left.and.right").font(.system(size: 9)).help(L10n.t("radio.title")) }
-                if model.tone(vm.id) != nil { Image(systemName: "waveform").font(.system(size: 9)).help(L10n.t("tone.name")) }
-                Text(vm.name).font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                if vm.isFileChannel { Image(systemName: "film").font(Theme.fontXS).help(L10n.t("audio.file")) }
+                if vm.isMusicChannel { Image(systemName: "music.note").font(Theme.fontXS).help(L10n.t("music.title")) }
+                if vm.isRadioChannel { Image(systemName: "antenna.radiowaves.left.and.right").font(Theme.fontXS).help(L10n.t("radio.title")) }
+                if model.tone(vm.id) != nil { Image(systemName: "waveform").font(Theme.fontXS).help(L10n.t("tone.name")) }
+                Text(vm.name).font(.system(size: Theme.sizeXS, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 Button { model.setAudioLock([vm], !vm.locked) } label: {
-                    Image(systemName: vm.locked ? "lock.fill" : "lock.open").font(.system(size: 10))
+                    Image(systemName: vm.locked ? "lock.fill" : "lock.open").font(Theme.fontXS)
                         .frame(width: 16, height: 16).contentShape(Rectangle())
                         .foregroundStyle(vm.locked ? Theme.warning : Theme.textDim)
                 }
@@ -113,7 +113,7 @@ struct ChannelStripView: View {
                 .help(vm.locked ? L10n.t("lock.unlock_audio") : L10n.t("lock.lock_audio"))
                 if hovering && !vm.locked {
                     Button { confirmClose = true } label: {
-                        Image(systemName: "xmark.circle.fill").font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                        Image(systemName: "xmark.circle.fill").font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     }
                     .buttonStyle(.plain)
                     .help(L10n.t("audio.close"))
@@ -125,7 +125,7 @@ struct ChannelStripView: View {
                 VerticalFader(value: $vm.fader).disabled(vm.locked)
             }
             .frame(height: compact ? 90 : 120)
-            Text(dbLabel).font(.system(size: 9).monospacedDigit()).foregroundStyle(Theme.textDim)
+            Text(dbLabel).font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
             HStack(spacing: 3) {
                 toggle(L10n.t("audio.mute"), $vm.muted, Theme.program)
                 toggle(L10n.t("audio.solo"), $vm.solo, Theme.warning)
@@ -160,7 +160,7 @@ struct ChannelStripView: View {
             Button { showDSP = true } label: {
                 Label(dspLabel, systemImage: "slider.horizontal.3").labelStyle(.titleAndIcon)
             }
-                .buttonStyle(.borderless).font(.system(size: 10))
+                .buttonStyle(.borderless).font(Theme.fontXS)
                 .help(L10n.t("audio.properties"))
                 .dialog(isPresented: $showDSP, model) {
                     AudioPropertiesSheet(vm: vm, meter: model.meters.meter(vm.id)).environmentObject(model.meters)
@@ -220,7 +220,7 @@ struct ChannelStripView: View {
                     Button((link == info.id ? "✓ " : "") + info.name) { model.setAFV(vm.id, input: info.id) }
                 }
             } label: {
-                Text("AFV").font(.system(size: 9, weight: .bold))
+                Text("AFV").font(.system(size: Theme.sizeXS, weight: .bold))
                     .frame(width: 26, height: 18)
                     .background(link != nil ? Theme.program : Theme.panel)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -244,7 +244,7 @@ struct ChannelStripView: View {
 
     private func toggle(_ label: String, _ b: Binding<Bool>, _ color: Color) -> some View {
         Button(label) { b.wrappedValue.toggle() }
-            .font(.system(size: 9, weight: .bold))
+            .font(.system(size: Theme.sizeXS, weight: .bold))
             .frame(width: 26, height: 18)
             .background(b.wrappedValue ? color : Theme.panel)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -259,7 +259,7 @@ struct MusicTransport: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text(player.currentTitle).font(.system(size: 9)).lineLimit(1).truncationMode(.middle)
+            Text(player.currentTitle).font(Theme.fontXS).lineLimit(1).truncationMode(.middle)
                 .foregroundStyle(Theme.textDim).frame(width: 84)
                 .help("\(player.index + 1)/\(player.tracks.count) · \(player.currentTitle)")
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
@@ -274,7 +274,7 @@ struct MusicTransport: View {
                 Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
                 Button { player.next() } label: { Image(systemName: "forward.fill") }
             }
-            .buttonStyle(.borderless).font(.system(size: 10))
+            .buttonStyle(.borderless).font(Theme.fontXS)
         }
     }
 }
@@ -398,7 +398,7 @@ struct AudioPropertiesSheet: View {
             LabeledContent(L10n.t("automix.group")) {
                 Text(model.audioChannels.filter(\.autoMix).map(\.name).joined(separator: ", ")).foregroundStyle(Theme.textDim)
             }
-            Text(L10n.t("automix.help")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("automix.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -413,7 +413,7 @@ struct AudioPropertiesSheet: View {
             row("Gain", $vm.gainDB, -24...24, "%+.0f dB")
             row("Pan", $vm.pan, -1...1, "%+.2f")
             row(L10n.t("audio.delay"), $vm.delayMs, 0...Double(ChannelStripDSP.maxDelayMs), "%.0f ms")
-            Text(L10n.t("audio.delay_help")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("audio.delay_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             if let t = model.tone(vm.id) { ToneControls(tone: t) }
             LabeledContent(L10n.t("audio.drift")) { Text(String(format: "%+.0f ppm", vm.channel.driftPPM.value)).monospacedDigit() }
             LabeledContent(L10n.t("audio.underruns")) { Text("\(vm.channel.underrunCount)").monospacedDigit() }
@@ -477,7 +477,7 @@ struct AudioPropertiesSheet: View {
             row("Ceiling", $vm.limiterCeiling, -20...0, "%.1f dB")
             row("Release", $vm.limiterRelease, 5...1000, "%.0f ms")
             LabeledContent(L10n.t("audio.gain_reduction")) { Text(String(format: "%.1f dB", level?.limiter ?? 0)).monospacedDigit() }
-            Text(L10n.t("audio.limiter_help")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("audio.limiter_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
     }
@@ -560,14 +560,14 @@ struct AuxStripView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(bus.name).font(.system(size: 10, weight: .heavy))
+            Text(bus.name).font(.system(size: Theme.sizeXS, weight: .heavy))
             HStack(spacing: 4) {
                 StereoMeter(source: .aux(bus.index))
                 VerticalFader(value: $bus.fader)
             }
             .frame(height: 120)
             Button(L10n.t("audio.mute")) { bus.muted.toggle() }
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: Theme.sizeXS, weight: .bold))
                 .frame(width: 34, height: 18)
                 .background(bus.muted ? Theme.program : Theme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -579,7 +579,7 @@ struct AuxStripView: View {
                     Button(d.name) { model.setAuxDevice(bus.index, uid: d.uid) }
                 }
             } label: {
-                Image(systemName: bus.deviceUID.isEmpty ? "speaker.slash" : "speaker.wave.2.fill").font(.system(size: 10))
+                Image(systemName: bus.deviceUID.isEmpty ? "speaker.slash" : "speaker.wave.2.fill").font(Theme.fontXS)
             }
             .menuStyle(.borderlessButton).fixedSize()
             .help(deviceName)
@@ -600,18 +600,18 @@ struct MasterStripView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(L10n.t("audio.master")).font(.system(size: 10, weight: .heavy))
+            Text(L10n.t("audio.master")).font(.system(size: Theme.sizeXS, weight: .heavy))
             HStack(spacing: 4) {
                 StereoMeter(source: .master)
                 VerticalFader(value: $model.masterFader)
             }
             .frame(height: 120)
             Toggle(L10n.t("audio.limiter"), isOn: $model.limiterEnabled)
-                .toggleStyle(.checkbox).font(.system(size: 10))
+                .toggleStyle(.checkbox).font(Theme.fontXS)
             StereoMeter(source: .masterGR)
             LoudnessReadout()
             HStack(spacing: 2) {
-                Image(systemName: "headphones").font(.system(size: 10))
+                Image(systemName: "headphones").font(Theme.fontXS)
                 SoftSlider(value: $model.monitorVolume, in: 0...1)
                     .frame(width: 70)
             }
@@ -655,13 +655,13 @@ struct StereoMeterBars: View {
         let level = meter.level
         if grOnly {
             if level.gr > 0.1 {
-                Text(String(format: "GR %.1f dB", level.gr)).font(.system(size: 9)).foregroundStyle(Theme.warning)
+                Text(String(format: "GR %.1f dB", level.gr)).font(Theme.fontXS).foregroundStyle(Theme.warning)
             }
         } else {
             let peak = max(level.holdL, level.holdR)
             VStack(spacing: 2) {
                 Text(peak > MeterView.floor ? String(format: "%.0f", peak) : "-∞")
-                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                    .font(.system(size: Theme.sizeXS, weight: .semibold).monospacedDigit())
                     .foregroundStyle(peak > -6 ? Theme.meterRed : Theme.textDim)
                     .help("Peak hold (dBFS)")
                 HStack(spacing: 2) {
@@ -682,7 +682,7 @@ struct MeterScale: View {
         GeometryReader { geo in
             ForEach(Self.marks, id: \.self) { db in
                 Text("\(Int(db))")
-                    .font(.system(size: 7).monospacedDigit())
+                    .font(.system(size: Theme.sizeMicro).monospacedDigit())
                     .foregroundStyle(Theme.textDim)
                     .position(x: geo.size.width / 2,
                               y: min(max(geo.size.height * (1 - MeterView.fraction(db)), 4), geo.size.height - 4))

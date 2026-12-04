@@ -156,7 +156,7 @@ struct MultiviewTile: View {
                 HStack(spacing: 6) {
                     Text(label).font(.system(size: large ? 14 : 11, weight: .bold)).lineLimit(1)
                     if !status.isHealthy && status != .starting {
-                        Text(status.label).font(.system(size: 10)).foregroundStyle(Theme.warning).lineLimit(1)
+                        Text(status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(1)
                     }
                 }
                 .padding(.horizontal, 6).padding(.vertical, 2)
@@ -165,7 +165,7 @@ struct MultiviewTile: View {
             }
             .overlay(alignment: .topTrailing) {
                 if onAir {
-                    Text("ON AIR").font(.system(size: 11, weight: .heavy))
+                    Text("ON AIR").font(.system(size: Theme.sizeS, weight: .heavy))
                         .padding(.horizontal, 6).padding(.vertical, 1)
                         .background(Theme.program).padding(4)
                 }

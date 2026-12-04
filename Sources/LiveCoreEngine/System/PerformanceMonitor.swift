@@ -9,6 +9,7 @@ public struct PerformanceSnapshot: Equatable, Sendable {
     public var cpuPercentOfMachine: Double // normalised by active processor count
     public var memoryMB: Double            // phys_footprint, same figure as Activity Monitor "Memory"
     public var gpuFrameMs: Double          // average GPU time per composited frame
+    public var renderCPUMs: Double = 0     // average CPU time of one render tick (plan, frames, encode commands), 0.81.0
     public var renderFPS: Double
     public var droppedRenderFrames: UInt64
     public var thermalState: ProcessInfo.ThermalState
@@ -27,7 +28,7 @@ public final class PerformanceMonitor {
     }
 
     /// Call ~1 Hz from the main thread.
-    public func sample(gpuFrameMs: Double, renderFPS: Double, dropped: UInt64) -> PerformanceSnapshot {
+    public func sample(gpuFrameMs: Double, renderCPUMs: Double, renderFPS: Double, dropped: UInt64) -> PerformanceSnapshot {
         let cpu = Self.processCPUSeconds()
         let wall = ProcessInfo.processInfo.systemUptime
         let dt = max(wall - lastWall, 0.001)
@@ -35,7 +36,7 @@ public final class PerformanceMonitor {
         lastCPUTime = cpu; lastWall = wall
         let cores = Double(max(ProcessInfo.processInfo.activeProcessorCount, 1))
         return PerformanceSnapshot(cpuPercent: pct, cpuPercentOfMachine: pct / cores, memoryMB: Self.footprintMB(),
-                                   gpuFrameMs: gpuFrameMs, renderFPS: renderFPS, droppedRenderFrames: dropped,
+                                   gpuFrameMs: gpuFrameMs, renderCPUMs: renderCPUMs, renderFPS: renderFPS, droppedRenderFrames: dropped,
                                    thermalState: ProcessInfo.processInfo.thermalState)
     }
 

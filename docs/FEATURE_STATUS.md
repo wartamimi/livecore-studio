@@ -652,3 +652,17 @@ Rilis stabilisasi + fitur dari evaluasi 0.36.0. Semua dikompilasi di CI macOS; k
 | Dialog File Hilang (seperti OBS) | Implemented, belum dites di Mac | unit test (deteksi & relink) | Saat buka proyek/template: daftar file yang dipindah/dihapus, Cari… per file, Cari di Folder… (cocok nama file), Buka Proyek |
 | Kontrol Soft Pro | Implemented, belum dites di Mac | — | Semua slider, seekbar (transport, playlist, musik) dan fader mixer: track tipis membulat, knob putih dengan halo accent |
 | Logo bug, New from Template di panel Inputs | Dihapus | — | Template tetap di menu File |
+
+## 0.81.0
+
+| Fitur | Status | Verifikasi | Catatan |
+|---|---|---|---|
+| Susunan UI 0.81.0 (Settings berkelompok, Pre-flight di dok, menu Alat, nama proyek + titik belum disimpan, satu Edit…) | Implemented (0.81.0), belum dites | M | T-383–T-385 |
+| Skala huruf 4 ukuran, warna peringatan seragam, teks redup lebih terang | Implemented (0.81.0), belum dites | M | T-386 |
+| Rekam memakai encoder H.264 stream (opsi) | Implemented (0.81.0), belum dites | M | T-387; KNOWN_ISSUES #97 |
+| Output/ISO memakai gambar Program bila sama; Preview dari Preview layar penuh | Implemented (0.81.0), belum dites | M | T-388 |
+| Slideshow tanpa bingkai disusun di GPU | Implemented (0.81.0), belum dites | M | T-389; bingkai tetap CPU |
+| Timer render satu tick per frame | Implemented (0.81.0), belum dites | M | T-390; KNOWN_ISSUES #99 |
+| Waktu CPU render di samping waktu GPU (tooltip GPU, log drop, Diagnostics) | Implemented (0.81.0) | M | — |
+| Animasi title per huruf di GPU | Planned | — | KNOWN_ISSUES #98 |
+| Video tamu LCS Live tanpa WebKit (WebRTC native) | Planned | — | butuh pustaka WebRTC |

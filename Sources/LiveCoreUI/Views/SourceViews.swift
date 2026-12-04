@@ -20,7 +20,7 @@ struct SourceViewerWindow: View {
             .background(Color.black)
             HStack(spacing: 10) {
                 if let id = model.viewerInput, let info = model.inputs.first(where: { $0.id == id }) {
-                    Text("\(info.number)  \(info.name)").font(.system(size: 12, weight: .semibold))
+                    Text("\(info.number)  \(info.name)").font(.system(size: Theme.sizeM, weight: .semibold))
                     Spacer()
                     Button(L10n.t("inputs.preview")) { model.preview(id) }
                     Button(L10n.t("inputs.cutdirect")) { model.cutDirect(id) }
@@ -79,11 +79,11 @@ struct CaptureCardSheet: View {
                     HStack {
                         Button { model.refreshDevices() } label: { Label(L10n.t("capturecard.refresh"), systemImage: "arrow.clockwise") }
                             .controlSize(.small)
-                        Text(L10n.t("capturecard.kinds")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                        Text(L10n.t("capturecard.kinds")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     }
                 }
                 if editing == nil, let used = model.cameraInUse(deviceID) {
-                    Text(L10n.f("inputs.already_used", used)).font(.system(size: 11)).foregroundStyle(Theme.warning)
+                    Text(L10n.f("inputs.already_used", used)).font(Theme.fontS).foregroundStyle(Theme.warning)
                 }
                 Picker(L10n.t("capturecard.resolution"), selection: $size) {
                     Text(L10n.f("capturecard.auto", model.outputFormat.size.width, model.outputFormat.size.height)).tag("auto")
@@ -106,7 +106,7 @@ struct CaptureCardSheet: View {
                 DisclosureGroup(L10n.t("capturecard.advanced"), isExpanded: $showAdvanced) { advanced }
             }
             .formStyle(.grouped)
-            Text(L10n.t("capturecard.note")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("capturecard.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
@@ -147,7 +147,7 @@ struct CaptureCardSheet: View {
         .help(L10n.t("capturecard.codec_help"))
         if !codec.isEmpty {
             Text(L10n.t(CaptureCodec.isUncompressed(codec) ? "capturecard.codec_uncompressed_note" : "capturecard.codec_compressed_note"))
-                .font(.system(size: 10)).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
         Picker(L10n.t("capturecard.range"), selection: $range) {
             Text(L10n.t("capturecard.range_none")).tag(InputAdjust.RangeFix.none)
@@ -162,7 +162,7 @@ struct CaptureCardSheet: View {
                 let s = cam.signalStats
                 LabeledContent(L10n.t("capturecard.signal")) {
                     Text(L10n.f("capturecard.signal_value", s.size, CaptureCodec.label(s.codec), s.fps, s.dropped as Int))
-                        .font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.textDim)
+                        .font(.system(size: Theme.sizeS).monospacedDigit()).foregroundStyle(Theme.textDim)
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -254,7 +254,7 @@ struct InputAdjustSheet: View {
                     Text("0°").tag(0); Text("90°").tag(90); Text("180°").tag(180); Text("270°").tag(270)
                 }
                 .pickerStyle(.segmented)
-                Text(L10n.t("adjust.rotate_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("adjust.rotate_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 if !embedded {
                     MotionSection(adjust: Binding(get: { a }, set: { a = $0; model.setAdjust(input, $0) }))
                     MaskWaveSection(adjust: Binding(get: { a }, set: { a = $0; model.setAdjust(input, $0) }))
@@ -319,15 +319,15 @@ struct SlideshowSheet: View {
             }
             if !urls.isEmpty {
                 Text(urls.prefix(6).map(\.lastPathComponent).joined(separator: ", ") + (urls.count > 6 ? ", …" : ""))
-                    .font(.system(size: 10)).foregroundStyle(Theme.textDim).lineLimit(2)
+                    .font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(2)
             }
-            Text(L10n.t("slideshow.templates")).font(.system(size: 11, weight: .semibold))
+            Text(L10n.t("slideshow.templates")).font(.system(size: Theme.sizeS, weight: .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], spacing: 6) {
                 ForEach(SlideshowTemplate.all, id: \.id) { t in
                     Button {
                         templateID = t.id; look = t.look; interval = t.interval; fade = t.fade; kenBurns = t.kenBurns; loop = t.loop
                     } label: {
-                        Text(L10n.t("slideshow.tpl.\(t.id)")).font(.system(size: 11, weight: .medium))
+                        Text(L10n.t("slideshow.tpl.\(t.id)")).font(.system(size: Theme.sizeS, weight: .medium))
                             .frame(maxWidth: .infinity).padding(.vertical, 6)
                             .background(templateID == t.id ? Theme.accent.opacity(0.35) : Theme.panelRaised)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
@@ -364,7 +364,7 @@ struct SlideshowSheet: View {
             }
             .formStyle(.grouped)
             if folder != nil {
-                Text(L10n.t("slideshow.watch_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("slideshow.watch_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             HStack {
                 Spacer()

@@ -98,7 +98,9 @@ extension ProductionEngine {
         }
         let errs = settings.validationErrors()
         if !errs.isEmpty { throw NSError(domain: "LiveCore", code: 10, userInfo: [NSLocalizedDescriptionKey: errs.joined(separator: "\n")]) }
-        let enc = try H264Encoder(size: settings.output.size, frameRate: settings.output.frameRate, settings: settings.streamVideo)
+        // A recording that kept the stream's encoder after the stream ended hands it back (0.81.0).
+        let enc = try outputs.read({ $0.recordEncoder })
+            ?? H264Encoder(size: settings.output.size, frameRate: settings.output.frameRate, settings: settings.streamVideo)
         // One AAC encode per bus in use (destinations on the same bus share it).
         var aacByBus: [OutputBus: AACEncoder] = [:]
         for bus in Set(targets.map(\.audioBus)) {
@@ -173,27 +175,39 @@ extension ProductionEngine {
 
     public func stopStreaming() {
         streamers.values.forEach { $0.stop() }
-        audioPump.removeSink("stream")
-        let enc: H264Encoder? = outputs.mutate { o in let e = o.streamEncoder; o.streamEncoder = nil; return e }
-        enc?.onFrame = nil
-        renderQueue.async { enc?.invalidate() }
+        releaseStreamEncoder()
         aacEncoders = []
     }
 
     /// Called when every destination failed permanently (not while reconnecting) to release the encoder.
-    public func streamDidEnd() {
-        let enc: H264Encoder? = outputs.mutate { o in let e = o.streamEncoder; o.streamEncoder = nil; return e }
-        enc?.onFrame = nil
+    public func streamDidEnd() { releaseStreamEncoder() }
+
+    /// The encoder stays alive while a recording still takes its frames (0.81.0).
+    private func releaseStreamEncoder() {
         audioPump.removeSink("stream")
-        renderQueue.async { enc?.invalidate() }
+        let (enc, shared): (H264Encoder?, Bool) = outputs.mutate { o in
+            let e = o.streamEncoder; o.streamEncoder = nil; return (e, e != nil && e === o.recordEncoder)
+        }
+        enc?.onFrame = nil
+        if !shared { renderQueue.async { enc?.invalidate() } }
     }
 
     // MARK: Recording
 
     public func startRecording() {
         guard !outputs.read({ $0.recording }) else { return }
-        recorder.start(settings: settings.recording, output: settings.output, audio: settings.audio)
-        outputs.mutate { $0.recording = true }
+        // Share the stream's H.264 when asked and the stream is on (0.81.0); otherwise encode on our own.
+        let shared = settings.recording.sharesStreamEncoder ? outputs.read({ $0.streamEncoder }) : nil
+        if let enc = shared, let format = enc.formatDescription {
+            let rec = self.recorder
+            enc.onSample = { [weak rec] sb in rec?.append(encoded: sb) }
+            enc.requestKeyframe()
+            recorder.start(settings: settings.recording, output: settings.output, audio: settings.audio, passthrough: format)
+            outputs.mutate { $0.recording = true; $0.recordEncoder = enc }
+        } else {
+            recorder.start(settings: settings.recording, output: settings.output, audio: settings.audio)
+            outputs.mutate { $0.recording = true }
+        }
         let recorder = self.recorder
         let bus = settings.recording.bus
         audioPump.addSink("record") { [weak recorder] chunk in recorder?.append(audio: chunk.bus(bus)) }
@@ -225,7 +239,11 @@ extension ProductionEngine {
     public func stopRecording() {
         guard outputs.read({ $0.recording }) else { return }
         recorder.stop()
-        outputs.mutate { $0.recording = false }
+        let (enc, streaming): (H264Encoder?, Bool) = outputs.mutate { o in
+            let e = o.recordEncoder; o.recordEncoder = nil; o.recording = false; return (e, e != nil && e === o.streamEncoder)
+        }
+        enc?.onSample = nil
+        if !streaming { renderQueue.async { enc?.invalidate() } }
         audioPump.removeSink("record")
         multitrack.stop()
     }

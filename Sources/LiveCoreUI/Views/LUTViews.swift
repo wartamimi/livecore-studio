@@ -37,7 +37,7 @@ struct LUTSection: View {
                     .help(L10n.t("lut.show_folder"))
                     .disabled(library.isEmpty)
             }
-            Text(L10n.t("lut.hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("lut.hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .onAppear { library = model.lutLibrary() }
         .sheet(isPresented: $showGenerator, onDismiss: {
@@ -76,14 +76,14 @@ struct LUTGeneratorSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.t("lut.generator")).font(.headline)
-            Text(L10n.t("lut.generator_hint")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("lut.generator_hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], spacing: 6) {
                 ForEach(LUTPreset.all) { p in
                     Button {
                         presetID = p.id; look = p.look
                         if name == "My Look" || LUTPreset.all.contains(where: { $0.name == name }) { name = p.name }
                     } label: {
-                        Text(p.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        Text(p.name).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1)
                             .frame(maxWidth: .infinity).padding(.vertical, 6)
                             .background(presetID == p.id ? Theme.accent.opacity(0.35) : Theme.panelRaised)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))

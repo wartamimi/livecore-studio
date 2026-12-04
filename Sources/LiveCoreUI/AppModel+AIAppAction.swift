@@ -51,7 +51,7 @@ extension AppModel {
         }
         let details: [String: Any] = [
             "performance": ["cpuPercentOfMachine": Int(p.cpuPercentOfMachine.rounded()), "memoryMB": Int(p.memoryMB),
-                            "gpuFrameMs": (p.gpuFrameMs * 10).rounded() / 10, "renderFPS": (p.renderFPS * 10).rounded() / 10,
+                            "gpuFrameMs": (p.gpuFrameMs * 10).rounded() / 10, "renderCPUMs": (p.renderCPUMs * 10).rounded() / 10, "renderFPS": (p.renderFPS * 10).rounded() / 10,
                             "droppedRenderFrames": Int(p.droppedRenderFrames), "thermal": thermal,
                             "cores": ProcessInfo.processInfo.activeProcessorCount,
                             "machineMemoryGB": Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824)],

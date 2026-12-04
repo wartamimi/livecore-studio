@@ -97,7 +97,7 @@ struct AppearanceSettingsView: View {
                 .padding(3)
                 .overlay(Circle().stroke(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2))
                 .contentShape(Circle())
-                .overlay { if c == .theme { Image(systemName: "wand.and.stars").font(.system(size: 10, weight: .bold)).foregroundStyle(.white) } }
+                .overlay { if c == .theme { Image(systemName: "wand.and.stars").font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(.white) } }
         }
         .buttonStyle(.plain)
         .help(L10n.t("appearance.accent.\(c.rawValue)"))

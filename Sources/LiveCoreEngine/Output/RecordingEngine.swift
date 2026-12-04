@@ -103,9 +103,11 @@ public final class RecordingEngine {
 
     /// `fileSuffix` (MultiCorder ISO files) goes before the extension; `date` names the file, so
     /// the Program file and its ISO files share one time stamp.
+    /// `passthrough` (0.81.0): H.264 samples come already encoded (`append(encoded:)`), with this format.
     public func start(settings: RecordingSettings, output: OutputFormat, audio: AudioEncoderSettings,
-                      fileSuffix: String? = nil, date: Date = Date()) {
-        queue.async { self.startOnQueue(settings: settings, output: output, audio: audio, fileSuffix: fileSuffix, date: date) }
+                      fileSuffix: String? = nil, date: Date = Date(), passthrough: CMFormatDescription? = nil) {
+        queue.async { self.startOnQueue(settings: settings, output: output, audio: audio, fileSuffix: fileSuffix, date: date,
+                                        passthrough: passthrough) }
     }
 
     public func stop() {
@@ -113,7 +115,7 @@ public final class RecordingEngine {
     }
 
     private func startOnQueue(settings: RecordingSettings, output: OutputFormat, audio: AudioEncoderSettings,
-                              fileSuffix: String?, date: Date) {
+                              fileSuffix: String?, date: Date, passthrough: CMFormatDescription?) {
         guard writer == nil else { return }
         self.settings = settings
         stats = Stats()
@@ -149,12 +151,17 @@ public final class RecordingEngine {
             if container == .mov { w.movieFragmentInterval = CMTime(seconds: 10, preferredTimescale: 600) }
             // Settings the writer refuses would raise an exception in AVAssetWriterInput, so
             // they are checked first and the recording fails with a message instead.
-            let videoSettings = Self.videoSettings(settings, output: output)
-            guard w.canApply(outputSettings: videoSettings, forMediaType: .video) else {
-                throw NSError(domain: "LiveCore", code: 5, userInfo: [NSLocalizedDescriptionKey:
-                    "\(settings.videoCodec.label) recording is not supported on this Mac at \(output.size.width)×\(output.size.height)."])
+            let v: AVAssetWriterInput
+            if let passthrough {
+                v = AVAssetWriterInput(mediaType: .video, outputSettings: nil, sourceFormatHint: passthrough)
+            } else {
+                let videoSettings = Self.videoSettings(settings, output: output)
+                guard w.canApply(outputSettings: videoSettings, forMediaType: .video) else {
+                    throw NSError(domain: "LiveCore", code: 5, userInfo: [NSLocalizedDescriptionKey:
+                        "\(settings.videoCodec.label) recording is not supported on this Mac at \(output.size.width)×\(output.size.height)."])
+                }
+                v = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
             }
-            let v = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
             v.expectsMediaDataInRealTime = true
             let audioSettings = Self.audioSettings(settings, audio: audio)
             guard w.canApply(outputSettings: audioSettings, forMediaType: .audio) else {
@@ -164,7 +171,7 @@ public final class RecordingEngine {
             a.expectsMediaDataInRealTime = true
             guard w.canAdd(v), w.canAdd(a) else { throw NSError(domain: "LiveCore", code: 3, userInfo: [NSLocalizedDescriptionKey: "Writer rejected inputs"]) }
             w.add(v); w.add(a)
-            adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: v, sourcePixelBufferAttributes: nil)
+            adaptor = passthrough == nil ? AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: v, sourcePixelBufferAttributes: nil) : nil
             guard w.startWriting() else { throw w.error ?? NSError(domain: "LiveCore", code: 4) }
             writer = w; videoInput = v; audioInput = a; url = fileURL
             fileLock.withLock { lastFile = fileURL }
@@ -224,25 +231,45 @@ public final class RecordingEngine {
     // MARK: Media (called from render completion / audio pump threads)
 
     public func append(video pb: CVPixelBuffer, pts: CMTime) {
+        enqueueVideo(pts: pts, canStart: true) { self.adaptor?.append(pb, withPresentationTime: pts) ?? false }
+    }
+
+    /// Already-encoded H.264 from the stream encoder (passthrough recording, 0.81.0). The file
+    /// starts at the first keyframe; frames before it cannot be decoded on their own.
+    public func append(encoded sb: CMSampleBuffer) {
+        enqueueVideo(pts: CMSampleBufferGetPresentationTimeStamp(sb), canStart: Self.isKeyframe(sb)) {
+            self.videoInput?.append(sb) ?? false
+        }
+    }
+
+    /// Shared by both video paths: bounded queue, session start, increasing time stamps.
+    private func enqueueVideo(pts: CMTime, canStart: Bool, write: @escaping () -> Bool) {
         guard pendingVideo.mutate({ n -> Bool in if n >= Self.maxPendingVideo { return false }; n += 1; return true }) else {
             queue.async { if self.writer != nil { self.stats.droppedVideoFrames += 1 } }
             return
         }
         queue.async {
             defer { self.pendingVideo.mutate { $0 -= 1 } }
-            guard let w = self.writer, w.status == .writing, let input = self.videoInput, let adaptor = self.adaptor else { return }
+            guard let w = self.writer, w.status == .writing, let input = self.videoInput else { return }
             if self.sessionStart == nil {
+                guard canStart else { return }
                 w.startSession(atSourceTime: pts)
                 self.sessionStart = pts
             }
             guard CMTimeCompare(pts, self.lastVideoPTS) > 0 || !self.lastVideoPTS.isValid else { return }
             if input.isReadyForMoreMediaData {
-                if !adaptor.append(pb, withPresentationTime: pts) { self.checkWriterFailure() }
+                if !write() { self.checkWriterFailure() }
                 self.lastVideoPTS = pts
             } else {
                 self.stats.droppedVideoFrames += 1
             }
         }
+    }
+
+    static func isKeyframe(_ sb: CMSampleBuffer) -> Bool {
+        guard let a = CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: false) as? [[CFString: Any]],
+              let first = a.first else { return true }
+        return !((first[kCMSampleAttachmentKey_NotSync] as? Bool) ?? false)
     }
 
     public func append(audio chunk: ProgramAudioPump.Chunk) {

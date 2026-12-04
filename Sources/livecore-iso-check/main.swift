@@ -86,6 +86,40 @@ for url in [pURL, iURL] {
     }
     print("iso-check: \(url.lastPathComponent) \(String(format: "%.2f", d)) s video+audio")
 }
+// MARK: - Passthrough (0.81.0): the stream's H.264 written as-is into the RECORD file
+
+do {
+    let enc: H264Encoder
+    do { enc = try H264Encoder(size: output.size, frameRate: 30, settings: VideoEncoderSettings()) } catch { fail("encoder: \(error)") }
+    var t = HostClock.now()
+    func encodeOne(_ pb: CVPixelBuffer) {
+        enc.encode(pb, pts: CMTime(seconds: t, preferredTimescale: 90_000)); t += 1.0 / 30
+        RunLoop.main.run(until: Date().addingTimeInterval(1.0 / 60))
+    }
+    // The format (SPS/PPS) is known once the encoder has produced a frame, as on a running stream.
+    for _ in 0..<15 where enc.formatDescription == nil { encodeOne(red) }
+    guard let format = enc.formatDescription else { fail("passthrough: encoder gave no format") }
+    let shared = RecordingEngine()
+    shared.onStats = { states["shared"] = $0.state }
+    shared.start(settings: rs, output: output, audio: audio, passthrough: format)
+    pump(until: Date().addingTimeInterval(10)) { isRecording("shared") }
+    guard isRecording("shared") else { fail("passthrough recorder did not start: \(String(describing: states["shared"]))") }
+    enc.onSample = { shared.append(encoded: $0) }
+    enc.requestKeyframe()
+    for i in 0..<90 {
+        shared.append(audio: ProgramAudioPump.Chunk(left: tone, right: tone, hostTime: t))
+        encodeOne(i % 30 < 15 ? red : blue)
+    }
+    enc.invalidate()
+    shared.stop()
+    pump(until: Date().addingTimeInterval(20)) { finishedURL("shared") != nil }
+    guard let sURL = finishedURL("shared") else { fail("passthrough recorder did not finish: \(String(describing: states["shared"]))") }
+    let asset = AVURLAsset(url: sURL)
+    guard asset.duration.seconds > 2.5, !asset.tracks(withMediaType: .video).isEmpty, !asset.tracks(withMediaType: .audio).isEmpty else {
+        fail("passthrough file \(sURL.lastPathComponent) lasts \(asset.duration.seconds) s or misses a track")
+    }
+    print("iso-check: passthrough \(sURL.lastPathComponent) \(String(format: "%.2f", asset.duration.seconds)) s video+audio")
+}
 try? FileManager.default.removeItem(at: folder)
 
 // MARK: - Load test: Program + 4 ISO at 1080p30

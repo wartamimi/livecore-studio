@@ -68,7 +68,7 @@ private struct StreamLoginSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             DialogTitle("person.badge.key", L10n.f("stream.login_title", login == .youtube ? "YouTube" : "Twitch"))
-            Text(L10n.t("stream.login_help_\(login.rawValue)")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("stream.login_help_\(login.rawValue)")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             Button(L10n.t("stream.login_console")) { open(api.consolePage) }
             TextField("Client ID", text: $clientID)
@@ -79,7 +79,7 @@ private struct StreamLoginSheet: View {
                     Button(L10n.t("stream.login_open")) { open(code.verificationURL) }
                 }
             }
-            if !status.isEmpty { Text(status).font(.system(size: 11)).foregroundStyle(Theme.warning) }
+            if !status.isEmpty { Text(status).font(Theme.fontS).foregroundStyle(Theme.warning) }
             HStack {
                 Spacer()
                 Button(L10n.t("settings.cancel")) { task?.cancel(); dismiss() }

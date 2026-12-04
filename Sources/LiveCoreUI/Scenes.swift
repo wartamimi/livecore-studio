@@ -48,13 +48,8 @@ public enum LiveCoreScenes {
                 Button(L10n.t("undo.redo")) { model.performRedo() }.keyboardShortcut("z", modifiers: [.command, .shift])
             }
             CommandGroup(replacing: .saveItem) {}
-            CommandMenu("Production") {
-                WindowCommand(title: L10n.t("rundown.create_menu"), id: "rundown", key: "r", modifiers: [.command, .shift])
-                WindowCommand(title: L10n.t("macro.menu"), id: "macros", key: "k", modifiers: [.command, .option])
-                WindowCommand(title: L10n.t("ai.menu"), id: "ai-assistant", key: "j", modifiers: [.command, .option])
-                WindowCommand(title: L10n.t("automation.menu"), id: "automation", key: "a", modifiers: [.command, .option])
-                WindowCommand(title: L10n.t("prompter.menu"), id: "teleprompter", key: "p", modifiers: [.command, .option])
-                Divider()
+            // Live actions only (0.81.0); the tool windows have their own Tools menu.
+            CommandMenu(L10n.t("menu.production")) {
                 Button(L10n.t("transition.cut")) { model.cut() }
                 Button(L10n.t("transition.auto")) { model.auto() }
                 Divider()
@@ -68,11 +63,20 @@ public enum LiveCoreScenes {
                 Divider()
                 Button(L10n.f("package.highlight_button", "\(model.highlightCount)")) { model.markHighlight() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])
+            }
+            CommandMenu(L10n.t("menu.tools")) {
+                WindowCommand(title: L10n.t("rundown.create_menu"), id: "rundown", key: "r", modifiers: [.command, .shift])
+                WindowCommand(title: L10n.t("macro.menu"), id: "macros", key: "k", modifiers: [.command, .option])
+                WindowCommand(title: L10n.t("automation.menu"), id: "automation", key: "a", modifiers: [.command, .option])
+                WindowCommand(title: L10n.t("prompter.menu"), id: "teleprompter", key: "p", modifiers: [.command, .option])
+                Divider()
                 WindowCommand(title: L10n.t("highlights.menu"), id: "highlights", key: "j", modifiers: [.command, .shift])
                 Button(L10n.t("package.menu")) { model.makeClientPackage() }
+                Divider()
+                WindowCommand(title: L10n.t("ai.menu"), id: "ai-assistant", key: "j", modifiers: [.command, .option])
             }
             CommandGroup(replacing: .appInfo) { AboutCommand() }
-            // LiveCore Studio ▸ Settings… (⌘,), View ▸ Multiview Mode, Production ▸ Create Rundown (0.55.0).
+            // LiveCore Studio ▸ Settings… (⌘,), View ▸ Multiview Mode, Tools ▸ Create Rundown (0.55.0, Tools since 0.81.0).
             CommandGroup(replacing: .appSettings) {
                 Button(L10n.t("settings.menu")) { model.openSettingsRequest = true }
                     .keyboardShortcut(",", modifiers: [.command])

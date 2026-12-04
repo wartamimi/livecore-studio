@@ -49,12 +49,12 @@ struct MonitorView: View {
         VStack(spacing: 0) {
             HStack {
                 Circle().fill(color).frame(width: 7, height: 7)
-                Text(title.uppercased()).font(.system(size: 12, weight: .heavy)).tracking(0.6).foregroundStyle(color)
-                Text(inputName).font(.system(size: 11)).foregroundStyle(Theme.textDim).lineLimit(1)
+                Text(title.uppercased()).font(.system(size: Theme.sizeM, weight: .heavy)).tracking(0.6).foregroundStyle(color)
+                Text(inputName).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                 Spacer()
                 if let designer { DesignerToggle(state: designer) }
                 if live {
-                    Text("ON AIR").font(.system(size: 10, weight: .heavy))
+                    Text("ON AIR").font(.system(size: Theme.sizeXS, weight: .heavy))
                         .padding(.horizontal, 6).padding(.vertical, 1)
                         .background(Theme.program).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                 }
@@ -134,10 +134,10 @@ private struct SnapshotConfirmation: View {
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.preview)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(L10n.t("snapshot.saved_title")).font(.system(size: 12, weight: .bold))
-                            Text(url.lastPathComponent).font(.system(size: 10)).foregroundStyle(Theme.textDim).lineLimit(1)
+                            Text(L10n.t("snapshot.saved_title")).font(.system(size: Theme.sizeM, weight: .bold))
+                            Text(url.lastPathComponent).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
                         }
-                        Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                        Image(systemName: "folder").font(Theme.fontS).foregroundStyle(Theme.textDim)
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.black.opacity(0.8))
@@ -149,7 +149,7 @@ private struct SnapshotConfirmation: View {
                     // The photo as a new image input (vMix "snapshot to input").
                     Button { model.addImageInput(url); shownAt = nil } label: {
                         Label(L10n.t("snapshot.as_input"), systemImage: "plus.rectangle.on.rectangle")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: Theme.sizeXS, weight: .semibold))
                             .padding(.horizontal, 6).padding(.vertical, 3)
                             .background(Theme.accent).foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -180,7 +180,7 @@ private struct DesignerToggle: View {
     var body: some View {
         Button { if state.active { state.close() } else { state.active = true } } label: {
             Label(L10n.t("designer.button"), systemImage: "square.on.square.dashed")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: Theme.sizeXS, weight: .bold))
                 .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(state.active ? Theme.accent : Theme.panelRaised)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -270,7 +270,7 @@ struct ProgramTransportBar: View {
                 Spacer(minLength: 0)
             }
         }
-        .font(.system(size: 11).monospacedDigit())
+        .font(.system(size: Theme.sizeS).monospacedDigit())
         .foregroundStyle(Theme.textDim)
         .lineLimit(1)
     }
@@ -279,7 +279,7 @@ struct ProgramTransportBar: View {
     private func key(_ symbol: String, _ help: String, on: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: Theme.sizeS, weight: .bold))
                 .frame(width: 30, height: 22)
                 .background(on ? Theme.program : Theme.panelRaised)
                 .foregroundStyle(on ? Color.white : Theme.text)
@@ -293,7 +293,7 @@ struct ProgramTransportBar: View {
     private func toggle(_ label: String, on: Bool, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 9, weight: .heavy))
+                .font(.system(size: Theme.sizeXS, weight: .heavy))
                 .frame(minWidth: 26, minHeight: 22)
                 .padding(.horizontal, 7)
                 .background(on ? Theme.accent : Theme.panelRaised)
@@ -346,9 +346,9 @@ struct TransitionControls: View {
                 StingerControls()
             } else {
                 HStack {
-                    Text(L10n.t("transition.duration")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("transition.duration")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     Spacer()
-                    Text(String(format: "%.1fs", model.transitionDuration)).font(.system(size: 11).monospacedDigit())
+                    Text(String(format: "%.1fs", model.transitionDuration)).font(.system(size: Theme.sizeS).monospacedDigit())
                 }
                 SoftSlider(value: $model.transitionDuration, in: 0.2...5, step: 0.1)
             }
@@ -385,15 +385,15 @@ struct StingerControls: View {
             if let d = model.stingerDuration {
                 let cut = min(model.stinger.cutPoint ?? d / 2, d)
                 HStack {
-                    Text(L10n.t("stinger.cut_point")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("stinger.cut_point")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     Spacer()
-                    Text(String(format: "%.2f / %.2fs", cut, d)).font(.system(size: 11).monospacedDigit())
+                    Text(String(format: "%.2f / %.2fs", cut, d)).font(.system(size: Theme.sizeS).monospacedDigit())
                 }
                 SoftSlider(value: Binding(get: { cut }, set: { model.setStinger(source: model.stinger.source, cutPoint: $0) }),
                        in: 0...d)
             } else {
                 Text(clips.isEmpty ? L10n.t("stinger.add_clip") : L10n.t("stinger.choose"))
-                    .font(.system(size: 10)).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+                    .font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
             }
         }
         .help(L10n.t("stinger.help"))
@@ -408,11 +408,11 @@ struct CustomTransitionControls: View {
         VStack(alignment: .leading, spacing: 4) {
             if let err = model.customTransitionError {
                 Text(err)
-                    .font(.system(size: 10, design: .monospaced))
+                    .font(.system(size: Theme.sizeXS, design: .monospaced))
                     .foregroundStyle(Theme.program)
                     .lineLimit(6)
                     .textSelection(.enabled)
-                Text(L10n.t("transition.custom.fallback")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("transition.custom.fallback")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             HStack(spacing: 4) {
                 Button(L10n.t("transition.custom.new")) { model.newCustomTransition() }
@@ -424,7 +424,7 @@ struct CustomTransitionControls: View {
             }
         }
         .controlSize(.small)
-        .font(.system(size: 10))
+        .font(Theme.fontXS)
     }
 }
 /// Operator guides drawn over Preview and Program only (never on the output): safe areas,

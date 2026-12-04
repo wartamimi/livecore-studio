@@ -60,12 +60,12 @@ struct PluginChainSheet: View {
                 Spacer()
                 if m.chain.latencySamples > 0 {
                     Text(L10n.f("plugins.latency", Double(m.chain.latencySamples) / 48.0))
-                        .font(.system(size: 10)).foregroundStyle(Theme.warning)
+                        .font(Theme.fontXS).foregroundStyle(Theme.warning)
                         .help(L10n.t("plugins.latency_help"))
                 }
             }
             if m.host.safeMode {
-                Text(L10n.t("plugins.safe_mode")).font(.system(size: 11)).foregroundStyle(Theme.warning)
+                Text(L10n.t("plugins.safe_mode")).font(Theme.fontS).foregroundStyle(Theme.warning)
             }
             if m.slots.isEmpty {
                 Text(L10n.t("plugins.empty")).foregroundStyle(Theme.textDim).frame(maxWidth: .infinity, minHeight: 60)
@@ -79,22 +79,22 @@ struct PluginChainSheet: View {
                 Spacer()
                 if m.host.catalog.isScanning {
                     ProgressView().controlSize(.small)
-                    Text(L10n.t("plugins.scanning")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("plugins.scanning")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 } else {
                     Text(L10n.f("plugins.found", m.host.catalog.audioUnits.count, m.host.catalog.vst3.count))
-                        .font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                        .font(Theme.fontS).foregroundStyle(Theme.textDim)
                     if !m.host.catalog.failures.isEmpty {
                         Button(L10n.f("plugins.failed", m.host.catalog.failures.count)) { showFailures.toggle() }
-                            .buttonStyle(.link).font(.system(size: 11))
+                            .buttonStyle(.link).font(Theme.fontS)
                     }
-                    Button(L10n.t("plugins.rescan")) { m.host.catalog.scan(force: true) }.font(.system(size: 11))
+                    Button(L10n.t("plugins.rescan")) { m.host.catalog.scan(force: true) }.font(Theme.fontS)
                 }
             }
             if showFailures {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 3) {
                         ForEach(m.host.catalog.failures, id: \.self) { f in
-                            Text("\(URL(fileURLWithPath: f.path).lastPathComponent): \(f.reason)").font(.system(size: 10))
+                            Text("\(URL(fileURLWithPath: f.path).lastPathComponent): \(f.reason)").font(Theme.fontXS)
                                 .foregroundStyle(Theme.textDim).textSelection(.enabled)
                         }
                     }
@@ -103,7 +103,7 @@ struct PluginChainSheet: View {
                 .frame(maxHeight: 90)
             }
             Toggle(L10n.t("plugins.au_out_of_process"), isOn: Binding(get: { m.host.auOutOfProcess }, set: { m.host.auOutOfProcess = $0; m.objectWillChange.send() }))
-                .toggleStyle(.checkbox).font(.system(size: 11))
+                .toggleStyle(.checkbox).font(Theme.fontS)
                 .help(L10n.t("plugins.au_out_of_process_help"))
             folderNote
             if !embedded {
@@ -123,19 +123,19 @@ struct PluginChainSheet: View {
             Button { showFolders.toggle() } label: {
                 Label(L10n.t("plugins.folders"), systemImage: showFolders ? "chevron.down" : "chevron.right")
             }
-            .buttonStyle(.borderless).font(.system(size: 11))
+            .buttonStyle(.borderless).font(Theme.fontS)
             if showFolders {
                 ForEach(PluginFolders.all, id: \.path) { f in
                     HStack(spacing: 6) {
-                        Text(f.kind).font(.system(size: 10, weight: .semibold)).frame(width: 34, alignment: .leading)
-                        Text(f.path).font(.system(size: 10, design: .monospaced)).textSelection(.enabled)
+                        Text(f.kind).font(.system(size: Theme.sizeXS, weight: .semibold)).frame(width: 34, alignment: .leading)
+                        Text(f.path).font(.system(size: Theme.sizeXS, design: .monospaced)).textSelection(.enabled)
                             .lineLimit(1).truncationMode(.middle)
                         Spacer()
                         Button(L10n.t("plugins.show_in_finder")) { PluginFolders.reveal(f.path) }
-                            .buttonStyle(.link).font(.system(size: 10))
+                            .buttonStyle(.link).font(Theme.fontXS)
                     }
                 }
-                Text(L10n.t("plugins.folders_note")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("plugins.folders_note")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -144,19 +144,19 @@ struct PluginChainSheet: View {
     @ViewBuilder private func row(_ i: Int, _ slot: PluginSlot) -> some View {
         let status = slot.statusText
         HStack(spacing: 8) {
-            Text("\(i + 1)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.textDim).frame(width: 14)
+            Text("\(i + 1)").font(.system(size: Theme.sizeS).monospacedDigit()).foregroundStyle(Theme.textDim).frame(width: 14)
             Toggle("", isOn: Binding(get: { !slot.bypassed.value }, set: { m.chain.setBypassed(slot.id, !$0) }))
                 .toggleStyle(.switch).controlSize(.mini).labelsHidden()
                 .help(L10n.t("plugins.bypass_help"))
                 .disabled(!slot.isLoaded || slot.fault != .none)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
-                    Text(slot.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    Text(slot.name).font(.system(size: Theme.sizeM, weight: .semibold)).lineLimit(1)
                     badge(slot.descriptor.format.label)
                     if slot.isLoaded { badge(slot.outOfProcess ? L10n.t("plugins.isolated") : L10n.t("plugins.in_app")) }
                 }
                 if !status.isEmpty {
-                    Text(status).font(.system(size: 10)).foregroundStyle(Theme.program).lineLimit(2)
+                    Text(status).font(Theme.fontXS).foregroundStyle(Theme.program).lineLimit(2)
                 } else {
                     PluginLoadText(slot: slot)
                 }
@@ -186,7 +186,7 @@ struct PluginChainSheet: View {
     }
 
     private func badge(_ s: String) -> some View {
-        Text(s).font(.system(size: 9, weight: .bold)).padding(.horizontal, 4).padding(.vertical, 1)
+        Text(s).font(.system(size: Theme.sizeXS, weight: .bold)).padding(.horizontal, 4).padding(.vertical, 1)
             .background(Theme.panelHover).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
     }
 
@@ -228,7 +228,7 @@ struct PluginLoadText: View {
 
     var body: some View {
         Text("\(slot.descriptor.vendor) · CPU \(Int((load * 100).rounded())) %")
-            .font(.system(size: 10)).foregroundStyle(load > 0.7 ? Theme.warning : Theme.textDim)
+            .font(Theme.fontXS).foregroundStyle(load > 0.7 ? Theme.warning : Theme.textDim)
             .onReceive(timer) { _ in
                 let v = slot.takeLoad()
                 if abs(v - load) > 0.005 { load = v }
@@ -322,7 +322,7 @@ struct GenericPluginEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(slot.name).font(.headline)
-            Text(L10n.t("plugins.generic")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("plugins.generic")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             if params.isEmpty {
                 Text(L10n.t("plugins.no_params")).foregroundStyle(Theme.textDim)
             }
@@ -330,11 +330,11 @@ struct GenericPluginEditor: View {
                 VStack(spacing: 4) {
                     ForEach($params) { $p in
                         HStack {
-                            Text(p.name).font(.system(size: 11)).frame(width: 140, alignment: .leading).lineLimit(1)
+                            Text(p.name).font(Theme.fontS).frame(width: 140, alignment: .leading).lineLimit(1)
                             SoftSlider(value: $p.value, in: 0...1)
                                 .onChange(of: p.value) { v in slot.setParameter(p.id, normalized: v) }
                             Text(slot.display(p.id, normalized: p.value) + (p.unit.isEmpty ? "" : " \(p.unit)"))
-                                .font(.system(size: 10).monospacedDigit()).frame(width: 90, alignment: .trailing).lineLimit(1)
+                                .font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 90, alignment: .trailing).lineLimit(1)
                         }
                     }
                 }

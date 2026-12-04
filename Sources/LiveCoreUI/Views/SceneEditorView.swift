@@ -32,7 +32,7 @@ struct SceneEditorSheet: View {
                 canvas.frame(width: canvasBox.width, height: canvasBox.height)
                 inspector.frame(width: 280)
             }
-            Text(L10n.t("scene.hint")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("scene.hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             HStack {
                 UndoRedoButtons(history: undo)
                 Spacer()
@@ -92,7 +92,7 @@ struct SceneEditorSheet: View {
                                                                 lineWidth: (layer.style?.borderWidth ?? 0) * canvas.height))
                 .overlay(Rectangle().stroke(isSel ? Theme.accent : Color.white.opacity(0.35), lineWidth: isSel ? 2 : 1))
                 .overlay(alignment: .topLeading) {
-                    Text("\(i + 1) \(name(layer.source))").font(.system(size: 9, weight: .bold))
+                    Text("\(i + 1) \(name(layer.source))").font(.system(size: Theme.sizeXS, weight: .bold))
                         .lineLimit(1).truncationMode(.tail)
                         .padding(2).background(Color.black.opacity(0.6))
                         .frame(maxWidth: max(frame.width - 4, 18), alignment: .leading)
@@ -145,12 +145,12 @@ struct SceneEditorSheet: View {
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(L10n.t("scene.layers")).font(.system(size: 11, weight: .bold))
+                Text(L10n.t("scene.layers")).font(.system(size: Theme.sizeS, weight: .bold))
                 Spacer()
                 // An AppKit menu built on click: a SwiftUI Menu here did not open reliably while the
                 // sheet re-renders with the live thumbnails.
                 Button { showAddMenu() } label: { Label(L10n.t("scene.add_layer"), systemImage: "plus") }
-                    .font(.system(size: 11))
+                    .font(Theme.fontS)
             }
             Picker(L10n.t("scene.template"), selection: Binding(get: { SceneTemplate?.none }, set: { t in
                 guard let t else { return }
@@ -160,7 +160,7 @@ struct SceneEditorSheet: View {
                 Text("—").tag(SceneTemplate?.none)
                 ForEach(SceneTemplate.allCases, id: \.self) { t in Text(L10n.t("scene.template.\(t.rawValue)")).tag(Optional(t)) }
             }
-            .font(.system(size: 11))
+            .font(Theme.fontS)
             .help(L10n.t("scene.template_help"))
             List(selection: Binding(get: { selected }, set: { if let v = $0 { selected = v } })) {
                 ForEach(Array(layers.enumerated()).reversed(), id: \.offset) { i, l in
@@ -191,12 +191,12 @@ struct SceneEditorSheet: View {
                     ForEach(ScaleMode.allCases, id: \.self) { m in Text(m.rawValue).tag(m) }
                 }
                 HStack {
-                    Text(L10n.t("scene.opacity")).font(.system(size: 11))
+                    Text(L10n.t("scene.opacity")).font(Theme.fontS)
                     SoftSlider(value: Binding(get: { l.opacity }, set: { v in update(selected) { $0.opacity = v } }), in: 0...1)
                 }
-                Toggle(L10n.t("scene.lock"), isOn: $lockAspect).font(.system(size: 11))
+                Toggle(L10n.t("scene.lock"), isOn: $lockAspect).font(Theme.fontS)
                 styleEditor(l)
-                Button(L10n.t("scene.fit_source")) { fitToSource(selected) }.font(.system(size: 11))
+                Button(L10n.t("scene.fit_source")) { fitToSource(selected) }.font(Theme.fontS)
                 geometryEditor(l)
             }
             Spacer(minLength: 0)
@@ -232,13 +232,13 @@ struct SceneEditorSheet: View {
             }
         }
         .buttonStyle(.borderless)
-        .font(.system(size: 11))
+        .font(Theme.fontS)
     }
 
     /// One coordinate as a percentage of the canvas.
     private func numberField(_ title: String, _ path: WritableKeyPath<NormRect, Double>, _ l: Layer) -> some View {
         HStack(spacing: 2) {
-            Text(title).font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.textDim)
+            Text(title).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.textDim)
             TextField(title, value: Binding(
                 get: { (l.rect[keyPath: path] * 1000).rounded() / 10 },
                 set: { v in
@@ -308,7 +308,7 @@ struct SceneEditorSheet: View {
                             updateStyle { $0.borderColor = ChromaKey.RGB(r: Double(ns.redComponent), g: Double(ns.greenComponent), b: Double(ns.blueComponent)) }
                         }), supportsOpacity: false)
                 }
-                Text(L10n.t("scene.crop")).font(.system(size: 10, weight: .bold)).padding(.top, 2)
+                Text(L10n.t("scene.crop")).font(.system(size: Theme.sizeXS, weight: .bold)).padding(.top, 2)
                 slider(L10n.t("scene.crop.left"), styleBinding(\.crop.left), 0...0.45)
                 slider(L10n.t("scene.crop.right"), styleBinding(\.crop.right), 0...0.45)
                 slider(L10n.t("scene.crop.top"), styleBinding(\.crop.top), 0...0.45)
@@ -316,16 +316,16 @@ struct SceneEditorSheet: View {
                 Button(L10n.t("scene.style_reset")) { update(selected) { $0.style = nil } }
                     .disabled(l.style == nil)
             }
-            .font(.system(size: 11))
+            .font(Theme.fontS)
         }
-        .font(.system(size: 11))
+        .font(Theme.fontS)
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack(spacing: 4) {
             Text(title).frame(width: 70, alignment: .leading)
             SoftSlider(value: value, in: range)
-            Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: 10).monospacedDigit()).frame(width: 34, alignment: .trailing)
+            Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 34, alignment: .trailing)
         }
     }
 

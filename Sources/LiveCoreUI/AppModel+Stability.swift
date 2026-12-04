@@ -29,8 +29,8 @@ extension AppModel {
         let late = now.late &- lastDropCounts.late, busy = now.busy &- lastDropCounts.busy, failed = now.failed &- lastDropCounts.failed
         lastDropCounts = now
         guard late + busy + failed > 0 else { return }
-        FileLog.shared.warning(String(format: "render drops +%llu (late tick %llu, GPU busy %llu, failed %llu), %.1f fps, GPU %.1f ms, CPU %.0f%%",
-                                      late + busy + failed, late, busy, failed, performance.renderFPS, performance.gpuFrameMs, performance.cpuPercent))
+        FileLog.shared.warning(String(format: "render drops +%llu (late tick %llu, GPU busy %llu, failed %llu), %.1f fps, GPU %.1f ms, render CPU %.1f ms, CPU %.0f%%",
+                                      late + busy + failed, late, busy, failed, performance.renderFPS, performance.gpuFrameMs, performance.renderCPUMs, performance.cpuPercent))
     }
 
     // MARK: Autosave and crash recovery
@@ -53,6 +53,22 @@ extension AppModel {
         let t = Timer(timeInterval: Self.autosaveInterval, repeats: true) { [weak self] _ in self?.autosaveNow() }
         RunLoop.main.add(t, forMode: .common)
         autosaveTimer = t
+        let d = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.checkProjectEdited() }
+        RunLoop.main.add(d, forMode: .common)
+        editedTimer = d
+    }
+
+    /// Unsaved-changes dot in the top bar (0.81.0): the project as it would be saved now, compared
+    /// with what was last opened or saved.
+    func checkProjectEdited() {
+        let edited = encodedProject(directory: projectURL?.deletingLastPathComponent()) != savedProject
+        if edited != projectEdited { projectEdited = edited }
+    }
+
+    /// The current production becomes the "saved" state (after open, new or save).
+    func markProjectSaved() {
+        savedProject = encodedProject(directory: projectURL?.deletingLastPathComponent())
+        projectEdited = false
     }
 
     /// Writes the current production to the autosave file (skipped when nothing changed).
@@ -77,6 +93,7 @@ extension AppModel {
 
     func endAutosaveSession() {
         autosaveTimer?.invalidate()
+        editedTimer?.invalidate()
         autosaveNow()
         autosave?.endSession()
         FileLog.shared.info("LiveCore Studio quit normally")
@@ -314,7 +331,7 @@ extension AppModel {
         b.sections.append(.init(title: "Mac", lines: mac))
         let p = performance
         b.sections.append(.init(title: "Performance", lines: [
-            "Render: \(String(format: "%.1f", p.renderFPS)) fps (target \(settings.output.frameRate)) · GPU \(String(format: "%.1f", p.gpuFrameMs)) ms/frame",
+            "Render: \(String(format: "%.1f", p.renderFPS)) fps (target \(settings.output.frameRate)) · GPU \(String(format: "%.1f", p.gpuFrameMs)) ms/frame · render CPU \(String(format: "%.1f", p.renderCPUMs)) ms/frame",
             "CPU (app): \(String(format: "%.0f", p.cpuPercent)) % · Memory: \(Int(p.memoryMB)) MB · Dropped render frames: \(p.droppedRenderFrames)",
         ]))
         b.sections.append(.init(title: "Inputs (\(inputs.count))", lines: inputs.map { "\($0.number). \($0.name) [\($0.kind)] \($0.status)" }))

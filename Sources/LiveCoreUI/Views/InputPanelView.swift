@@ -84,7 +84,7 @@ struct InputPanelView: View {
                                     }
                                 }
                                 if infos.isEmpty {
-                                    Text(L10n.t("groups.empty")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                                    Text(L10n.t("groups.empty")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                                 }
                             }
                         }
@@ -153,7 +153,7 @@ struct InputPanelView: View {
         return Button { model.inputFilter = tag } label: {
             HStack(spacing: 4) {
                 Circle().fill(tag?.color ?? Theme.labelAll).frame(width: 8, height: 8)
-                Text(label).font(.system(size: 10, weight: on ? .bold : .regular)).lineLimit(1)
+                Text(label).font(.system(size: Theme.sizeXS, weight: on ? .bold : .regular)).lineLimit(1)
             }
             .padding(.horizontal, 7).padding(.vertical, 3)
             .background(on ? (tag?.color ?? Theme.labelAll).opacity(0.35) : Theme.panelRaised)
@@ -166,10 +166,10 @@ struct InputPanelView: View {
     private func groupHeader(_ g: InputGroup) -> some View {
         let collapsed = collapsedGroups.contains(g.key)
         return HStack(spacing: 6) {
-            Image(systemName: collapsed ? "chevron.right" : "chevron.down").font(.system(size: 9, weight: .bold)).frame(width: 10)
+            Image(systemName: collapsed ? "chevron.right" : "chevron.down").font(.system(size: Theme.sizeXS, weight: .bold)).frame(width: 10)
             RoundedRectangle(cornerRadius: Theme.radiusS).fill(g.tag?.color ?? Theme.labelAll).frame(width: 14, height: 8)
-            Text(model.groupName(g.tag)).font(.system(size: 11, weight: .semibold))
-            Text("\(g.inputs.count)").font(.system(size: 10).monospacedDigit()).foregroundStyle(Theme.textDim)
+            Text(model.groupName(g.tag)).font(.system(size: Theme.sizeS, weight: .semibold))
+            Text("\(g.inputs.count)").font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
             Rectangle().fill((g.tag?.color ?? Theme.border).opacity(0.35)).frame(height: 1)
         }
         .contentShape(Rectangle())
@@ -200,7 +200,8 @@ struct InputPanelView: View {
 
     @ViewBuilder
     private func editItems(_ info: ProductionEngine.InputInfo) -> some View {
-        if info.kind == .mix { Button(L10n.t("mix.open")) { model.addInputSheet = .mix(info.id) } }
+        // One Edit… per input (0.81.0): it opens the editor of this kind, or Properties when the kind has none.
+        if let edit = editAction(info) { Button(L10n.t("inputs.edit")) { edit() } }
         Button(L10n.t("scene.edit")) { editingScene = info.id }
         Menu(L10n.t("inputs.addlayer")) {
             ForEach([LayoutPreset.pipTopRight, .pipTopLeft, .pipBottomRight, .pipBottomLeft, .sideBySideLeft, .sideBySideRight], id: \.self) { p in
@@ -208,11 +209,10 @@ struct InputPanelView: View {
             }
         }
         // Device, colour, key, AI and PTZ in one window (0.47.0).
-        if !InputPropertiesSheet.tabs(for: info.kind).isEmpty {
+        if kindEditor(info) != nil, !InputPropertiesSheet.tabs(for: info.kind).isEmpty {
             Button(L10n.t("props.menu")) { properties = info.id }
         }
         if info.kind == .text {
-            Button(L10n.t("titled.edit_menu")) { editingTitle = info.id }
             Button(L10n.t("data.menu")) { editingData = info.id }
             if model.dataSource(info.id) != nil {
                 Button(L10n.t("data.next")) { model.stepDataRow(info.id, by: 1) }
@@ -233,16 +233,12 @@ struct InputPanelView: View {
                 Toggle(L10n.t("browser.freeze"), isOn: Binding(get: { b.freezeWhileEditing },
                                                                set: { b.freezeWhileEditing = $0; model.objectWillChange.send() }))
             }
-            Button(L10n.t("browser.edit")) { editingBrowser = info.id }
             Button(L10n.t("browser.reload")) { model.browserSource(info.id)?.reload() }
         }
         if info.kind == .screen {
             Button(L10n.t("capture.retry")) { model.captureSource(info.id)?.start() }
         }
-        if info.kind == .frame { Button(L10n.t("frame.edit")) { editingFrame = info.id } }
-        if info.kind == .virtualSet { Button(L10n.t("vset.edit")) { editingVirtualSet = info.id } }
         if info.kind == .qrCode, let q = model.qrSource(info.id) {
-            Button(L10n.t("qr.edit")) { editingQR = info.id }
             Button(L10n.t("qr.on_air")) { model.toggleQROnAir(info.id) }
             if q.design.items.count > 1 {
                 Menu(L10n.t("qr.show_item")) {
@@ -253,20 +249,16 @@ struct InputPanelView: View {
             }
         }
         if info.kind == .subtitles {
-            Button(L10n.t("subtitles.edit")) { editingSubtitles = info.id }
             Button(L10n.t("transcript.open")) { model.transcriptInput = info.id; openWindow(id: "transcript") }
         }
-        if info.kind == .liveCall { Button(L10n.t("lcslive.edit")) { editingLiveCall = info.id } }
         if info.kind == .timer {
             Button(L10n.t("timer.start")) { model.timerControl(info.id, "play") }
             Button(L10n.t("timer.pause")) { model.timerControl(info.id, "pause") }
             Button(L10n.t("timer.reset")) { model.timerControl(info.id, "reset") }
-            Button(L10n.t("timer.edit")) { editingTimer = info.id }
         }
         if info.kind == .ticker, let t = model.tickerSource(info.id) {
             Button(t.isPaused ? L10n.t("ticker.resume") : L10n.t("ticker.pause")) { t.setPaused(!t.isPaused) }
             Button(L10n.t("ticker.restart")) { t.restart() }
-            Button(L10n.t("ticker.edit")) { editingTicker = info.id }
         }
         if info.kind == .presentation, let p = model.presentationSource(info.id) {
             Button(L10n.t("presentation.next")) { p.next() }
@@ -295,12 +287,11 @@ struct InputPanelView: View {
             Button(L10n.t("playlist.next")) { s.next() }
             Button(L10n.t("playlist.previous")) { s.previous() }
             Button(s.isPaused ? L10n.t("ticker.resume") : L10n.t("ticker.pause")) { s.setPaused(!s.isPaused) }
-            Button(L10n.t("slideshow.edit")) { editingSlideshow = info.id }
         }
         if info.kind == .videoFile, let v = model.videoFile(info.id) {
-            Button("Play") { v.play() }
-            Button("Pause") { v.pause() }
-            Button("Restart") { v.restart() }
+            Button(L10n.t("transport.play")) { v.play() }
+            Button(L10n.t("transport.pause")) { v.pause() }
+            Button(L10n.t("transport.restart")) { v.restart() }
             if v.isPlaylist {
                 Button(L10n.t("playlist.next")) { v.nextClip() }
                 Button(L10n.t("playlist.previous")) { v.previousClip() }
@@ -325,6 +316,34 @@ struct InputPanelView: View {
     }
 }
 
+extension InputPanelView {
+    /// The editor of this input's kind, if it has one.
+    func kindEditor(_ info: ProductionEngine.InputInfo) -> (() -> Void)? {
+        let id = info.id
+        switch info.kind {
+        case .mix: return { model.addInputSheet = .mix(id) }
+        case .text: return { editingTitle = id }
+        case .browser: return { editingBrowser = id }
+        case .frame: return { editingFrame = id }
+        case .virtualSet: return { editingVirtualSet = id }
+        case .qrCode: return { editingQR = id }
+        case .subtitles: return { editingSubtitles = id }
+        case .liveCall: return { editingLiveCall = id }
+        case .timer: return { editingTimer = id }
+        case .ticker: return { editingTicker = id }
+        case .slideshow: return { editingSlideshow = id }
+        default: return nil
+        }
+    }
+
+    /// Edit…: the kind's editor, else Properties (device, colour, key, AI, PTZ).
+    func editAction(_ info: ProductionEngine.InputInfo) -> (() -> Void)? {
+        if let e = kindEditor(info) { return e }
+        guard !InputPropertiesSheet.tabs(for: info.kind).isEmpty else { return nil }
+        return { properties = info.id }
+    }
+}
+
 extension InputID: Identifiable { public var id: String { raw } }
 
 /// Small overlay dock under each input (vMix-style): 1–4 put this input on that overlay channel.
@@ -340,7 +359,7 @@ struct OverlayNumbers: View {
                 let program = mine && ch.isOn
                 let preview = mine && ch.onPreview && !ch.isOn
                 Text("\(ch.index)")
-                    .font(.system(size: 10, weight: .heavy))
+                    .font(.system(size: Theme.sizeXS, weight: .heavy))
                     .frame(maxWidth: .infinity, minHeight: 16)
                     .foregroundStyle(program || preview ? Color.white : Theme.textDim)
                     .background(program ? Theme.overlayProgram : (preview ? Theme.overlayPreview : Theme.panel))
@@ -381,12 +400,12 @@ struct InputTile: View {
             HStack(spacing: 5) {
                 Circle().fill(statusColor).frame(width: 7, height: 7).help(info.status.label)
                 // Input type icon before the name (0.55.0).
-                Image(systemName: info.kind.symbol).font(.system(size: 10)).foregroundStyle(Theme.textDim)
-                Text(info.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                Image(systemName: info.kind.symbol).font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                Text(info.name).font(.system(size: Theme.sizeS, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 Button { model.toggleLock(info.id) } label: {
                     Image(systemName: info.locked ? "lock.fill" : "lock.open")
-                        .font(.system(size: 10))
+                        .font(Theme.fontXS)
                         .foregroundStyle(info.locked ? Theme.warning : Theme.textDim)
                 }
                 .buttonStyle(.plain)
@@ -396,13 +415,13 @@ struct InputTile: View {
             }
             if info.kind == .browser, model.browserSource(info.id)?.isEditing == true {
                 Label(L10n.t("browser.editing_badge"), systemImage: "hand.point.up.left.fill")
-                    .font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.warning)
+                    .font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.warning)
             }
             OverlayNumbers(input: info.id)
             // 0.63.0: no media controls on the tile (Program / Preview controllers and the Playlist dock have them).
             if info.kind == .presentation, let p = model.presentationSource(info.id) { SlideControls(info: info, source: p) }
             if !info.status.isHealthy, info.status != .starting {
-                Text(info.status.label).font(.system(size: 9)).foregroundStyle(Theme.warning).lineLimit(2)
+                Text(info.status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(2)
             }
         }
         .padding(5)
@@ -441,7 +460,7 @@ struct InputTile: View {
     private func tileButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 15))
+                .font(Theme.fontL)
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.white, Color.black.opacity(0.65))
         }
@@ -537,7 +556,7 @@ struct ColorLabelSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.t("groups.add_label_title")).font(.headline)
-            Text(L10n.t("groups.label_color")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("groups.label_color")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             HStack(spacing: 8) {
                 ForEach(InputColorTag.allCases, id: \.self) { t in
                     Circle().fill(t.color).frame(width: 22, height: 22)
@@ -581,17 +600,17 @@ struct MiniInputTile: View {
         HStack(spacing: 5) {
             Rectangle().fill(model.inputTags[info.id]?.color ?? Color.clear).frame(width: 4)
             Text("\(info.number)")
-                .font(.system(size: 10, weight: .heavy))
+                .font(.system(size: Theme.sizeXS, weight: .heavy))
                 .frame(minWidth: 18)
                 .padding(.vertical, 1)
                 .background(isProgram ? Theme.program : (isPreview ? Theme.preview : Color.black.opacity(0.5)))
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
-            Image(systemName: info.kind.symbol).font(.system(size: 9)).foregroundStyle(Theme.textDim)
-            Text(info.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+            Image(systemName: info.kind.symbol).font(Theme.fontXS).foregroundStyle(Theme.textDim)
+            Text(info.name).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1)
             Spacer(minLength: 0)
-            if info.locked { Image(systemName: "lock.fill").font(.system(size: 9)).foregroundStyle(Theme.warning) }
+            if info.locked { Image(systemName: "lock.fill").font(Theme.fontXS).foregroundStyle(Theme.warning) }
             Button { model.toggleMinimized(info.id) } label: {
-                Image(systemName: "plus.square").font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Image(systemName: "plus.square").font(Theme.fontS).foregroundStyle(Theme.textDim)
             }
             .buttonStyle(.plain)
             .help(L10n.t("groups.expand"))
@@ -632,7 +651,7 @@ struct CaptureSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             DialogTitle(only == .display ? "display" : "macwindow", L10n.t(only == .display ? "capture.add_display" : only == .window ? "capture.add_window" : "capture.title"))
             if let error {
-                Text(error).foregroundStyle(Theme.warning).font(.system(size: 11)).fixedSize(horizontal: false, vertical: true)
+                Text(error).foregroundStyle(Theme.warning).font(Theme.fontS).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button(L10n.t("capture.open_settings")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
@@ -645,8 +664,8 @@ struct CaptureSheet: View {
                 if only != .display { Section(L10n.t("capture.windows")) {
                     ForEach(windows, id: \.windowID) { w in
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(w.appName).font(.system(size: 12, weight: .semibold))
-                            Text(w.title).font(.system(size: 11)).foregroundStyle(Theme.textDim).lineLimit(1)
+                            Text(w.appName).font(.system(size: Theme.sizeM, weight: .semibold))
+                            Text(w.title).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                             if let used = inUse(windowConfig(w)) { usedLabel(used) }
                         }.tag("w\(w.windowID)")
                     }
@@ -666,7 +685,7 @@ struct CaptureSheet: View {
             Picker("FPS", selection: $fps) {
                 ForEach([15, 30, 60], id: \.self) { Text("\($0) fps").tag($0) }
             }
-            Text(L10n.t("capture.note")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("capture.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(L10n.t("capture.refresh")) { load() }
@@ -713,7 +732,7 @@ struct CaptureSheet: View {
     private func inUse(_ c: ProjectScreenCapture) -> String? { model.captureInUse(c, except: editing) }
 
     private func usedLabel(_ used: String) -> some View {
-        Text(L10n.f("inputs.in_use", used)).font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.warning)
+        Text(L10n.f("inputs.in_use", used)).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.warning)
     }
 
     private func load() {
@@ -759,7 +778,7 @@ struct BrowserSheet: View {
             }
             Toggle(L10n.t("browser.transparent"), isOn: $config.transparent)
             Toggle(L10n.t("browser.video_only"), isOn: Binding(get: { config.videoOnly ?? false }, set: { config.videoOnly = $0 ? true : nil }))
-            Text(L10n.t("browser.video_only_help")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("browser.video_only_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             Toggle(L10n.t("browser.mute"), isOn: Binding(get: { config.muted ?? false }, set: { config.muted = $0 ? true : nil }))
             HStack {
@@ -768,14 +787,14 @@ struct BrowserSheet: View {
                        in: ProjectBrowser.zoomRange, step: 0.05)
                 Text("\(Int((config.pageZoom * 100).rounded())) %").monospacedDigit().frame(width: 48, alignment: .trailing)
             }
-            Text(L10n.t("browser.css")).font(.system(size: 11))
+            Text(L10n.t("browser.css")).font(Theme.fontS)
             TextEditor(text: Binding(get: { config.css ?? "" }, set: { config.css = $0.isEmpty ? nil : $0 }))
-                .font(.system(size: 11, design: .monospaced))
+                .font(.system(size: Theme.sizeS, design: .monospaced))
                 .frame(height: 70)
                 .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(0.4)))
-            Text(L10n.t("browser.note")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("browser.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
-            if let error { Text(error).foregroundStyle(Theme.warning).font(.system(size: 11)) }
+            if let error { Text(error).foregroundStyle(Theme.warning).font(Theme.fontS) }
             HStack {
                 Spacer()
                 Button(L10n.t("settings.cancel")) { dismiss() }
@@ -886,7 +905,7 @@ struct TimerSheet: View {
             .formStyle(.grouped)
             .frame(minHeight: 380)
             if config.mode != .clock {
-                Text(L10n.t("timer.hint")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("timer.hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             }
             HStack {
                 Spacer()
@@ -922,7 +941,7 @@ struct TimerSheet: View {
                 let n = NSColor(c).usingColorSpace(.sRGB) ?? .white
                 hex.wrappedValue = ProjectColor(r: Double(n.redComponent), g: Double(n.greenComponent), b: Double(n.blueComponent)).hex
             }), supportsOpacity: false)
-            .font(.system(size: 11))
+            .font(Theme.fontS)
     }
 
     /// Ready looks: broadcast (dark plate), stage (big, no plate), sport (bar), minimal ring.
@@ -949,7 +968,7 @@ struct SlideControls: View {
             Button { source.previous() } label: { Image(systemName: "chevron.left") }
                 .help(L10n.t("presentation.previous"))
             if source.prefersLive {
-                Text("LIVE").font(.system(size: 9, weight: .heavy)).padding(.horizontal, 3)
+                Text("LIVE").font(.system(size: Theme.sizeXS, weight: .heavy)).padding(.horizontal, 3)
                     .background(Theme.program).foregroundStyle(Color.white).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                     .help(L10n.t("presentation.live_help"))
             }
@@ -966,7 +985,7 @@ struct SlideControls: View {
             Spacer(minLength: 0)
         }
         .buttonStyle(.borderless)
-        .font(.system(size: 9).monospacedDigit())
+        .font(.system(size: Theme.sizeXS).monospacedDigit())
         .foregroundStyle(Theme.textDim)
         .lineLimit(1)
     }
@@ -1013,7 +1032,7 @@ struct ChromaKeySheet: View {
                         .onHover { inside in if inside { NSCursor.crosshair.push() } else { NSCursor.pop() } }
                         .frame(maxHeight: 220)
                     HStack {
-                        Text(L10n.t("key.eyedropper_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+                        Text(L10n.t("key.eyedropper_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                         Spacer()
                         Button(L10n.t("key.eyedropper_refresh")) { self.still = model.inputStill(input) }.controlSize(.small)
                         Button(L10n.t("common.ok")) { picking = false }.controlSize(.small)
@@ -1023,7 +1042,7 @@ struct ChromaKeySheet: View {
             slider(L10n.t("key.similarity"), $key.similarity, 0.01...0.6)
             slider(L10n.t("key.smoothness"), $key.smoothness, 0.001...0.5)
             slider(L10n.t("key.spill"), $key.spill, 0.001...0.5)
-            Text(L10n.t("key.hint")).font(.system(size: 11)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("key.hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             HStack {
                 Button("Reset") { key = ChromaKey(enabled: key.enabled) }
                 Spacer()
@@ -1040,7 +1059,7 @@ struct ChromaKeySheet: View {
         HStack {
             Text(label).frame(width: 110, alignment: .leading)
             SoftSlider(value: value, in: range)
-            Text(String(format: "%.3f", value.wrappedValue)).font(.system(size: 11).monospacedDigit()).frame(width: 44)
+            Text(String(format: "%.3f", value.wrappedValue)).font(.system(size: Theme.sizeS).monospacedDigit()).frame(width: 44)
         }
     }
 

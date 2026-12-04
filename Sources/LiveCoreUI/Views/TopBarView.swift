@@ -20,8 +20,8 @@ struct TopBarView: View {
     private func bar(compact: Bool) -> some View {
         HStack(spacing: compact ? 8 : 14) {
             if !compact {
-                Text(L10n.t("app.name")).font(.system(size: 15, weight: .heavy))
-                Text("\(model.settings.output.label)").font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("app.name")).font(.system(size: Theme.sizeL, weight: .heavy))
+                Text("\(model.settings.output.label)").font(Theme.fontS).foregroundStyle(Theme.textDim)
             }
             ProjectFileMenu(compact: compact)
             Spacer(minLength: 0)
@@ -49,6 +49,10 @@ struct ProjectFileMenu: View {
 
     var body: some View { fileMenu(compact: compact) }
 
+    private var projectName: String {
+        model.projectURL?.deletingPathExtension().lastPathComponent ?? L10n.t("project.untitled")
+    }
+
     private func fileMenu(compact: Bool) -> some View {
         Menu {
             Button(L10n.t("project.new")) { model.newProject() }
@@ -72,13 +76,16 @@ struct ProjectFileMenu: View {
                 if model.userTemplates.isEmpty { Text(L10n.t("template.my_none")) }
             }
         } label: {
-            Label(L10n.t("top.file"), systemImage: "folder")
+            // Project name and an unsaved-changes dot (0.81.0) instead of a second "File" menu.
+            Label(projectName + (model.projectEdited ? " •" : ""), systemImage: "folder")
                 .labelStyle(.titleAndIcon)
-                .font(.system(size: 12, weight: .semibold))
+                .font(Theme.fontM.weight(.semibold))
+                .lineLimit(1)
+                .frame(maxWidth: compact ? 140 : 260, alignment: .leading)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
-        .help(L10n.t("top.file_help"))
+        .help(L10n.t("top.file_help") + (model.projectEdited ? "\n" + L10n.t("project.unsaved") : ""))
     }
 }
 
@@ -113,7 +120,7 @@ struct PerformanceReadouts: View {
                 .help(L10n.t("top.dropped_reset"))
             }
             if model.performance.thermalState == .serious || model.performance.thermalState == .critical {
-                Label("Thermal", systemImage: "thermometer.high").foregroundStyle(Theme.warning).font(.system(size: 11, weight: .bold))
+                Label("Thermal", systemImage: "thermometer.high").foregroundStyle(Theme.warning).font(.system(size: Theme.sizeS, weight: .bold))
             }
             Divider().frame(height: 18)
             // Narrow window: idle pills become icons (the full text is in the tooltip).
@@ -131,14 +138,16 @@ struct PerformanceReadouts: View {
              warn: model.performance.cpuPercentOfMachine > 70, alert: model.performance.cpuPercentOfMachine > 90)
         stat(L10n.t("top.gpu"), String(format: "%.1f ms", model.performance.gpuFrameMs),
              warn: model.performance.gpuFrameMs > 1000 / Double(max(model.settings.output.frameRate, 1)) * 0.8)
+            .help(L10n.f("top.render_help", String(format: "%.1f", model.performance.gpuFrameMs),
+                         String(format: "%.1f", model.performance.renderCPUMs)))
         stat(L10n.t("top.mem"), String(format: "%.0f MB", model.performance.memoryMB), warn: false)
     }
 
     /// A reading in three states: normal, `warn` (amber) and `alert` (red).
     private func stat(_ label: String, _ value: String, warn: Bool, alert: Bool = false) -> some View {
         VStack(spacing: 0) {
-            Text(label).font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.textDim)
-            Text(value).font(.system(size: 12, weight: .medium).monospacedDigit())
+            Text(label).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.textDim)
+            Text(value).font(.system(size: Theme.sizeM, weight: .medium).monospacedDigit())
                 .foregroundStyle(alert ? Theme.meterRed : warn ? Theme.warning : Theme.text)
                 .animation(Theme.motion, value: alert || warn)
         }
@@ -185,8 +194,8 @@ struct FullscreenSettingsView: View {
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 GridRow {
                     Text("")
-                    Text(L10n.t("fullscreen.col_display")).font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.textDim)
-                    Text(L10n.t("fullscreen.col_source")).font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("fullscreen.col_display")).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("fullscreen.col_source")).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.textDim)
                     Text("")
                 }
                 ForEach(1...OutputRouting.count, id: \.self) { i in
@@ -195,10 +204,10 @@ struct FullscreenSettingsView: View {
             }
             if (model.outputFullscreens[1]?.displays.count ?? 0) < 2 {
                 Label(L10n.t("fullscreen.one_display"), systemImage: "info.circle")
-                    .font(.system(size: 11)).foregroundStyle(Theme.textDim)
+                    .font(Theme.fontS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(L10n.t("fullscreen.settings_hint")).font(.system(size: 10)).foregroundStyle(Theme.textDim)
+            Text(L10n.t("fullscreen.settings_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { model.outputFullscreens.values.forEach { $0.reloadDisplays() } }
@@ -214,7 +223,7 @@ private struct FullscreenRow: View {
         GridRow {
             Toggle(L10n.f("output.title", index), isOn: Binding(get: { model.fullscreenOutputs.contains(index) },
                                                                 set: { model.setFullscreenUse(index, $0) }))
-                .toggleStyle(.checkbox).font(.system(size: 11, weight: .bold))
+                .toggleStyle(.checkbox).font(.system(size: Theme.sizeS, weight: .bold))
                 .help(L10n.t("fullscreen.use_help"))
             Picker("", selection: Binding(get: { output.target?.id ?? 0 }, set: { id in
                 if let d = output.displays.first(where: { $0.id == id }) { output.select(d) }
@@ -247,7 +256,7 @@ struct FullscreenButton: View {
         Button { output.toggle() } label: {
             Label(L10n.t("fullscreen.button"), systemImage: output.isActive ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 .labelStyle(AdaptiveLabelStyle(iconOnly: compact))
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: Theme.sizeS, weight: .bold))
                 .padding(.horizontal, compact ? 5 : 8).padding(.vertical, 4)
                 .background(output.isActive ? Theme.program : Theme.panelRaised)
                 .clipShape(Capsule())
@@ -283,7 +292,7 @@ struct StatusPill: View {
         // One line, never wraps upward (0.55.1); the bar drops it to an icon when narrow.
         Label(text, systemImage: systemImage)
             .labelStyle(AdaptiveLabelStyle(iconOnly: iconOnly))
-            .font(.system(size: 11, weight: .bold))
+            .font(.system(size: Theme.sizeS, weight: .bold))
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -303,9 +312,7 @@ struct AIAssistantButton: View {
     let action: () -> Void
     @State private var hover = false
 
-    private static let gradient = LinearGradient(colors: [Color(red: 0.55, green: 0.36, blue: 1), Color(red: 0.2, green: 0.6, blue: 1),
-                                                          Color(red: 1, green: 0.45, blue: 0.6)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing)
+    private static let gradient = Theme.aiGradient
 
     var body: some View {
         Button(action: action) {
@@ -316,7 +323,7 @@ struct AIAssistantButton: View {
                     Image(systemName: "sparkles")
                         .rotationEffect(.degrees(hover ? -12 : 0))
                         .scaleEffect(hover ? 1.2 : 1)
-                    Text("AI").font(.system(size: 11, weight: .heavy, design: .rounded))
+                    Text("AI").font(.system(size: Theme.sizeS, weight: .heavy, design: .rounded))
                 }
                 .foregroundStyle(.white)
             }

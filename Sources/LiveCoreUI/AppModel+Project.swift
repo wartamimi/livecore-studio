@@ -97,7 +97,7 @@ extension AppModel {
             let enc = JSONEncoder()
             enc.outputFormatting = [.prettyPrinted, .sortedKeys]
             try enc.encode(doc).write(to: url, options: .atomic)
-            if makeCurrent { projectURL = url; noteRecent(url) }
+            if makeCurrent { projectURL = url; noteRecent(url); markProjectSaved() }
         } catch {
             report("Cannot save project: \(error.localizedDescription)")
         }
@@ -115,6 +115,8 @@ extension AppModel {
         stinger = e.stinger
         reloadAudioChannels()
         syncMasterFromEngine()
+        // After the caller has also restored outputs, MultiCorder and groups.
+        DispatchQueue.main.async { [weak self] in self?.markProjectSaved() }
     }
 
     // MARK: Open Recent (0.62.0)

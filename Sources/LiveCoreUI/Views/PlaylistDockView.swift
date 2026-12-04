@@ -79,12 +79,12 @@ struct PlaylistDockView: View {
             ForEach(visible, id: \.offset) { i, u in
                 HStack(spacing: 6) {
                     Image(systemName: it.playing ? "speaker.wave.2.fill" : "pause.fill")
-                        .font(.system(size: 9)).frame(width: 12)
+                        .font(Theme.fontXS).frame(width: 12)
                         .foregroundStyle(Theme.program)
                         .opacity(i == it.index ? 1 : 0)
-                    Text("\(i + 1)").font(.system(size: 10).monospacedDigit()).foregroundStyle(Theme.textDim).frame(width: 20, alignment: .trailing)
+                    Text("\(i + 1)").font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim).frame(width: 20, alignment: .trailing)
                     Text(u.deletingPathExtension().lastPathComponent)
-                        .font(.system(size: 11, weight: i == it.index ? .semibold : .regular))
+                        .font(.system(size: Theme.sizeS, weight: i == it.index ? .semibold : .regular))
                         .lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 0)
                 }
@@ -171,7 +171,7 @@ struct PlaylistDockView: View {
             }
         }
         .buttonStyle(.borderless)
-        .font(.system(size: 11))
+        .font(Theme.fontS)
     }
 
     /// Repeat: off → all (ON) → one (1) → off.
@@ -209,7 +209,7 @@ struct PlaylistDockView: View {
             .disabled(d <= 0 || isLocked(s))
             Text(d > 0 ? "-" + Self.time(d - pos) : "--:--").frame(width: 44, alignment: .trailing)
         }
-        .font(.system(size: 10).monospacedDigit())
+        .font(.system(size: Theme.sizeXS).monospacedDigit())
         .foregroundStyle(Theme.textDim)
         .help(L10n.t("playlist.seek_help"))
     }
@@ -309,8 +309,8 @@ private struct PlaylistModeButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 3) {
-                Image(systemName: icon).font(.system(size: 10, weight: .bold))
-                if on { Text(label ?? L10n.t("playlist.mode_on")).font(.system(size: 9, weight: .heavy)) }
+                Image(systemName: icon).font(.system(size: Theme.sizeXS, weight: .bold))
+                if on { Text(label ?? L10n.t("playlist.mode_on")).font(.system(size: Theme.sizeXS, weight: .heavy)) }
             }
             .foregroundStyle(on ? Color.white : Theme.textDim)
             .padding(.horizontal, 6).frame(height: 18)
