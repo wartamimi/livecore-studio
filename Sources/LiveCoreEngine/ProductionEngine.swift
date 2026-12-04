@@ -410,9 +410,11 @@ public final class ProductionEngine {
         droppedWarmup.reset()
         lastFrameIndex = -1
         let t = DispatchSource.makeTimerSource(flags: .strict, queue: renderQueue)
-        // Tick at 2x frame rate; the frame index is derived from the host clock, so jitter in the
-        // timer never shifts timestamps and late ticks are counted as dropped frames.
-        t.schedule(deadline: .now(), repeating: 1.0 / (fps * 2), leeway: .microseconds(500))
+        // One tick per frame, in the middle of each frame period (0.81.0; was 2x the frame rate):
+        // half the wake-ups, and a tick may come up to half a frame late without losing its frame.
+        // The frame index comes from the host clock, so timer jitter never shifts time stamps and
+        // late ticks are still counted as dropped frames.
+        t.schedule(deadline: .now() + 0.5 / fps, repeating: 1.0 / fps, leeway: .microseconds(500))
         t.setEventHandler { [weak self] in self?.renderTick(fps: fps) }
         t.resume()
         renderTimer = t

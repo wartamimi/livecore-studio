@@ -273,7 +273,9 @@ public final class MetalCompositor {
             top.append(s)
         }
 
-        // Program (with optional transition) + overlays.
+        // Program (with optional transition) + overlays. `programLayers` is set when Program is
+        // a plain composition, so an extra output showing the same picture can reuse it (0.81.0).
+        var programLayers: [DrawCommand]?
         if let t = plan.transition, t.kind != .cut, let a = intermediateA, let b = intermediateB {
             drawComposition(cb, target: a, size: outputSize, layers: plan.program, textures: textures, load: .clear, straight: straightSources)
             drawComposition(cb, target: b, size: outputSize, layers: t.incoming, textures: textures, load: .clear, straight: straightSources)
@@ -303,10 +305,12 @@ public final class MetalCompositor {
             drawComposition(cb, target: programTex.tex, size: outputSize, layers: plan.overlays + top, textures: textures, load: .load,
                             straight: straightSources)
         } else {
-            drawComposition(cb, target: programTex.tex, size: outputSize, layers: plan.program + plan.overlays + top,
+            programLayers = plan.program + plan.overlays + top
+            drawComposition(cb, target: programTex.tex, size: outputSize, layers: programLayers ?? [],
                             textures: textures, load: .clear, straight: straightSources)
         }
-        if drawPreview, let pb = makeBuffer(previewPool), let t = texture(for: pb) {
+        // With a full-size Preview for an output, the Preview monitor shows that one (0.81.0).
+        if drawPreview, plan.fullPreview == nil || extraPool == nil, let pb = makeBuffer(previewPool), let t = texture(for: pb) {
             keepAlive.append(t.cv)
             drawComposition(cb, target: t.tex, size: previewSize, layers: plan.preview, textures: textures, load: .clear,
                             straight: straightSources)
@@ -340,6 +344,7 @@ public final class MetalCompositor {
             // Up to 4 MultiCorder encoders hold a few frames each besides the output windows;
             // the pool only grows to this when that many pictures are really in flight.
             for (id, layers) in plan.extra {
+                if layers == programLayers { extraPBs[id] = programPB; continue }
                 guard let pb = makeBuffer(extraPool, threshold: 40), let t = texture(for: pb) else { continue }
                 keepAlive.append(t.cv)
                 drawComposition(cb, target: t.tex, size: outputSize, layers: layers, textures: textures,
@@ -351,6 +356,7 @@ public final class MetalCompositor {
                 drawComposition(cb, target: t.tex, size: outputSize, layers: layers, textures: textures,
                                 load: .clear, straight: straightSources)
                 fullPreviewPB = pb
+                if drawPreview { previewPB = pb }
             }
         }
 
