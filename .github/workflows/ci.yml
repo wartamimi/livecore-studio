@@ -1,7 +1,9 @@
 name: CI
 on:
   push:
+    paths-ignore: ['windows/**', '.github/workflows/windows.yml']
   pull_request:
+    paths-ignore: ['windows/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: write

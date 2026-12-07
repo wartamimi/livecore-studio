@@ -1,0 +1,74 @@
+name: windows
+# Windows app (windows/), independent of the macOS ci.yml. Runs only on demand: manual dispatch,
+# or a push whose commit message contains [win-build].
+on:
+  workflow_dispatch:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: write
+jobs:
+  installer:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[win-build]')
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests
+        run: dotnet test tests/LiveCore.Core.Tests -c Release
+      - name: Publish app
+        run: dotnet publish src/LiveCore.App -c Release -r win-x64 --self-contained -o out/app
+      - name: Bundle FFmpeg (BtbN GPL build)
+        run: |
+          # Newest stable release branch (ffmpeg-nX.Y-latest-win64-gpl-X.Y.zip). BtbN re-creates the
+          # "latest" release daily, so it can briefly 404: retry.
+          for i in 1 2 3 4 5; do
+            ASSET=$(gh api repos/BtbN/FFmpeg-Builds/releases/tags/latest --jq '[.assets[].name | select(test("^ffmpeg-n[0-9.]+-latest-win64-gpl-[0-9.]+\\.zip$"))] | sort_by(ltrimstr("ffmpeg-n") | split("-")[0] | split(".") | map(tonumber)) | last') \
+              && [ -n "$ASSET" ] && gh release download latest -R BtbN/FFmpeg-Builds -p "$ASSET" -O ffmpeg.zip --clobber && break
+            echo "FFmpeg download failed, retry $i"; sleep 60
+          done
+          echo "FFmpeg: $ASSET"
+          7z x -offmpeg ffmpeg.zip > /dev/null
+          mkdir -p out/app/ffmpeg
+          cp ffmpeg/*/bin/ffmpeg.exe ffmpeg/*/LICENSE.txt out/app/ffmpeg/
+      - name: Screenshot with demo inputs
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ff = "out/app/ffmpeg/ffmpeg.exe"
+          & $ff -hide_banner -loglevel error -f lavfi -i "testsrc2=s=1280x720:r=30" -f lavfi -i "sine=f=440" -t 20 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out/demo.mp4
+          $demo = (Resolve-Path out/demo.mp4).Path -replace '\\','/'
+          @"
+          {"Inputs":[{"Kind":"File","Source":"$demo"},{"Kind":"Color","Source":"bars"},{"Kind":"Color","Source":"#1E3A5F"}],
+           "Layers":[{"Kind":"Title","Source":"Budi Santoso","Line2":"Ketua Panitia","Dest":{"X":0,"Y":0,"W":1280,"H":720},"Visible":true}],
+           "Macros":[{"Name":"Opening","Hotkey":"Ctrl+1","Script":"program 2\nwait 3000\nauto"},{"Name":"Break","Hotkey":"Ctrl+2","Script":"ftb on"}]}
+          "@ | Set-Content out/demo.lcproj
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "Resolution unchanged: $_" }
+          $app = Start-Process out/app/LiveCoreStudio.exe -ArgumentList "`"$((Resolve-Path out/demo.lcproj).Path)`" --screenshot `"$PWD/out/screenshot.png`"" -PassThru
+          $app | Wait-Process -Timeout 90
+          Get-Item out/screenshot.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: windows/out/screenshot.png
+          if-no-files-found: ignore
+      - name: Installer
+        run: |
+          VERSION=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          choco install innosetup -y --no-progress > /dev/null || true
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DAppVersion=$VERSION" installer/LiveCore.iss
+      - name: Release
+        run: |
+          TAG="win-build-${{ github.run_number }}"
+          gh release create "$TAG" out/LiveCoreStudio-*-Setup.exe $(ls out/screenshot.png 2>/dev/null) --prerelease --target "${{ github.sha }}" \
+            --title "LiveCore Studio for Windows $VERSION ($TAG)" --notes "Unsigned Windows build from ${{ github.ref_name }}. See windows/README.md."
