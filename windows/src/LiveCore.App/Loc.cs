@@ -19,7 +19,7 @@ static class Loc
         ["Start Record"] = "Mulai Rekam", ["Stop Record"] = "Stop Rekam", ["Start Stream"] = "Mulai Stream", ["Stop Stream"] = "Stop Stream",
         ["Chroma key…"] = "Chroma key…", ["Remove"] = "Hapus", ["Display"] = "Layar", ["Dissolve (ms)"] = "Durasi (ms)", ["Format"] = "Format",
         ["Monitor"] = "Monitor", ["Overlays"] = "Overlay", ["Record to"] = "Rekam ke", ["Stream URL"] = "URL Stream", ["Stream key"] = "Stream key",
-        ["Check for Updates"] = "Cek Pembaruan", ["Language"] = "Bahasa",
+        ["Check for Updates"] = "Cek Pembaruan", ["Language"] = "Bahasa", ["Name"] = "Nama", ["Role"] = "Jabatan", ["INPUTS"] = "INPUT", ["OVERLAYS"] = "OVERLAY", ["MACROS"] = "MACRO",
         ["A web page drawn full frame over Program (transparent background)"] = "Halaman web digambar penuh di atas Program (latar transparan)",
         ["Also record every video input to its own file"] = "Rekam juga tiap input video ke file sendiri",
         ["Chroma key the selected input over Program (green screen)"] = "Chroma key input terpilih di atas Program (green screen)",

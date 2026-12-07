@@ -80,10 +80,16 @@ public partial class MainWindow : Window
         _show.Switcher.Cut();
         if (_inputs.Count > 1) InputList.SelectedIndex = 1;
         await Task.Delay(4000);
-        var root = (Panel)Content;
-        root.Background = Background;
-        var image = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        image.Render(root);
+        var root = (FrameworkElement)Content;
+        var area = new Rect(0, 0, root.ActualWidth, root.ActualHeight);
+        var canvas = new DrawingVisual();
+        using (var dc = canvas.RenderOpen())
+        {
+            dc.DrawRectangle((Brush)FindResource("Window"), null, area);
+            dc.DrawRectangle(new VisualBrush(root), null, area);
+        }
+        var image = new RenderTargetBitmap((int)area.Width, (int)area.Height, 96, 96, PixelFormats.Pbgra32);
+        image.Render(canvas);
         var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(image) } };
         using (var file = System.IO.File.Create(path)) png.Save(file);
         Close();

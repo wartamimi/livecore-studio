@@ -48,7 +48,8 @@ jobs:
           $demo = (Resolve-Path out/demo.mp4).Path -replace '\\','/'
           @"
           {"Inputs":[{"Kind":"File","Source":"$demo"},{"Kind":"Color","Source":"bars"},{"Kind":"Color","Source":"#1E3A5F"}],
-           "Layers":[{"Kind":"Title","Source":"Budi Santoso","Line2":"Ketua Panitia","Dest":{"X":0,"Y":0,"W":1280,"H":720},"Visible":true}]}
+           "Layers":[{"Kind":"Title","Source":"Budi Santoso","Line2":"Ketua Panitia","Dest":{"X":0,"Y":0,"W":1280,"H":720},"Visible":true}],
+           "Macros":[{"Name":"Opening","Hotkey":"Ctrl+1","Script":"program 2\nwait 3000\nauto"},{"Name":"Break","Hotkey":"Ctrl+2","Script":"ftb on"}]}
           "@ | Set-Content out/demo.lcproj
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "Resolution unchanged: $_" }
           $app = Start-Process out/app/LiveCoreStudio.exe -ArgumentList "`"$((Resolve-Path out/demo.lcproj).Path)`" --screenshot `"$PWD/out/screenshot.png`"" -PassThru
