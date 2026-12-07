@@ -28,7 +28,10 @@ jobs:
         run: dotnet publish src/LiveCore.App -c Release -r win-x64 --self-contained -o out/app
       - name: Bundle FFmpeg (BtbN GPL build)
         run: |
-          gh release download latest -R BtbN/FFmpeg-Builds -p 'ffmpeg-n7.1-latest-win64-gpl-7.1.zip' -O ffmpeg.zip
+          # Newest stable release branch (ffmpeg-nX.Y-latest-win64-gpl-X.Y.zip).
+          ASSET=$(gh api repos/BtbN/FFmpeg-Builds/releases/tags/latest --jq '[.assets[].name | select(test("^ffmpeg-n[0-9.]+-latest-win64-gpl-[0-9.]+\\.zip$"))] | sort_by(ltrimstr("ffmpeg-n") | split("-")[0] | split(".") | map(tonumber)) | last')
+          echo "FFmpeg: $ASSET"
+          gh release download latest -R BtbN/FFmpeg-Builds -p "$ASSET" -O ffmpeg.zip
           7z x -offmpeg ffmpeg.zip > /dev/null
           mkdir -p out/app/ffmpeg
           cp ffmpeg/*/bin/ffmpeg.exe ffmpeg/*/LICENSE.txt out/app/ffmpeg/
