@@ -8,7 +8,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="300"/>
+            <RowDefinition Height="320"/>
         </Grid.RowDefinitions>
 
         <!-- Top bar: name, project and app commands -->
