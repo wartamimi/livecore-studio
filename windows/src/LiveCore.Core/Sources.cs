@@ -41,7 +41,7 @@ public abstract class FfmpegSource : IDisposable
 
     /// <summary>ffmpeg input arguments for a media file, looped and played in real time.</summary>
     public static string FileInput(string path, int fps) =>
-        IsImage(path) ? $"-re -loop 1 -framerate {fps} -i {Ffmpeg.Quote(path)}" : $"-re -stream_loop -1 -i {Ffmpeg.Quote(path)}";
+        IsImage(path) ? $"-re -loop 1 -framerate {fps} -i {Ffmpeg.Quote(path)}" : $"-re -hwaccel auto -stream_loop -1 -i {Ffmpeg.Quote(path)}";
 
     public void Dispose()
     {

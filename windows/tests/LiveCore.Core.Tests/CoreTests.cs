@@ -90,3 +90,15 @@ public class OverlayTests
         Assert.Equal(p.Layers, back.Layers);
     }
 }
+
+public class TransitionTests
+{
+    [Fact]
+    public void WipeSplitsAtTheEdge()
+    {
+        var f = new OutputFormat(4, 1, 30);
+        byte[] a = new byte[16], b = Enumerable.Repeat((byte)9, 16).ToArray(), dst = new byte[16];
+        Switcher.Wipe(a, b, 0.5, dst, f);
+        Assert.Equal(new byte[] { 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0 }, dst);
+    }
+}

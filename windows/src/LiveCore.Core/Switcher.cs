@@ -2,6 +2,8 @@ using System.Diagnostics;
 
 namespace LiveCore.Core;
 
+public enum Transition { Dissolve, Dip, Wipe }
+
 /// <summary>Preview/Program bus. Renders the program frame at the output frame rate, including dissolves.</summary>
 public sealed class Switcher : IDisposable
 {
@@ -16,6 +18,12 @@ public sealed class Switcher : IDisposable
     public VideoSource? Preview { get; set; }
     public VideoSource? Program { get; private set; }
     public TimeSpan TransitionDuration { get; set; } = TimeSpan.FromSeconds(1);
+    public Transition Kind { get; set; } = Transition.Dissolve;
+
+    /// <summary>Fades the whole Program (with overlays) to black, or back, over <see cref="TransitionDuration"/>.</summary>
+    public bool FadeToBlack { get; set; }
+    double _fade; // 0 = picture, 1 = black
+    long _lastRender;
     public bool InTransition => _transitionStart != 0;
 
     /// <summary>Overlays drawn on Program in order; only visible ones render.</summary>
@@ -70,11 +78,39 @@ public sealed class Switcher : IDisposable
             _transitionStart = 0;
             to.CopyTo(target, 0);
         }
-        else Blend(_from?.Latest ?? _black, to, t, target);
+        else Mix(Kind, _from?.Latest ?? _black, to, t, target);
         foreach (var layer in Layers)
             if (layer.Visible && layer.Frame() is { } raster) Layer.Composite(target, _format, raster, layer.Dest);
+        var now = Stopwatch.GetTimestamp();
+        var step = _lastRender == 0 ? 0 : Stopwatch.GetElapsedTime(_lastRender, now) / TransitionDuration;
+        _lastRender = now;
+        _fade = Math.Clamp(_fade + (FadeToBlack ? step : -step), 0, 1);
+        if (_fade > 0) Blend(target, _black, _fade, target);
         _current = 1 - _current;
         FrameRendered?.Invoke(target);
+    }
+
+    /// <summary>Transition frame from <paramref name="a"/> to <paramref name="b"/> at progress t (0..1).</summary>
+    public void Mix(Transition kind, byte[] a, byte[] b, double t, byte[] dst)
+    {
+        switch (kind)
+        {
+            case Transition.Dip when t < 0.5: Blend(a, _black, t * 2, dst); break;
+            case Transition.Dip: Blend(_black, b, t * 2 - 1, dst); break;
+            case Transition.Wipe: Wipe(a, b, t, dst, _format); break;
+            default: Blend(a, b, t, dst); break;
+        }
+    }
+
+    /// <summary>Left-to-right wipe: b on the left of the edge, a on the right.</summary>
+    public static void Wipe(byte[] a, byte[] b, double t, byte[] dst, OutputFormat f)
+    {
+        var edge = (int)(Math.Clamp(t, 0, 1) * f.Width) * 4;
+        for (var row = 0; row < f.FrameBytes; row += f.Stride)
+        {
+            Buffer.BlockCopy(b, row, dst, row, edge);
+            Buffer.BlockCopy(a, row + edge, dst, row + edge, f.Stride - edge);
+        }
     }
 
     /// <summary>dst = a·(1−t) + b·t per byte, in parallel stripes.</summary>

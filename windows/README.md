@@ -31,7 +31,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.2.0)
+## Status fitur (0.3.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -41,7 +41,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Input kamera (diskala/letterbox ke format output) | Implemented | W |
 | Input media file video/gambar (loop) + audionya | Implemented (audio & video file dari dua proses, bisa sedikit tidak sinkron) | W |
 | Preview / Program, tally merah/hijau | Implemented | W |
-| CUT, AUTO (dissolve, durasi ms) | Implemented | L (blend), W |
+| CUT, AUTO dengan Dissolve / Dip (lewat hitam) / Wipe, durasi ms | Implemented | L (blend, wipe), W |
+| Fade to black (FTB, tombol B) | Implemented | W |
 | Klik input = Preview, double-click = CUT | Implemented | W |
 | Mixer audio: fader dB, mute, meter, master | Implemented | L (mix), W |
 | Rekam lokal mp4 (aman crash) / mkv / mov, pilih folder | Implemented | W |
@@ -58,8 +59,11 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Shortcut: Enter = CUT, Space = AUTO, 1–9 = Preview | Implemented | W |
 | Proses ffmpeg ikut berhenti bila app crash (Job Object) | Implemented | W |
 | Chroma key | Planned (0.6) | — |
-| Multiview, output monitor eksternal | Planned | — |
-| Komposisi GPU (Direct3D 11) | Planned | — |
+| Multiview (Preview, Program, semua input, tally) | Implemented | W |
+| Program layar penuh ke monitor/proyektor lain | Implemented | W |
+| Decode hardware untuk media file (`-hwaccel auto`) | Implemented | W |
+| Komposisi GPU (Direct3D 11) | Planned (setelah 1.0; komposisi CPU paralel cukup untuk 1080p30) | — |
+| Satu encode untuk stream + rekam | Planned (setelah 1.0) | — |
 | NDI, DeckLink SDK langsung, SRT | Planned | — |
 | Installer bertanda tangan (code signing) | Blocked (butuh sertifikat) | — |
 
@@ -74,8 +78,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 ## Roadmap
 
 1. **0.1 MVP** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
-2. **0.2 (ini)** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
-3. **0.3** — komposisi GPU Direct3D 11, multiview, output fullscreen ke monitor kedua, transisi lain (wipe, fade-to-black).
+2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
+3. **0.3 (ini)** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
 4. **0.4** — chroma key, NDI (SDK resmi), DeckLink SDK, SRT, multi-destinasi stream.
 
 ## Uji manual di PC Windows (W)
@@ -89,7 +93,9 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 7. Pilih headphone di **Monitor** → **Listen**: suara master terdengar.
 8. Isi dua baris title → **Add Title**, tekan F1: lower third muncul di Program dan rekaman. **Add Image…** (PNG transparan) dan **Add as PiP** juga muncul saat di-toggle.
 9. **Save Project…**, tutup app, buka lagi → **Open Project…**: input, fader, dan overlay kembali.
-10. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
+10. Pilih transisi Wipe/Dip → **AUTO**; tekan **B** untuk fade to black dan kembali.
+11. **Multiview** menampilkan semua input dengan tally; pilih display → **Fullscreen** menampilkan Program di monitor lain.
+12. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

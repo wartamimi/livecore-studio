@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     Production _show = null!;
     WriteableBitmap _preview = null!, _program = null!;
     byte[]? _black;
+    Window? _output, _multiview;
 
     public MainWindow()
     {
@@ -28,6 +29,8 @@ public partial class MainWindow : Window
         InputList.ItemsSource = _inputs;
         Strips.ItemsSource = _strips;
         LoadSettingsIntoForm();
+        TransitionBox.ItemsSource = Enum.GetValues<Transition>();
+        TransitionBox.SelectedIndex = 0;
         Open(_settings.Format, new Project([], []));
         OnRefreshDevices(this, new RoutedEventArgs());
 
@@ -41,6 +44,7 @@ public partial class MainWindow : Window
     {
         _show = new Production(format, spec => Rasterizer.Draw(spec, format));
         _show.Mixer.Output += _monitor.Push;
+        if (TransitionBox.SelectedItem is Transition t) _show.Switcher.Kind = t;
         _preview = NewBitmap(format);
         _program = NewBitmap(format);
         _black = null;
@@ -91,6 +95,17 @@ public partial class MainWindow : Window
         _show.Switcher.Auto();
     }
 
+    void OnTransitionKind(object s, RoutedEventArgs e)
+    {
+        if (TransitionBox.SelectedItem is Transition t && _show is not null) _show.Switcher.Kind = t;
+    }
+
+    void OnFadeToBlack(object s, RoutedEventArgs e)
+    {
+        if (int.TryParse(DurationBox.Text, out var ms)) _show.Switcher.TransitionDuration = TimeSpan.FromMilliseconds(Math.Clamp(ms, 0, 10000));
+        _show.Switcher.FadeToBlack = FtbButton.IsChecked == true;
+    }
+
     void OnInputSelected(object s, RoutedEventArgs e)
     {
         if (InputList.SelectedItem is InputItem { Input.Video: { } v }) _show.Switcher.Preview = v;
@@ -101,13 +116,14 @@ public partial class MainWindow : Window
         if (InputList.SelectedItem is InputItem { Input.Video: not null }) _show.Switcher.Cut();
     }
 
-    /// <summary>Enter = CUT, Space = AUTO, 1–9 = Preview input, F1–F8 = overlay on/off. Ignored while typing.</summary>
+    /// <summary>Enter = CUT, Space = AUTO, B = fade to black, 1–9 = Preview input, F1–F8 = overlay on/off. Ignored while typing.</summary>
     void OnShortcut(object s, KeyEventArgs e)
     {
         if (Keyboard.FocusedElement is TextBox or PasswordBox) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (key == Key.Enter) OnCut(s, e);
         else if (key == Key.Space) OnAuto(s, e);
+        else if (key == Key.B) { FtbButton.IsChecked ^= true; OnFadeToBlack(s, e); }
         else if (key is >= Key.D1 and <= Key.D9) InputList.SelectedIndex = Math.Min(key - Key.D1, _inputs.Count - 1);
         else if (key is >= Key.F1 and <= Key.F8 && key - Key.F1 < _show.Layers.Count) _show.Layers[key - Key.F1].Visible ^= true;
         else return;
@@ -119,6 +135,8 @@ public partial class MainWindow : Window
     {
         MonitorList.ItemsSource = AudioMonitor.Devices();
         MonitorList.SelectedIndex = 0;
+        DisplayList.ItemsSource = OutputWindow.Displays();
+        DisplayList.SelectedIndex = DisplayList.Items.Count - 1;
         try
         {
             var devices = await Ffmpeg.ListDevicesAsync();
@@ -210,6 +228,23 @@ public partial class MainWindow : Window
         else { _monitor.Stop(); MonitorButton.IsChecked = false; }
     }
 
+    void OnOutputWindow(object s, RoutedEventArgs e)
+    {
+        _output?.Close();
+        _output = null;
+        if (OutputButton.IsChecked != true || DisplayList.SelectedIndex < 0) { OutputButton.IsChecked = false; return; }
+        _output = new OutputWindow(_show, DisplayList.SelectedIndex, this) { Owner = this };
+        _output.Closed += (_, _) => { _output = null; OutputButton.IsChecked = false; };
+        _output.Show();
+    }
+
+    void OnMultiview(object s, RoutedEventArgs e)
+    {
+        _multiview?.Close();
+        _multiview = new MultiviewWindow(_show) { Owner = this };
+        _multiview.Show();
+    }
+
     // ── Settings and projects ──
     static readonly string[] Resolutions = ["1280x720", "1920x1080", "854x480"];
 
@@ -269,6 +304,9 @@ public partial class MainWindow : Window
 
     void Reopen(OutputFormat format, Project project)
     {
+        _output?.Close();
+        _multiview?.Close();
+        FtbButton.IsChecked = false;
         _show.Mixer.Output -= _monitor.Push;
         _show.Dispose();
         Open(format, project);

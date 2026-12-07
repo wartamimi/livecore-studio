@@ -23,7 +23,7 @@ static class Rasterizer
             var bitmap = new FormatConvertedBitmap(new BitmapImage(new Uri(path)), PixelFormats.Bgra32, null, 0);
             return Copy(bitmap);
         }
-        catch (Exception e) when (e is IOException or NotSupportedException or UriFormatException) { return null; }
+        catch (Exception e) when (e is System.IO.IOException or NotSupportedException or UriFormatException) { return null; }
     }
 
     /// <summary>Lower third: an accent bar and two lines, bottom left.</summary>

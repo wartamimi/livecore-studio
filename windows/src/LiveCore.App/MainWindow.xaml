@@ -9,7 +9,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="100"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="260"/>
+            <RowDefinition Height="290"/>
         </Grid.RowDefinitions>
 
         <!-- Preview / Program -->
@@ -31,6 +31,8 @@
             <Button Content="AUTO" Width="80" FontWeight="Bold" Click="OnAuto" ToolTip="Space"/>
             <TextBlock Text="Dissolve (ms)" VerticalAlignment="Center" Margin="8,0,3,0"/>
             <TextBox x:Name="DurationBox" Text="1000" Width="60" VerticalContentAlignment="Center"/>
+            <ComboBox x:Name="TransitionBox" Width="90" SelectionChanged="OnTransitionKind"/>
+            <ToggleButton x:Name="FtbButton" Content="FTB" Margin="3" Padding="10,4" Click="OnFadeToBlack" ToolTip="Fade to black (B)"/>
             <Separator Width="20" Background="Transparent"/>
             <ComboBox x:Name="CameraList" Width="200" DisplayMemberPath="Name"/>
             <Button Content="Add Camera" Click="OnAddCamera"/>
@@ -109,7 +111,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="Format" VerticalAlignment="Center" Margin="4"/>
                 <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
@@ -129,15 +131,21 @@
                 <TextBlock Grid.Row="4" Text="Monitor" VerticalAlignment="Center" Margin="4"/>
                 <ComboBox x:Name="MonitorList" Grid.Row="4" Grid.Column="1"/>
                 <ToggleButton x:Name="MonitorButton" Grid.Row="4" Grid.Column="2" Content="Listen" Margin="3" Padding="10,4" Click="OnMonitor"/>
-                <WrapPanel Grid.Row="5" Grid.ColumnSpan="3">
+                <TextBlock Grid.Row="5" Text="Display" VerticalAlignment="Center" Margin="4"/>
+                <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                    <ComboBox x:Name="DisplayList" Width="200"/>
+                    <ToggleButton x:Name="OutputButton" Content="Fullscreen" Margin="3" Padding="10,4" Click="OnOutputWindow" ToolTip="Program full screen on the chosen display"/>
+                    <Button Content="Multiview" Click="OnMultiview"/>
+                </StackPanel>
+                <WrapPanel Grid.Row="6" Grid.ColumnSpan="3">
                     <ToggleButton x:Name="StreamButton" Content="Start Stream" Margin="3" Padding="10,4" Click="OnStream"/>
                     <ToggleButton x:Name="RecordButton" Content="Start Record" Margin="3" Padding="10,4" Click="OnRecord"/>
                     <Button Content="Save Settings" Click="OnSaveSettings"/>
                     <Button Content="Open Project…" Click="OnOpenProject"/>
                     <Button Content="Save Project…" Click="OnSaveProject"/>
                 </WrapPanel>
-                <TextBlock x:Name="StreamStatus" Grid.Row="6" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
-                <TextBlock x:Name="RecordStatus" Grid.Row="7" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
+                <TextBlock x:Name="StreamStatus" Grid.Row="7" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
+                <TextBlock x:Name="RecordStatus" Grid.Row="8" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
             </Grid>
         </Grid>
     </Grid>
