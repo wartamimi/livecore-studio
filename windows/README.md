@@ -85,5 +85,5 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 
 ## Build
 
-- CI: workflow `windows` (manual / commit dengan `[win-build]`) → pre-release `win-build-N` berisi installer.
+- CI: workflow `windows` (manual, atau commit dengan `[win-build]` di pesannya) → pre-release `win-build-N` berisi installer.
 - Lokal (Windows, .NET 8 SDK): `dotnet run --project src/LiveCore.App` (butuh `ffmpeg.exe` di PATH).
