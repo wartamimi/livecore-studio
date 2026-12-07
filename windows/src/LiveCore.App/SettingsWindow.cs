@@ -16,6 +16,7 @@ sealed class SettingsWindow : Window
     {
         _source = source;
         Title = title;
+        Style = (Style)FindResource(typeof(Window));
         Width = 400;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -66,7 +67,7 @@ sealed class SettingsWindow : Window
 
     SettingsWindow Check(string label, string property)
     {
-        var box = new CheckBox { Content = label, Margin = new Thickness(0, 10, 0, 2), FontWeight = FontWeights.SemiBold, Foreground = SystemColors.ControlTextBrush };
+        var box = new CheckBox { Content = label, Margin = new Thickness(0, 10, 0, 2), FontWeight = FontWeights.SemiBold };
         box.SetBinding(ToggleButton.IsCheckedProperty, new Binding(property) { Source = _source, Mode = BindingMode.TwoWay });
         _rows.Children.Add(box);
         return this;
@@ -75,7 +76,7 @@ sealed class SettingsWindow : Window
     SettingsWindow Row(string label, params UIElement[] controls)
     {
         var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-        row.Children.Add(new TextBlock { Text = label, Width = 130, Foreground = SystemColors.ControlTextBrush });
+        row.Children.Add(new TextBlock { Text = label, Width = 130 });
         foreach (var c in controls) row.Children.Add(c);
         _rows.Children.Add(row);
         return this;

@@ -1,5 +1,9 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using LiveCore.Core;
 
 namespace LiveCore.App;
@@ -10,20 +14,41 @@ public abstract class Observable : INotifyPropertyChanged
     protected void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
 }
 
-/// <summary>One input tile with its number (shortcut key) and tally.</summary>
-public sealed class InputItem(Input input, int number) : Observable
+/// <summary>One input tile with its number (shortcut key), tally and a small live thumbnail.</summary>
+public sealed class InputItem(Input input, int number, OutputFormat format) : Observable
 {
+    const int W = 160, H = 90;
+    readonly uint[] _thumb = new uint[W * H];
+    int _tick;
+
     public Input Input { get; } = input;
     public string Title => $"{number}  {Input.Name}";
+    public string Kind => Input.Spec.Kind.ToString().ToUpperInvariant();
+    public WriteableBitmap Thumb { get; } = new(W, H, 96, 96, PixelFormats.Bgr32, null);
     public string Tally { get; private set; } = "Transparent";
     public string? Error => Input.Video?.Error ?? Input.Audio?.Error;
+    public Visibility ErrorVisibility => Error is null ? Visibility.Collapsed : Visibility.Visible;
 
     public void Refresh(Switcher switcher)
     {
         var v = Input.Video;
-        var tally = v is null ? "Transparent" : switcher.Program == v ? "#D93A3A" : switcher.Preview == v ? "#2FA84F" : "Transparent";
+        var tally = v is null ? "Transparent" : switcher.Program == v ? "#E5484D" : switcher.Preview == v ? "#2FA84F" : "Transparent";
         if (tally != Tally) { Tally = tally; Changed(nameof(Tally)); }
         Changed(nameof(Error));
+        Changed(nameof(ErrorVisibility));
+        if (_tick++ % 6 == 0 && v?.Latest is { } frame) DrawThumb(frame);
+    }
+
+    /// <summary>Nearest-neighbour downscale of the latest BGRA frame (~5 fps, cheap).</summary>
+    void DrawThumb(byte[] frame)
+    {
+        var src = MemoryMarshal.Cast<byte, uint>(frame);
+        for (var y = 0; y < H; y++)
+        {
+            var row = y * format.Height / H * format.Width;
+            for (var x = 0; x < W; x++) _thumb[y * W + x] = src[row + x * format.Width / W];
+        }
+        Thumb.WritePixels(new Int32Rect(0, 0, W, H), _thumb, W * 4, 0);
     }
 }
 

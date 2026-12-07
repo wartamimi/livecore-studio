@@ -69,7 +69,7 @@ public partial class MainWindow : Window
 
     void Show(Input input)
     {
-        _inputs.Add(new InputItem(input, _inputs.Count + 1));
+        _inputs.Add(new InputItem(input, _inputs.Count + 1, _show.Format));
         if (input.Audio is { } a) _strips.Insert(_strips.Count - 1, new ChannelStrip(a));
     }
 
