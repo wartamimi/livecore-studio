@@ -139,13 +139,13 @@
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="Format" VerticalAlignment="Center" Margin="4"/>
-                <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                <WrapPanel Grid.Column="1" Grid.ColumnSpan="2">
                     <ComboBox x:Name="ResolutionBox" Width="95"/>
                     <ComboBox x:Name="FpsBox" Width="50"/>
                     <ComboBox x:Name="CodecBox" Width="95"/>
                     <TextBox x:Name="KbpsBox" Width="50" ToolTip="Video bitrate (kbps)"/>
                     <Button Content="Apply" Click="OnApplyFormat" ToolTip="Reopens all inputs in the new format"/>
-                </StackPanel>
+                </WrapPanel>
                 <TextBlock Grid.Row="1" Text="Stream URL" VerticalAlignment="Center" Margin="4"/>
                 <TextBox x:Name="UrlBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"/>
                 <TextBlock Grid.Row="2" Text="Stream key" VerticalAlignment="Center" Margin="4"/>
@@ -157,12 +157,12 @@
                 <ComboBox x:Name="MonitorList" Grid.Row="4" Grid.Column="1"/>
                 <ToggleButton x:Name="MonitorButton" Grid.Row="4" Grid.Column="2" Content="Listen" Margin="3" Padding="10,4" Click="OnMonitor"/>
                 <TextBlock Grid.Row="5" Text="Display" VerticalAlignment="Center" Margin="4"/>
-                <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                <WrapPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2">
                     <ComboBox x:Name="DisplayList" Width="200"/>
                     <ToggleButton x:Name="OutputButton" Content="Fullscreen" Margin="3" Padding="10,4" Click="OnOutputWindow" ToolTip="Program full screen on the chosen display"/>
                     <Button Content="Multiview" Click="OnMultiview"/>
                     <ToggleButton x:Name="NdiOutButton" Content="NDI Out" Margin="3" Padding="10,4" Click="OnNdiOut" ToolTip="Send Program as the NDI source 'LiveCore Studio'"/>
-                </StackPanel>
+                </WrapPanel>
                 <WrapPanel Grid.Row="6" Grid.ColumnSpan="3">
                     <ToggleButton x:Name="StreamButton" Content="Start Stream" Margin="3" Padding="10,4" Click="OnStream"/>
                     <Button Content="Destinations…" Click="OnDestinations" ToolTip="Stream to more places at once"/>

@@ -78,7 +78,7 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Macro: daftar perintah + hotkey, disimpan di project | Implemented | L (parser), W |
 | Multiview (Preview, Program, semua input, tally) | Implemented | W |
 | Program layar penuh ke monitor/proyektor lain | Implemented | W |
-| Decode hardware untuk media file (`-hwaccel auto`) | Implemented | W |
+| Decode media file (software, hardware decode setelah 1.0) | Implemented | W |
 | Komposisi GPU (Direct3D 11) | Planned (setelah 1.0; komposisi CPU paralel cukup untuk 1080p30) | — |
 | Satu encode untuk stream + rekam | Planned (setelah 1.0) | — |
 | DeckLink SDK langsung (tanpa DirectShow) | Planned (setelah 1.0) | — |

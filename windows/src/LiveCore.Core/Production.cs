@@ -46,7 +46,7 @@ public sealed class Input : IDisposable
                 return ($"Playlist ({files.Length})", $"-re -stream_loop -1 -f concat -safe 0 -i {Ffmpeg.Quote(list)}", true, Ffmpeg.HasAudio($"-i {Ffmpeg.Quote(files[0])}"));
             default:
                 var image = IsImage(src);
-                var args = image ? $"-re -loop 1 -framerate {f.Fps} -i {Ffmpeg.Quote(src)}" : $"-re -hwaccel auto -stream_loop -1 -i {Ffmpeg.Quote(src)}";
+                var args = image ? $"-re -loop 1 -framerate {f.Fps} -i {Ffmpeg.Quote(src)}" : $"-re -stream_loop -1 -i {Ffmpeg.Quote(src)}";
                 return (Path.GetFileName(src), args, !IsAudioFile(src), !image && Ffmpeg.HasAudio($"-i {Ffmpeg.Quote(src)}"));
         }
     }
