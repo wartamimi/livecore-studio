@@ -42,14 +42,16 @@ public sealed class Encoder : IDisposable
         _ = Task.Run(RunAsync);
     }
 
+    /// <summary>RTMP/RTMPS (flv) or SRT (MPEG-TS) destination, reconnecting on failure.</summary>
     public static Encoder Stream(string url, string key, OutputFormat f, EncoderSettings s) =>
-        new(StreamTarget(url, key), "flv", f, s, reconnect: true);
+        new(StreamTarget(url, key), url.TrimStart().StartsWith("srt://", StringComparison.OrdinalIgnoreCase) ? "mpegts" : "flv", f, s, reconnect: true);
 
     public static Encoder Record(string path, OutputFormat f, EncoderSettings s) =>
         new(path, Muxer(path), f, s, reconnect: false);
 
     public static string StreamTarget(string url, string key) =>
-        string.IsNullOrWhiteSpace(key) ? url.Trim() : url.Trim().TrimEnd('/') + "/" + key.Trim();
+        string.IsNullOrWhiteSpace(key) || url.TrimStart().StartsWith("srt://", StringComparison.OrdinalIgnoreCase)
+            ? url.Trim() : url.Trim().TrimEnd('/') + "/" + key.Trim();
 
     public static string Muxer(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {

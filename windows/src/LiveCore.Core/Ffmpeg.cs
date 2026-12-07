@@ -52,6 +52,19 @@ public static partial class Ffmpeg
     [GeneratedRegex("\"([^\"]+)\" \\((video|audio)\\)")]
     private static partial Regex DeviceLine();
 
+    /// <summary>True when the input (ffmpeg input arguments) has an audio stream. Waits at most 6 s.</summary>
+    public static bool HasAudio(string input)
+    {
+        var log = new System.Text.StringBuilder();
+        using var p = Start("-hide_banner " + input, line => { lock (log) log.AppendLine(line); });
+        if (!p.WaitForExit(6000)) p.Kill();
+        p.WaitForExit(1000);
+        lock (log) return AudioStream().IsMatch(log.ToString());
+    }
+
+    [GeneratedRegex(@"Stream #\d+:\d+.*: Audio:")]
+    private static partial Regex AudioStream();
+
     /// <summary>Quotes a value for an ffmpeg command line.</summary>
     public static string Quote(string s) => "\"" + s.Replace("\"", "\\\"") + "\"";
 }

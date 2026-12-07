@@ -1,93 +1,41 @@
 using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
 
 namespace LiveCore.Core;
 
-/// <summary>Runs one ffmpeg decoder and hands its raw stdout to the subclass in fixed-size chunks.</summary>
-public abstract class FfmpegSource : IDisposable
-{
-    readonly Process _ffmpeg;
-
-    public string Name { get; }
-    public string? Error { get; private set; }
-    public bool IsRunning => !_ffmpeg.HasExited;
-
-    protected FfmpegSource(string name, string args, int chunkBytes)
-    {
-        Name = name;
-        _ffmpeg = Ffmpeg.Start("-loglevel error " + args, e => Error = e);
-        new Thread(() => ReadLoop(chunkBytes)) { IsBackground = true, Name = name }.Start();
-    }
-
-    void ReadLoop(int chunkBytes)
-    {
-        var stream = _ffmpeg.StandardOutput.BaseStream;
-        try
-        {
-            while (true)
-            {
-                var chunk = NextBuffer(chunkBytes);
-                stream.ReadExactly(chunk, 0, chunkBytes);
-                OnChunk(chunk);
-            }
-        }
-        catch (Exception e) when (e is EndOfStreamException or IOException or ObjectDisposedException) { }
-    }
-
-    protected abstract byte[] NextBuffer(int size);
-    protected abstract void OnChunk(byte[] chunk);
-
-    public static bool IsImage(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".webp";
-
-    /// <summary>ffmpeg input arguments for a media file, looped and played in real time.</summary>
-    public static string FileInput(string path, int fps) =>
-        IsImage(path) ? $"-re -loop 1 -framerate {fps} -i {Ffmpeg.Quote(path)}" : $"-re -hwaccel auto -stream_loop -1 -i {Ffmpeg.Quote(path)}";
-
-    public void Dispose()
-    {
-        try { if (!_ffmpeg.HasExited) _ffmpeg.Kill(); } catch (InvalidOperationException) { }
-        _ffmpeg.Dispose();
-        GC.SuppressFinalize(this);
-    }
-}
-
-/// <summary>A camera or media file decoded to BGRA frames in the program format. Keeps only the newest frame.</summary>
-public sealed class VideoSource : FfmpegSource
+/// <summary>BGRA frames of one input in the program format. Keeps only the newest frame.</summary>
+public sealed class VideoSource(string name)
 {
     readonly byte[][] _buffers = new byte[3][];
     int _next;
     volatile byte[]? _latest;
 
+    public string Name { get; } = name;
+    public string? Error { get; set; }
     public byte[]? Latest => _latest;
 
-    VideoSource(string name, string input, OutputFormat f)
-        : base(name, $"{input} -an -vf \"{f.ScaleFilter}\" -f rawvideo -", f.FrameBytes) { }
-
-    public static VideoSource Camera(string device, OutputFormat f) =>
-        new(device, $"-f dshow -rtbufsize 256M -i video={Ffmpeg.Quote(device)}", f);
-
-    public static VideoSource File(string path, OutputFormat f) =>
-        new(Path.GetFileName(path), FileInput(path, f.Fps), f);
-
     // Three rotating buffers: the one being filled is never the one readers hold as Latest.
-    protected override byte[] NextBuffer(int size) => _buffers[_next] ??= new byte[size];
+    public byte[] NextBuffer(int size) => _buffers[_next] ??= new byte[size];
 
-    protected override void OnChunk(byte[] chunk)
+    public void Publish(byte[] frame)
     {
-        _latest = chunk;
+        _latest = frame;
         _next = (_next + 1) % _buffers.Length;
+        Error = null;
     }
 }
 
-/// <summary>A microphone or media file decoded to 48 kHz stereo s16le, buffered for the mixer.</summary>
-public sealed class AudioSource : FfmpegSource, IAudioChannel
+/// <summary>48 kHz stereo s16le of one input, buffered for the mixer, with its fader and effects.</summary>
+public sealed class AudioSource(string name) : IAudioChannel
 {
     public const int Rate = 48000, Channels = 2;
-    const int ChunkBytes = Rate / 100 * Channels * 2; // 10 ms
+    public const int BlockBytes = Rate / 100 * Channels * 2; // 10 ms
 
     readonly SampleRing _ring = new(Rate * Channels / 5); // at most 200 ms latency
-    readonly byte[] _chunk = new byte[ChunkBytes];
 
+    public string Name { get; } = name;
+    public string? Error { get; set; }
     public float Gain { get; set; } = 1;
     public bool Muted { get; set; }
     public float Level { get; set; }
@@ -96,18 +44,95 @@ public sealed class AudioSource : FfmpegSource, IAudioChannel
     public VideoSource? Partner { get; set; }
     internal float Follow { get; set; } = 1;
 
-    AudioSource(string name, string input) : base(name, $"{input} -vn -ac {Channels} -ar {Rate} -f s16le -", ChunkBytes) { }
-
-    public static AudioSource Microphone(string device) =>
-        new(device, $"-f dshow -audio_buffer_size 20 -i audio={Ffmpeg.Quote(device)}");
-
-    public static AudioSource File(string path) => new(Path.GetFileName(path), FileInput(path, 30));
-
-    protected override byte[] NextBuffer(int size) => _chunk;
-
-    protected override void OnChunk(byte[] chunk) =>
-        _ring.Write(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(chunk));
+    public void Write(ReadOnlySpan<byte> pcm) => _ring.Write(MemoryMarshal.Cast<byte, short>(pcm));
 
     /// <summary>Fills <paramref name="dst"/> with buffered samples, silence on underrun.</summary>
     public void Read(Span<short> dst) => _ring.Read(dst);
+}
+
+/// <summary>One ffmpeg process per input: video frames on stdout, audio on a named pipe (one connection, so A/V stay
+/// together). Restarts 2 s after it stops, so an unplugged camera or a dropped stream comes back by itself.</summary>
+public sealed class Decoder : IDisposable
+{
+    readonly string _input;
+    readonly OutputFormat _format;
+    readonly VideoSource? _video;
+    readonly AudioSource? _audio;
+    readonly CancellationTokenSource _stop = new();
+    Process? _process;
+
+    public Decoder(string input, OutputFormat format, VideoSource? video, AudioSource? audio)
+    {
+        (_input, _format, _video, _audio) = (input, format, video, audio);
+        new Thread(Run) { IsBackground = true, Name = video?.Name ?? audio?.Name }.Start();
+    }
+
+    void Run()
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            try { RunOnce(); }
+            catch (Exception e) when (e is IOException or InvalidOperationException or System.ComponentModel.Win32Exception) { Report(e.Message); }
+            _stop.Token.WaitHandle.WaitOne(2000);
+        }
+    }
+
+    void RunOnce()
+    {
+        var pipeName = "livecore_in_" + Guid.NewGuid().ToString("N");
+        using var pipe = _audio is null ? null : new NamedPipeServerStream(pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        var args = "-loglevel error " + _input;
+        if (_video is not null) args += $" -map 0:v:0 -vf \"{_format.ScaleFilter}\" -f rawvideo pipe:1";
+        if (_audio is not null) args += $" -map 0:a:0 -ac {AudioSource.Channels} -ar {AudioSource.Rate} -f s16le -truncate 0 {Ffmpeg.Quote(@"\\.\pipe\" + pipeName)}";
+        using var p = Ffmpeg.Start(args, Report);
+        _process = p;
+        if (_stop.IsCancellationRequested) return;
+        var audio = pipe is null ? Task.CompletedTask : Task.Run(() => ReadAudio(pipe));
+        if (_video is not null) ReadVideo(p.StandardOutput.BaseStream);
+        else p.WaitForExit();
+        if (!p.HasExited) p.Kill();
+        pipe?.Dispose();
+        audio.Wait(1000);
+    }
+
+    void ReadVideo(Stream stdout)
+    {
+        try
+        {
+            while (true)
+            {
+                var frame = _video!.NextBuffer(_format.FrameBytes);
+                stdout.ReadExactly(frame, 0, frame.Length);
+                _video.Publish(frame);
+            }
+        }
+        catch (Exception e) when (e is EndOfStreamException or IOException or ObjectDisposedException) { }
+    }
+
+    void ReadAudio(NamedPipeServerStream pipe)
+    {
+        var block = new byte[AudioSource.BlockBytes];
+        try
+        {
+            pipe.WaitForConnection();
+            while (true)
+            {
+                pipe.ReadExactly(block);
+                _audio!.Write(block);
+            }
+        }
+        catch (Exception e) when (e is EndOfStreamException or IOException or ObjectDisposedException or InvalidOperationException) { }
+    }
+
+    void Report(string error)
+    {
+        if (_video is not null) _video.Error = error;
+        if (_audio is not null) _audio.Error = error;
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        try { if (_process is { HasExited: false } p) p.Kill(); } catch (InvalidOperationException) { }
+    }
 }

@@ -54,7 +54,7 @@ static class Rasterizer
         return raster;
     }
 
-    static Raster Copy(BitmapSource bitmap)
+    internal static Raster Copy(BitmapSource bitmap)
     {
         var pixels = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
         bitmap.CopyPixels(pixels, bitmap.PixelWidth * 4, 0);

@@ -18,6 +18,8 @@ Alur: `ffmpeg (sumber) → frame BGRA → Switcher (Preview/Program, dissolve) �
 Audio master dikirim ke encoder lewat named pipe. Tiap output punya proses ffmpeg sendiri, jadi stream dan rekam
 bisa dinyalakan/dimatikan terpisah (biaya: encode dua kali).
 
+NDI® adalah merek dagang terdaftar Vizrt NDI AB. LiveCore memakai NDI Runtime yang dipasang pengguna (https://ndi.video/tools), tidak membundelnya.
+
 Lisensi: installer menyertakan `ffmpeg.exe` build GPL dari BtbN/FFmpeg-Builds sebagai program terpisah
 (`ffmpeg\LICENSE.txt`, sumber di https://github.com/BtbN/FFmpeg-Builds). Kode LiveCore tidak me-link FFmpeg.
 
@@ -31,7 +33,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.4.0)
+## Status fitur (0.5.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -39,7 +41,13 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 |---|---|---|
 | Daftar kamera & mic (DirectShow) | Implemented | W |
 | Input kamera (diskala/letterbox ke format output) | Implemented | W |
-| Input media file video/gambar (loop) + audionya | Implemented (audio & video file dari dua proses, bisa sedikit tidak sinkron) | W |
+| Input media file video/gambar (loop) + audionya, satu proses (A/V sinkron) | Implemented | W |
+| Input stream: SRT (caller/listener), RTMP, RTSP, HLS, URL lain | Implemented | W |
+| Input NDI® (pilih sumber dari jaringan, video + audio 48 kHz) | Implemented (butuh NDI Runtime terpasang) | W |
+| Input warna (#RRGGBB) dan color bars | Implemented | W |
+| Playlist video (berurutan, loop) | Partial (file harus berformat sama: codec, resolusi) | W |
+| Input otomatis tersambung lagi 2 detik setelah putus (kamera dicabut, stream drop) | Implemented | W |
+| Capture card Blackmagic DeckLink/UltraStudio, Elgato, Magewell (lewat driver DirectShow) | Implemented (lewat driver vendor) | W |
 | Preview / Program, tally merah/hijau | Implemented | W |
 | CUT, AUTO dengan Dissolve / Dip (lewat hitam) / Wipe, durasi ms | Implemented | L (blend, wipe), W |
 | Fade to black (FTB, tombol B) | Implemented | W |
@@ -50,7 +58,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Limiter master −1 dBFS | Implemented | L, W |
 | Meter loudness master LUFS (momentary 400 ms, short-term 3 s, BS.1770 pendekatan) | Implemented | L, W |
 | Rekam lokal mp4 (aman crash) / mkv / mov, pilih folder | Implemented | W |
-| Stream RTMP/RTMPS custom (URL + key) | Implemented | L (argumen), W |
+| Stream RTMP/RTMPS custom (URL + key), atau SRT (srt://, MPEG-TS) | Implemented | L (argumen), W |
+| Output NDI® Program + audio master ("LiveCore Studio") | Implemented (butuh NDI Runtime) | W |
 | Reconnect otomatis (2 s → 30 s backoff) | Implemented | W |
 | Indikator bitrate, durasi, dropped frames, reconnect | Implemented | W |
 | Encoder x264 / NVENC / Quick Sync / AMF | Implemented (GPU hanya bila driver & hardware ada) | W |
@@ -58,6 +67,7 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Pengaturan tersimpan (%AppData%), stream key terenkripsi DPAPI | Implemented | W |
 | Audio monitoring master ke perangkat output pilihan (WASAPI) | Implemented | W |
 | Overlay gambar (PNG transparan), title lower third 2 baris, PiP (input lain di kanan bawah) | Implemented (skala nearest-neighbor) | L (komposit), W |
+| Overlay halaman web (WebView2, latar transparan, ~10 fps) | Implemented | W |
 | Overlay on/off: tombol atau F1–F8 | Implemented | W |
 | Simpan/buka project (.lcproj: input, gain, mute, overlay) | Implemented | L, W |
 | Shortcut: Enter = CUT, Space = AUTO, 1–9 = Preview | Implemented | W |
@@ -68,7 +78,7 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Decode hardware untuk media file (`-hwaccel auto`) | Implemented | W |
 | Komposisi GPU (Direct3D 11) | Planned (setelah 1.0; komposisi CPU paralel cukup untuk 1080p30) | — |
 | Satu encode untuk stream + rekam | Planned (setelah 1.0) | — |
-| NDI, DeckLink SDK langsung, SRT | Planned | — |
+| DeckLink SDK langsung (tanpa DirectShow) | Planned (setelah 1.0) | — |
 | Installer bertanda tangan (code signing) | Blocked (butuh sertifikat) | — |
 
 ## Batasan yang diketahui
@@ -84,8 +94,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 1. **0.1 MVP** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
 2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
 3. **0.3** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
-4. **0.4 (ini)** — efek audio per input, delay A/V, audio follow video, limiter, LUFS.
-5. **0.5** — NDI, DeckLink, SRT, browser source, color source, playlist.
+4. **0.4** — efek audio per input, delay A/V, audio follow video, limiter, LUFS.
+5. **0.5 (ini)** — SRT/URL in dan out, NDI in dan out, color/bars, playlist, overlay web page, input tersambung ulang otomatis.
 6. **0.6** — chroma key, preset/macro, multi-destinasi stream, rekam ISO.
 7. **0.9 → 1.0** — stabilisasi, log crash, auto-update, UI Bahasa Indonesia.
 
@@ -103,7 +113,10 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 10. Pilih transisi Wipe/Dip → **AUTO**; tekan **B** untuk fade to black dan kembali.
 11. **Multiview** menampilkan semua input dengan tally; pilih display → **Fullscreen** menampilkan Program di monitor lain.
 12. **FX** di strip mic: gate memotong noise saat diam, EQ dan compressor terdengar, delay menggeser suara; centang follow video lalu CUT ke/dari input itu; meter LUFS master bergerak.
-13. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
+13. **Add Stream…** dengan URL SRT/RTMP dari perangkat lain → gambar + suara muncul; matikan pengirim 10 detik → input kembali sendiri.
+14. Dengan NDI Runtime terpasang: pilih sumber NDI → **Add NDI**; **NDI Out** → Program terlihat di NDI Studio Monitor.
+15. **Add Color…** (bars), **Add Playlist…** (2 file mp4 sejenis), **Add Web Page…** (halaman transparan) tampil benar.
+16. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

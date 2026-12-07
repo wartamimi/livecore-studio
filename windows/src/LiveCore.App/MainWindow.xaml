@@ -39,6 +39,11 @@
             <ComboBox x:Name="MicList" Width="200" DisplayMemberPath="Name"/>
             <Button Content="Add Audio" Click="OnAddMic"/>
             <Button Content="Add Media…" Click="OnAddMedia"/>
+            <Button Content="Add Playlist…" Click="OnAddPlaylist"/>
+            <Button Content="Add Stream…" Click="OnAddStream" ToolTip="SRT, RTMP, RTSP, HLS or any URL ffmpeg can open"/>
+            <ComboBox x:Name="NdiList" Width="180"/>
+            <Button Content="Add NDI" Click="OnAddNdi"/>
+            <Button Content="Add Color…" Click="OnAddColor" ToolTip="#RRGGBB or bars"/>
             <Button Content="Refresh Devices" Click="OnRefreshDevices"/>
             <Button Content="Remove Input" Click="OnRemoveInput"/>
             <Button Content="Add as PiP" Click="OnAddPip" ToolTip="Show the selected input small on Program"/>
@@ -80,6 +85,7 @@
             <TextBox x:Name="TitleLine2" Width="180" ToolTip="Title, second line (role)"/>
             <Button Content="Add Title" Click="OnAddTitle"/>
             <Button Content="Add Image…" Click="OnAddImage" ToolTip="PNG with transparency, drawn full frame"/>
+            <Button Content="Add Web Page…" Click="OnAddWebPage" ToolTip="A web page drawn full frame over Program (transparent background)"/>
         </WrapPanel>
 
         <Grid Grid.Row="4" Margin="0,4,0,0">
@@ -140,6 +146,7 @@
                     <ComboBox x:Name="DisplayList" Width="200"/>
                     <ToggleButton x:Name="OutputButton" Content="Fullscreen" Margin="3" Padding="10,4" Click="OnOutputWindow" ToolTip="Program full screen on the chosen display"/>
                     <Button Content="Multiview" Click="OnMultiview"/>
+                    <ToggleButton x:Name="NdiOutButton" Content="NDI Out" Margin="3" Padding="10,4" Click="OnNdiOut" ToolTip="Send Program as the NDI source 'LiveCore Studio'"/>
                 </StackPanel>
                 <WrapPanel Grid.Row="6" Grid.ColumnSpan="3">
                     <ToggleButton x:Name="StreamButton" Content="Start Stream" Margin="3" Padding="10,4" Click="OnStream"/>

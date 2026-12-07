@@ -11,15 +11,34 @@ public readonly record struct Box(int X, int Y, int W, int H)
 /// <summary>BGRA pixels with straight alpha.</summary>
 public sealed record Raster(byte[] Pixels, int Width, int Height);
 
-/// <summary>An overlay on Program: an image, a title, or another input as picture-in-picture.</summary>
-public sealed class Layer(LayerSpec spec, Func<Raster?> frame) : INotifyPropertyChanged
+/// <summary>What a layer draws: a fixed picture, another input, or a live page.</summary>
+public interface ILayerContent : IDisposable
+{
+    Raster? Frame();
+}
+
+/// <summary>A picture that never changes (image file, title).</summary>
+public sealed class StillContent(Raster raster) : ILayerContent
+{
+    public Raster? Frame() => raster;
+    public void Dispose() { }
+}
+
+/// <summary>An overlay on Program: an image, a title, a web page, or another input as picture-in-picture.</summary>
+public sealed class Layer(LayerSpec spec, ILayerContent content) : INotifyPropertyChanged, IDisposable
 {
     bool _visible;
 
     public LayerSpec Spec { get; } = spec;
-    public string Name => Spec.Kind == LayerKind.Image ? Path.GetFileName(Spec.Source) : Spec.Source;
+    public string Name => Spec.Kind switch
+    {
+        LayerKind.Image => Path.GetFileName(Spec.Source),
+        LayerKind.Browser => Uri.TryCreate(Spec.Source, UriKind.Absolute, out var u) ? u.Host : Spec.Source,
+        _ => Spec.Source,
+    };
     public Box Dest => Spec.Dest;
-    public Func<Raster?> Frame { get; } = frame;
+    public Raster? Frame() => content.Frame();
+    public void Dispose() => content.Dispose();
 
     public bool Visible
     {
@@ -30,7 +49,7 @@ public sealed class Layer(LayerSpec spec, Func<Raster?> frame) : INotifyProperty
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Draws <paramref name="src"/> scaled (nearest) into <paramref name="dest"/> of the frame, alpha-blended.</summary>
-    public static void Composite(byte[] dst, OutputFormat f, Raster src, Box dest)
+    public static void Composite(byte[] dst, OutputFormat f, Raster src, Box dest, bool opaque = false)
     {
         int x0 = Math.Max(0, dest.X), y0 = Math.Max(0, dest.Y);
         int x1 = Math.Min(f.Width, dest.X + dest.W), y1 = Math.Min(f.Height, dest.Y + dest.H);
@@ -44,7 +63,7 @@ public sealed class Layer(LayerSpec spec, Func<Raster?> frame) : INotifyProperty
             foreach (var c in columns)
             {
                 var s = row + c;
-                int a = src.Pixels[s + 3];
+                int a = opaque ? 255 : src.Pixels[s + 3];
                 if (a == 255) { dst[d] = src.Pixels[s]; dst[d + 1] = src.Pixels[s + 1]; dst[d + 2] = src.Pixels[s + 2]; }
                 else if (a != 0)
                     for (var k = 0; k < 3; k++) dst[d + k] = (byte)((src.Pixels[s + k] * a + dst[d + k] * (255 - a)) / 255);

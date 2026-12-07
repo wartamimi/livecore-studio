@@ -3,9 +3,11 @@ using System.Text.Json.Serialization;
 
 namespace LiveCore.Core;
 
-public enum InputKind { Camera, Microphone, File }
+/// <summary>Stream: a URL (SRT, RTMP, RTSP, HLS…). Color: #RRGGBB or "bars". Playlist: file paths joined by |. Ndi: source name.</summary>
+public enum InputKind { Camera, Microphone, File, Stream, Color, Playlist, Ndi }
 
-public enum LayerKind { Image, Title, Pip }
+/// <summary>Browser: Source = URL of a page drawn over Program (transparent background).</summary>
+public enum LayerKind { Image, Title, Pip, Browser }
 
 /// <summary>What an input is, enough to open it again.</summary>
 public sealed record InputSpec(InputKind Kind, string Source)

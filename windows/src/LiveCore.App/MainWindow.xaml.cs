@@ -42,7 +42,9 @@ public partial class MainWindow : Window
     /// <summary>Builds the show for a format and opens a project into it.</summary>
     void Open(OutputFormat format, Project project)
     {
-        _show = new Production(format, spec => Rasterizer.Draw(spec, format));
+        _show = new Production(format, spec => spec.Kind == LayerKind.Browser
+            ? new BrowserContent(spec.Source, format, this)
+            : Rasterizer.Draw(spec, format) is { } r ? new StillContent(r) : null);
         _show.Mixer.Output += _monitor.Push;
         if (TransitionBox.SelectedItem is Transition t) _show.Switcher.Kind = t;
         _preview = NewBitmap(format);
@@ -137,6 +139,11 @@ public partial class MainWindow : Window
         MonitorList.SelectedIndex = 0;
         DisplayList.ItemsSource = OutputWindow.Displays();
         DisplayList.SelectedIndex = DisplayList.Items.Count - 1;
+        _ = Task.Run(() => Ndi.Sources()).ContinueWith(t => Dispatcher.Invoke(() =>
+        {
+            NdiList.ItemsSource = t.Result;
+            NdiList.SelectedIndex = 0;
+        }));
         try
         {
             var devices = await Ffmpeg.ListDevicesAsync();
@@ -164,6 +171,29 @@ public partial class MainWindow : Window
     {
         if (PickFile("Media|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.mp3;*.wav;*.m4a;*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files|*.*") is { } path)
             Show(_show.Add(new InputSpec(InputKind.File, path)));
+    }
+
+    void OnAddPlaylist(object s, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = "Video|*.mp4;*.mov;*.mkv;*.avi;*.webm|All files|*.*", Multiselect = true };
+        if (dialog.ShowDialog(this) == true) Show(_show.Add(new InputSpec(InputKind.Playlist, string.Join('|', dialog.FileNames))));
+    }
+
+    void OnAddStream(object s, RoutedEventArgs e)
+    {
+        if (Prompt.Ask(this, "Stream URL (srt://host:port?mode=caller, srt://:9000?mode=listener, rtmp://, rtsp://, https://…m3u8)", "srt://") is { } url)
+            Show(_show.Add(new InputSpec(InputKind.Stream, url)));
+    }
+
+    void OnAddNdi(object s, RoutedEventArgs e)
+    {
+        if (NdiList.SelectedItem is string name) Show(_show.Add(new InputSpec(InputKind.Ndi, name)));
+    }
+
+    void OnAddColor(object s, RoutedEventArgs e)
+    {
+        if (Prompt.Ask(this, "Colour as #RRGGBB, or bars for colour bars", "bars") is { } color)
+            Show(_show.Add(new InputSpec(InputKind.Color, color)));
     }
 
     void OnRemoveInput(object s, RoutedEventArgs e)
@@ -194,6 +224,12 @@ public partial class MainWindow : Window
         if (PickFile("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif") is { } path &&
             _show.AddLayer(new LayerSpec(LayerKind.Image, path, Box.Full(_show.Format))) is null)
             MessageBox.Show(this, "This image could not be opened.", "LiveCore Studio");
+    }
+
+    void OnAddWebPage(object s, RoutedEventArgs e)
+    {
+        if (Prompt.Ask(this, "Web page URL (drawn full frame; use a transparent background)", "https://") is { } url)
+            _show.AddLayer(new LayerSpec(LayerKind.Browser, url, Box.Full(_show.Format)));
     }
 
     void OnRemoveOverlay(object s, RoutedEventArgs e)
@@ -242,6 +278,17 @@ public partial class MainWindow : Window
         _output = new OutputWindow(_show, DisplayList.SelectedIndex, this) { Owner = this };
         _output.Closed += (_, _) => { _output = null; OutputButton.IsChecked = false; };
         _output.Show();
+    }
+
+    void OnNdiOut(object s, RoutedEventArgs e)
+    {
+        if (NdiOutButton.IsChecked != true) { _show.StopNdi(); return; }
+        try { _show.StartNdi("LiveCore Studio"); }
+        catch (InvalidOperationException ex)
+        {
+            NdiOutButton.IsChecked = false;
+            MessageBox.Show(this, ex.Message, "LiveCore Studio");
+        }
     }
 
     void OnMultiview(object s, RoutedEventArgs e)
@@ -312,7 +359,7 @@ public partial class MainWindow : Window
     {
         _output?.Close();
         _multiview?.Close();
-        FtbButton.IsChecked = false;
+        FtbButton.IsChecked = NdiOutButton.IsChecked = false;
         _show.Mixer.Output -= _monitor.Push;
         _show.Dispose();
         Open(format, project);
