@@ -12,6 +12,7 @@ public sealed record InputSpec(InputKind Kind, string Source)
 {
     public float Gain { get; init; } = 1;
     public bool Muted { get; init; }
+    public AudioFx? Fx { get; init; }
 }
 
 /// <summary>What an overlay is. Title: Source = first line, Line2 = second line. Pip: Source = input name.</summary>

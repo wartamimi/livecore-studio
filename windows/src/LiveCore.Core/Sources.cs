@@ -91,6 +91,10 @@ public sealed class AudioSource : FfmpegSource, IAudioChannel
     public float Gain { get; set; } = 1;
     public bool Muted { get; set; }
     public float Level { get; set; }
+    public FxChain Fx { get; set; } = new(new AudioFx());
+    /// <summary>The same input's video, for audio-follow-video.</summary>
+    public VideoSource? Partner { get; set; }
+    internal float Follow { get; set; } = 1;
 
     AudioSource(string name, string input) : base(name, $"{input} -vn -ac {Channels} -ar {Rate} -f s16le -", ChunkBytes) { }
 

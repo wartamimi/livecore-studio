@@ -31,7 +31,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.3.0)
+## Status fitur (0.4.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -45,6 +45,10 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Fade to black (FTB, tombol B) | Implemented | W |
 | Klik input = Preview, double-click = CUT | Implemented | W |
 | Mixer audio: fader dB, mute, meter, master | Implemented | L (mix), W |
+| Per input: delay (0–1000 ms), noise gate, EQ 3 band, compressor (tombol FX) | Implemented | L (DSP), W |
+| Audio follow video (input hanya terdengar saat di Program, fade 250 ms) | Implemented | W |
+| Limiter master −1 dBFS | Implemented | L, W |
+| Meter loudness master LUFS (momentary 400 ms, short-term 3 s, BS.1770 pendekatan) | Implemented | L, W |
 | Rekam lokal mp4 (aman crash) / mkv / mov, pilih folder | Implemented | W |
 | Stream RTMP/RTMPS custom (URL + key) | Implemented | L (argumen), W |
 | Reconnect otomatis (2 s → 30 s backoff) | Implemented | W |
@@ -79,8 +83,11 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 
 1. **0.1 MVP** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
 2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
-3. **0.3 (ini)** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
-4. **0.4** — chroma key, NDI (SDK resmi), DeckLink SDK, SRT, multi-destinasi stream.
+3. **0.3** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
+4. **0.4 (ini)** — efek audio per input, delay A/V, audio follow video, limiter, LUFS.
+5. **0.5** — NDI, DeckLink, SRT, browser source, color source, playlist.
+6. **0.6** — chroma key, preset/macro, multi-destinasi stream, rekam ISO.
+7. **0.9 → 1.0** — stabilisasi, log crash, auto-update, UI Bahasa Indonesia.
 
 ## Uji manual di PC Windows (W)
 
@@ -95,7 +102,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 9. **Save Project…**, tutup app, buka lagi → **Open Project…**: input, fader, dan overlay kembali.
 10. Pilih transisi Wipe/Dip → **AUTO**; tekan **B** untuk fade to black dan kembali.
 11. **Multiview** menampilkan semua input dengan tally; pilih display → **Fullscreen** menampilkan Program di monitor lain.
-12. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
+12. **FX** di strip mic: gate memotong noise saat diam, EQ dan compressor terdengar, delay menggeser suara; centang follow video lalu CUT ke/dari input itu; meter LUFS master bergerak.
+13. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

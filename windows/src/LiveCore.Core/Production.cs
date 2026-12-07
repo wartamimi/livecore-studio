@@ -16,6 +16,8 @@ public sealed class Input : IDisposable
         if (audio is null) return;
         audio.Gain = spec.Gain;
         audio.Muted = spec.Muted;
+        audio.Fx = new FxChain(spec.Fx ?? new AudioFx());
+        audio.Partner = video;
     }
 
     public static Input Open(InputSpec spec, OutputFormat f) => spec.Kind switch
@@ -29,7 +31,7 @@ public sealed class Input : IDisposable
 
     static bool IsAudioFile(string path) => Path.GetExtension(path).ToLowerInvariant() is ".mp3" or ".wav" or ".m4a" or ".aac" or ".flac";
 
-    public InputSpec Snapshot() => Spec with { Gain = Audio?.Gain ?? 1, Muted = Audio?.Muted ?? false };
+    public InputSpec Snapshot() => Spec with { Gain = Audio?.Gain ?? 1, Muted = Audio?.Muted ?? false, Fx = Audio?.Fx.Settings };
 
     public void Dispose()
     {
@@ -59,6 +61,7 @@ public sealed class Production : IDisposable
         Switcher = new Switcher(format);
         Switcher.FrameRendered += frame => { Stream?.PushVideo(frame); Record?.PushVideo(frame); };
         Mixer.Output += pcm => { Stream?.PushAudio(pcm); Record?.PushAudio(pcm); };
+        Mixer.OnProgram = v => Switcher.Program == v;
     }
 
     public Input Add(InputSpec spec)

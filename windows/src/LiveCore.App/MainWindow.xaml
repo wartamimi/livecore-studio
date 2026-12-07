@@ -93,7 +93,11 @@
                         <DataTemplate>
                             <DockPanel Width="96" Margin="4">
                                 <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
-                                <CheckBox DockPanel.Dock="Bottom" Content="Mute" IsChecked="{Binding Muted}"/>
+                                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+                                    <CheckBox Content="Mute" IsChecked="{Binding Muted}" VerticalAlignment="Center"/>
+                                    <Button Content="FX" Padding="6,0" Click="OnAudioFx" ToolTip="Delay, gate, EQ, compressor, follow video"/>
+                                </StackPanel>
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Loudness}" FontSize="10" ToolTip="Loudness LUFS: momentary, short-term"/>
                                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding GainDb, StringFormat={}{0:0.0} dB}"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Slider Orientation="Vertical" Minimum="-60" Maximum="10" Value="{Binding GainDb}" Height="170"/>

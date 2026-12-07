@@ -222,6 +222,12 @@ public partial class MainWindow : Window
         RecordButton.Content = _show.Record is null ? "Start Record" : "Stop Record";
     }
 
+    void OnAudioFx(object s, RoutedEventArgs e)
+    {
+        if (s is FrameworkElement { DataContext: ChannelStrip { Source: { } source } })
+            new AudioFxWindow(source.Name, source.Fx.Settings) { Owner = this }.Show();
+    }
+
     void OnMonitor(object s, RoutedEventArgs e)
     {
         if (MonitorButton.IsChecked == true && MonitorList.SelectedItem is MMDevice device) _monitor.Start(device);

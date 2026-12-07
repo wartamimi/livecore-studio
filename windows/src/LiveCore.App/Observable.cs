@@ -43,5 +43,16 @@ public sealed class ChannelStrip(IAudioChannel channel) : Observable
 
     public double Meter => Math.Clamp((20 * Math.Log10(Math.Max(Channel.Level, 1e-6)) + 60) / 60, 0, 1);
 
-    public void Refresh() => Changed(nameof(Meter));
+    /// <summary>Master: momentary / short-term loudness. Inputs: nothing.</summary>
+    public string Loudness => Channel is AudioMixer m ? $"M {Lufs(m.MomentaryLufs)}  S {Lufs(m.ShortTermLufs)}" : "";
+
+    public AudioSource? Source => Channel as AudioSource;
+
+    static string Lufs(double v) => double.IsFinite(v) && v > -70 ? v.ToString("0.0") : "–";
+
+    public void Refresh()
+    {
+        Changed(nameof(Meter));
+        if (Channel is AudioMixer) Changed(nameof(Loudness));
+    }
 }

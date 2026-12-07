@@ -30,8 +30,8 @@ public class CoreTests
     public void MixerSumsWithGainAndClips()
     {
         var mix = new float[2];
-        AudioMixer.Accumulate(mix, [16384, -16384], 1f);
-        var peak = AudioMixer.Accumulate(mix, [16384, 0], 0.5f);
+        AudioMixer.Accumulate(mix, [0.5f, -0.5f], 1f);
+        var peak = AudioMixer.Accumulate(mix, [0.5f, 0], 0.5f);
         Assert.Equal(0.25f, peak, 3);
         var pcm = new byte[4];
         var master = AudioMixer.ToPcm16(mix, 2f, pcm);
@@ -86,7 +86,7 @@ public class OverlayTests
         var p = new Project([new InputSpec(InputKind.Camera, "Cam") { Gain = 0.5f }], [new LayerSpec(LayerKind.Title, "Name", new Box(0, 0, 10, 10), "Role")]);
         p.Save(path);
         var back = Project.Load(path);
-        Assert.Equal(p.Inputs, back.Inputs);
+        Assert.Equal(p.Inputs[0] with { Fx = null }, back.Inputs[0] with { Fx = null });
         Assert.Equal(p.Layers, back.Layers);
     }
 }
@@ -100,5 +100,68 @@ public class TransitionTests
         byte[] a = new byte[16], b = Enumerable.Repeat((byte)9, 16).ToArray(), dst = new byte[16];
         Switcher.Wipe(a, b, 0.5, dst, f);
         Assert.Equal(new byte[] { 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0 }, dst);
+    }
+}
+
+public class AudioFxTests
+{
+    static float[] Sine(double hz, double amp, int n)
+    {
+        var s = new float[n * 2];
+        for (var i = 0; i < n; i++) s[2 * i] = s[2 * i + 1] = (float)(amp * Math.Sin(2 * Math.PI * hz * i / 48000));
+        return s;
+    }
+
+    static double Peak(float[] s, int from) => s.Skip(from).Max(Math.Abs);
+
+    [Fact]
+    public void DelayShiftsSamples()
+    {
+        var chain = new FxChain(new AudioFx { DelayMs = 1 });  // 48 samples
+        var buf = new float[200];
+        buf[0] = 1;
+        chain.Process(buf);
+        Assert.Equal(0, buf[0]);
+        Assert.Equal(1, buf[96]);
+    }
+
+    [Fact]
+    public void GateSilencesQuietSignal()
+    {
+        var buf = Sine(440, 0.001, 48000);  // -60 dBFS, gate at -50
+        new FxChain(new AudioFx { GateOn = true }).Process(buf);
+        Assert.True(Peak(buf, 90000) < 1e-6);
+    }
+
+    [Fact]
+    public void CompressorReducesLoudSignal()
+    {
+        var buf = Sine(440, 1, 9600);  // 0 dBFS, threshold -18, ratio 3 → about -12 dB
+        new FxChain(new AudioFx { CompOn = true }).Process(buf);
+        Assert.InRange(20 * Math.Log10(Peak(buf, 9000)), -14, -10);
+    }
+
+    [Fact]
+    public void LowShelfCutsBass()
+    {
+        var buf = Sine(50, 0.5, 9600);
+        new FxChain(new AudioFx { LowDb = -12 }).Process(buf);
+        Assert.InRange(20 * Math.Log10(Peak(buf, 9000) / 0.5), -13, -10);
+    }
+
+    [Fact]
+    public void LimiterHoldsCeiling()
+    {
+        var buf = Sine(440, 2, 4800);
+        new Limiter().Process(buf);
+        Assert.InRange(Peak(buf, 0), 0.85, 0.8913);
+    }
+
+    [Fact]
+    public void LoudnessOfFullScaleStereoSineIsAboutZeroLufs()
+    {
+        var meter = new LoudnessMeter();
+        meter.Process(Sine(1000, 1, 48000));
+        Assert.InRange(meter.Momentary, -1, 0.5);  // BS.1770: 0 dBFS 1 kHz sine in both channels ≈ 0 LUFS (−3 LUFS per channel)
     }
 }

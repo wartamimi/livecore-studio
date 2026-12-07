@@ -53,7 +53,10 @@ public sealed class AudioMixer : IAudioChannel, IDisposable
 
     readonly List<AudioSource> _sources = [];
     readonly float[] _mix = new float[BlockSamples];
+    readonly float[] _buf = new float[BlockSamples];
     readonly short[] _block = new short[BlockSamples];
+    readonly Limiter _limiter = new();
+    readonly LoudnessMeter _loudness = new();
     readonly byte[] _pcm = new byte[BlockSamples * 2];
     volatile bool _stopped;
 
@@ -61,6 +64,11 @@ public sealed class AudioMixer : IAudioChannel, IDisposable
     public float Gain { get; set; } = 1;
     public bool Muted { get; set; }
     public float Level { get; private set; }
+    public double MomentaryLufs => _loudness.Momentary;
+    public double ShortTermLufs => _loudness.ShortTerm;
+
+    /// <summary>Tells whether a video source is on Program (for audio-follow-video).</summary>
+    public Func<VideoSource, bool> OnProgram { get; set; } = _ => true;
 
     /// <summary>Raised on the mixer thread with 10 ms of PCM; the buffer is reused, copy it.</summary>
     public event Action<byte[]>? Output;
@@ -80,20 +88,28 @@ public sealed class AudioMixer : IAudioChannel, IDisposable
             foreach (var s in _sources)
             {
                 s.Read(_block);
-                s.Level = Accumulate(_mix, _block, s.Muted ? 0 : s.Gain);
+                for (var i = 0; i < _block.Length; i++) _buf[i] = _block[i] / 32768f;
+                s.Fx.Process(_buf);
+                var live = !s.Fx.Settings.FollowVideo || s.Partner is not { } v || OnProgram(v);
+                s.Follow = Math.Clamp(s.Follow + (live ? 0.04f : -0.04f), 0, 1); // 250 ms ramp
+                s.Level = Accumulate(_mix, _buf, s.Muted ? 0 : s.Gain * s.Follow);
             }
         }
-        Level = ToPcm16(_mix, Muted ? 0 : Gain, _pcm);
+        var master = Muted ? 0 : Gain;
+        for (var i = 0; i < _mix.Length; i++) _mix[i] *= master;
+        _limiter.Process(_mix);
+        _loudness.Process(_mix);
+        Level = ToPcm16(_mix, 1, _pcm);
         Output?.Invoke(_pcm);
     }
 
     /// <summary>Adds <paramref name="src"/> × gain into <paramref name="mix"/>; returns the post-fader peak.</summary>
-    public static float Accumulate(Span<float> mix, ReadOnlySpan<short> src, float gain)
+    public static float Accumulate(Span<float> mix, ReadOnlySpan<float> src, float gain)
     {
         var peak = 0f;
         for (var i = 0; i < src.Length; i++)
         {
-            var v = src[i] / 32768f * gain;
+            var v = src[i] * gain;
             mix[i] += v;
             peak = Math.Max(peak, Math.Abs(v));
         }
