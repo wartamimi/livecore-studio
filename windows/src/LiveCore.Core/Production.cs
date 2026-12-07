@@ -155,14 +155,14 @@ public sealed class Production : IDisposable
         public void Dispose() { }
     }
 
-    public Project Snapshot() => new([.. Inputs.Select(i => i.Snapshot())], [.. Layers.Select(l => l.Spec)]) { Macros = [.. Macros] };
+    public Project Snapshot() => new([.. Inputs.Select(i => i.Snapshot())], [.. Layers.Select(l => l.Spec with { Visible = l.Visible })]) { Macros = [.. Macros] };
 
     /// <summary>Opens a saved show; inputs that fail to open still appear with their error.</summary>
     public void Load(Project project)
     {
         foreach (var i in Inputs.ToList()) Remove(i);
         foreach (var spec in project.Inputs) Add(spec);
-        foreach (var spec in project.Layers) AddLayer(spec);
+        foreach (var spec in project.Layers) if (AddLayer(spec) is { } layer) layer.Visible = spec.Visible;
         Macros.Clear();
         foreach (var m in project.Macros) Macros.Add(m);
     }

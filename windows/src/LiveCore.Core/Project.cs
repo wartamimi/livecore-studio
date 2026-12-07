@@ -20,6 +20,8 @@ public sealed record InputSpec(InputKind Kind, string Source)
 /// <summary>What an overlay is. Title: Source = first line, Line2 = second line. Pip: Source = input name.</summary>
 public sealed record LayerSpec(LayerKind Kind, string Source, Box Dest, string Line2 = "")
 {
+    /// <summary>Shown on Program when the project was saved.</summary>
+    public bool Visible { get; init; }
     /// <summary>Pip only: chroma key the input before drawing it.</summary>
     public ChromaKey? Key { get; init; }
 }

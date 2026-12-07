@@ -33,8 +33,12 @@ public partial class MainWindow : Window
         LoadSettingsIntoForm();
         TransitionBox.ItemsSource = Enum.GetValues<Transition>();
         TransitionBox.SelectedIndex = 0;
-        Open(_settings.Format, new Project([], []));
+        // LiveCoreStudio.exe [show.lcproj] [--screenshot file.png]
+        var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+        var projectFile = args.FirstOrDefault(a => a.EndsWith(".lcproj", StringComparison.OrdinalIgnoreCase));
+        Open(_settings.Format, projectFile is not null && System.IO.File.Exists(projectFile) ? Project.Load(projectFile) : new Project([], []));
         OnRefreshDevices(this, new RoutedEventArgs());
+        if (args.IndexOf("--screenshot") is var i and >= 0 && i + 1 < args.Count) _ = Screenshot(args[i + 1]);
 
         var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
         timer.Tick += (_, _) => RefreshUi();
@@ -67,6 +71,23 @@ public partial class MainWindow : Window
     {
         _inputs.Add(new InputItem(input, _inputs.Count + 1));
         if (input.Audio is { } a) _strips.Insert(_strips.Count - 1, new ChannelStrip(a));
+    }
+
+    /// <summary>Demo capture for docs and CI: first input to Program, second to Preview, then the window as PNG.</summary>
+    async Task Screenshot(string path)
+    {
+        await Task.Delay(4000);
+        _show.Switcher.Cut();
+        if (_inputs.Count > 1) InputList.SelectedIndex = 1;
+        await Task.Delay(4000);
+        var root = (Panel)Content;
+        root.Background = Background;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var image = new RenderTargetBitmap((int)(root.ActualWidth * dpi.DpiScaleX), (int)(root.ActualHeight * dpi.DpiScaleY), 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+        image.Render(root);
+        var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(image) } };
+        using (var file = System.IO.File.Create(path)) png.Save(file);
+        Close();
     }
 
     static WriteableBitmap NewBitmap(OutputFormat f) => new(f.Width, f.Height, 96, 96, PixelFormats.Bgr32, null);
