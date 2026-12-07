@@ -71,18 +71,35 @@ public sealed class Production : IDisposable
     public AudioMixer Mixer { get; } = new();
     public ObservableCollection<Input> Inputs { get; } = [];
     public ObservableCollection<Layer> Layers { get; } = [];
-    public Encoder? Stream { get; private set; }
+    public ObservableCollection<MacroSpec> Macros { get; } = [];
+    /// <summary>One encoder per stream destination.</summary>
+    public Encoder[] Streams { get; private set; } = [];
     public Encoder? Record { get; private set; }
+    /// <summary>ISO recordings: each video input on its own, with master audio.</summary>
+    public (VideoSource Video, Encoder Encoder)[] Isos { get; private set; } = [];
     public Ndi.Sender? NdiOut { get; private set; }
-    public bool IsOutputting => Stream is not null || Record is not null || NdiOut is not null;
+    public bool IsOutputting => Streams.Length > 0 || Record is not null || NdiOut is not null;
+    byte[]? _black;
 
     /// <param name="content">Makes image, title and browser layers (UI-specific); not called for PiP.</param>
     public Production(OutputFormat format, Func<LayerSpec, ILayerContent?> content)
     {
         (Format, _content) = (format, content);
         Switcher = new Switcher(format);
-        Switcher.FrameRendered += frame => { Stream?.PushVideo(frame); Record?.PushVideo(frame); NdiOut?.SendVideo(frame); };
-        Mixer.Output += pcm => { Stream?.PushAudio(pcm); Record?.PushAudio(pcm); NdiOut?.SendAudio(pcm); };
+        Switcher.FrameRendered += frame =>
+        {
+            foreach (var e in Streams) e.PushVideo(frame);
+            Record?.PushVideo(frame);
+            foreach (var (v, e) in Isos) e.PushVideo(v.Latest ?? (_black ??= new byte[Format.FrameBytes]));
+            NdiOut?.SendVideo(frame);
+        };
+        Mixer.Output += pcm =>
+        {
+            foreach (var e in Streams) e.PushAudio(pcm);
+            Record?.PushAudio(pcm);
+            foreach (var (_, e) in Isos) e.PushAudio(pcm);
+            NdiOut?.SendAudio(pcm);
+        };
         Mixer.OnProgram = v => Switcher.Program == v;
     }
 
@@ -107,7 +124,7 @@ public sealed class Production : IDisposable
     public Layer? AddLayer(LayerSpec spec)
     {
         var content = spec.Kind == LayerKind.Pip
-            ? Inputs.FirstOrDefault(i => i.Name == spec.Source)?.Video is { } video ? new PipContent(video, Format) : null
+            ? Inputs.FirstOrDefault(i => i.Name == spec.Source)?.Video is { } video ? new PipContent(video, Format, spec.Key) : null
             : _content(spec);
         if (content is null) return null;
         var layer = new Layer(spec, content);
@@ -123,13 +140,22 @@ public sealed class Production : IDisposable
         layer.Dispose();
     }
 
-    sealed class PipContent(VideoSource video, OutputFormat f) : ILayerContent
+    sealed class PipContent(VideoSource video, OutputFormat f, ChromaKey? key) : ILayerContent
     {
-        public Raster? Frame() => video.Latest is { } px ? new Raster(px, f.Width, f.Height) : null;
+        readonly byte[]? _keyed = key is null ? null : new byte[f.FrameBytes];
+
+        public Raster? Frame()
+        {
+            if (video.Latest is not { } px) return null;
+            if (key is null || _keyed is null) return new Raster(px, f.Width, f.Height);
+            key.Apply(px, _keyed);
+            return new Raster(_keyed, f.Width, f.Height);
+        }
+
         public void Dispose() { }
     }
 
-    public Project Snapshot() => new([.. Inputs.Select(i => i.Snapshot())], [.. Layers.Select(l => l.Spec)]);
+    public Project Snapshot() => new([.. Inputs.Select(i => i.Snapshot())], [.. Layers.Select(l => l.Spec)]) { Macros = [.. Macros] };
 
     /// <summary>Opens a saved show; inputs that fail to open still appear with their error.</summary>
     public void Load(Project project)
@@ -137,12 +163,43 @@ public sealed class Production : IDisposable
         foreach (var i in Inputs.ToList()) Remove(i);
         foreach (var spec in project.Inputs) Add(spec);
         foreach (var spec in project.Layers) AddLayer(spec);
+        Macros.Clear();
+        foreach (var m in project.Macros) Macros.Add(m);
     }
 
-    public void StartStream(string url, string key, EncoderSettings s) => Stream ??= Encoder.Stream(url, key, Format, s);
-    public void StartRecord(string path, EncoderSettings s) => Record ??= Encoder.Record(path, Format, s);
-    public void StopStream() { Stream?.Dispose(); Stream = null; }
-    public void StopRecord() { Record?.Dispose(); Record = null; }
+    /// <summary>Streams to every (url, key) destination at once.</summary>
+    public void StartStreams(IEnumerable<(string Url, string Key)> destinations, EncoderSettings s)
+    {
+        if (Streams.Length == 0) Streams = [.. destinations.Select(d => Encoder.Stream(d.Url, d.Key, Format, s))];
+    }
+
+    public void StopStreams()
+    {
+        var old = Streams;
+        Streams = [];
+        foreach (var e in old) e.Dispose();
+    }
+
+    /// <summary>Records Program to <paramref name="path"/>; with <paramref name="iso"/> also each video input next to it.</summary>
+    public void StartRecord(string path, EncoderSettings s, bool iso)
+    {
+        if (Record is not null) return;
+        Record = Encoder.Record(path, Format, s);
+        if (!iso) return;
+        var (dir, stem, ext) = (Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path), Path.GetExtension(path));
+        Isos = [.. Inputs.Where(i => i.Video is not null).Select(i =>
+            (i.Video!, Encoder.Record(Path.Combine(dir, $"{stem} - ISO {Safe(i.Name)}{ext}"), Format, s)))];
+    }
+
+    static string Safe(string name) => string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
+    public void StopRecord()
+    {
+        var (record, isos) = (Record, Isos);
+        (Record, Isos) = (null, []);
+        record?.Dispose();
+        foreach (var (_, e) in isos) e.Dispose();
+    }
 
     public void StartNdi(string name) => NdiOut ??= new Ndi.Sender(name, Format);
     public void StopNdi() { var n = NdiOut; NdiOut = null; Thread.Sleep(50); n?.Dispose(); }
@@ -151,7 +208,7 @@ public sealed class Production : IDisposable
     {
         foreach (var l in Layers) l.Dispose();
         StopNdi();
-        StopStream();
+        StopStreams();
         StopRecord();
         Switcher.Dispose();
         Mixer.Dispose();

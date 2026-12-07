@@ -47,6 +47,7 @@
             <Button Content="Refresh Devices" Click="OnRefreshDevices"/>
             <Button Content="Remove Input" Click="OnRemoveInput"/>
             <Button Content="Add as PiP" Click="OnAddPip" ToolTip="Show the selected input small on Program"/>
+            <Button Content="Add as Key" Click="OnAddKey" ToolTip="Chroma key the selected input over Program (green screen)"/>
         </WrapPanel>
 
         <!-- Inputs: click = Preview, double-click = CUT, keys 1-9 = Preview -->
@@ -74,7 +75,10 @@
                     <DataTemplate>
                         <ToggleButton Content="{Binding Name}" IsChecked="{Binding Visible}" Margin="3" Padding="10,4" MaxWidth="180">
                             <ToggleButton.ContextMenu>
-                                <ContextMenu><MenuItem Header="Remove" Click="OnRemoveOverlay"/></ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Chroma key…" Click="OnKeySettings"/>
+                                    <MenuItem Header="Remove" Click="OnRemoveOverlay"/>
+                                </ContextMenu>
                             </ToggleButton.ContextMenu>
                         </ToggleButton>
                     </DataTemplate>
@@ -86,6 +90,17 @@
             <Button Content="Add Title" Click="OnAddTitle"/>
             <Button Content="Add Image…" Click="OnAddImage" ToolTip="PNG with transparency, drawn full frame"/>
             <Button Content="Add Web Page…" Click="OnAddWebPage" ToolTip="A web page drawn full frame over Program (transparent background)"/>
+            <Separator Width="20" Background="Transparent"/>
+            <TextBlock Text="Macros" FontWeight="Bold" VerticalAlignment="Center" Margin="3,0,6,0"/>
+            <ItemsControl x:Name="MacroList">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Name}" ToolTip="{Binding Hotkey}" Click="OnRunMacro"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Edit Macros…" Click="OnEditMacros"/>
         </WrapPanel>
 
         <Grid Grid.Row="4" Margin="0,4,0,0">
@@ -150,7 +165,9 @@
                 </StackPanel>
                 <WrapPanel Grid.Row="6" Grid.ColumnSpan="3">
                     <ToggleButton x:Name="StreamButton" Content="Start Stream" Margin="3" Padding="10,4" Click="OnStream"/>
+                    <Button Content="Destinations…" Click="OnDestinations" ToolTip="Stream to more places at once"/>
                     <ToggleButton x:Name="RecordButton" Content="Start Record" Margin="3" Padding="10,4" Click="OnRecord"/>
+                    <CheckBox x:Name="IsoBox" Content="ISO" VerticalAlignment="Center" Margin="3" ToolTip="Also record every video input to its own file"/>
                     <Button Content="Save Settings" Click="OnSaveSettings"/>
                     <Button Content="Open Project…" Click="OnOpenProject"/>
                     <Button Content="Save Project…" Click="OnSaveProject"/>

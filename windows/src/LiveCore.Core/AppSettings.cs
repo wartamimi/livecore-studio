@@ -19,6 +19,16 @@ public sealed class AppSettings
     public string StreamKeyProtected { get => Protect(StreamKey); set => StreamKey = Unprotect(value); }
     public string RecordFolder { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
     public string RecordFormat { get; set; } = "mp4";
+    /// <summary>Extra stream destinations, one "url key" per line (key optional).</summary>
+    public List<string> ExtraDestinations { get; set; } = [];
+    public bool IsoRecording { get; set; }
+
+    /// <summary>The main destination plus the extra ones.</summary>
+    public IEnumerable<(string Url, string Key)> Destinations =>
+        new[] { (StreamUrl, StreamKey) }.Concat(ExtraDestinations
+            .Select(l => l.Trim().Split(' ', 2, StringSplitOptions.TrimEntries))
+            .Where(p => p[0].Length > 0)
+            .Select(p => (p[0], p.Length > 1 ? p[1] : "")));
 
     public OutputFormat Format => new(Width, Height, Fps);
     public EncoderSettings Encoder => new(Codec, VideoKbps);

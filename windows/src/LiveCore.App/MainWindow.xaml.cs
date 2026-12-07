@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         PreviewImage.Source = _preview;
         ProgramImage.Source = _program;
         OverlayList.ItemsSource = _show.Layers;
+        MacroList.ItemsSource = _show.Macros;
         _show.Load(project);
         _inputs.Clear();
         _strips.Clear();
@@ -74,7 +75,7 @@ public partial class MainWindow : Window
         Draw(_program, _show.Switcher.ProgramFrame);
         foreach (var s in _strips) s.Refresh();
         foreach (var i in _inputs) i.Refresh(_show.Switcher);
-        StreamStatus.Text = Describe("Stream", _show.Stream);
+        StreamStatus.Text = _show.Streams.Length == 0 ? "Stream: off" : string.Join("\n", _show.Streams.Select((e, i) => Describe($"Stream {i + 1}", e)));
         RecordStatus.Text = Describe("Record", _show.Record);
     }
 
@@ -122,6 +123,8 @@ public partial class MainWindow : Window
     void OnShortcut(object s, KeyEventArgs e)
     {
         if (Keyboard.FocusedElement is TextBox or PasswordBox) return;
+        foreach (var m in _show.Macros)
+            if (m.Hotkey.Length > 0 && Gesture(m.Hotkey) is { } g && g.Matches(null, e)) { e.Handled = true; Run(m); return; }
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (key == Key.Enter) OnCut(s, e);
         else if (key == Key.Space) OnAuto(s, e);
@@ -130,6 +133,48 @@ public partial class MainWindow : Window
         else if (key is >= Key.F1 and <= Key.F8 && key - Key.F1 < _show.Layers.Count) _show.Layers[key - Key.F1].Visible ^= true;
         else return;
         e.Handled = true;
+    }
+
+    static KeyGesture? Gesture(string text)
+    {
+        try { return new KeyGestureConverter().ConvertFromInvariantString(text) as KeyGesture; }
+        catch (Exception e) when (e is NotSupportedException or ArgumentException) { return null; }
+    }
+
+    // ── Macros ──
+    void OnRunMacro(object s, RoutedEventArgs e)
+    {
+        if (s is FrameworkElement { DataContext: MacroSpec m }) Run(m);
+    }
+
+    async void Run(MacroSpec macro)
+    {
+        try
+        {
+            await Macro.Run(macro.Script, _show, (what, start) =>
+            {
+                var button = what == "stream" ? StreamButton : RecordButton;
+                if (button.IsChecked == start) return;
+                button.IsChecked = start;
+                if (what == "stream") OnStream(button, new RoutedEventArgs()); else OnRecord(button, new RoutedEventArgs());
+            });
+        }
+        catch (Exception ex) when (ex is FormatException or ArgumentException) { MessageBox.Show(this, $"{macro.Name}: {ex.Message}", "LiveCore Studio"); }
+    }
+
+    void OnEditMacros(object s, RoutedEventArgs e)
+    {
+        const string help = "One macro per block: a line \"[Name] Hotkey\" (hotkey optional, e.g. Ctrl+1 or F9), then one command per line: " +
+            "preview N, program N, cut, auto, transition dissolve|dip|wipe [ms], ftb on|off|toggle, overlay O on|off|toggle, " +
+            "mute N, unmute N, volume N dB, wait ms, stream start|stop, record start|stop. N = input number, O = overlay number. Saved with the project.";
+        var text = TextEditor.Edit(this, "Macros", help, Macro.Format(_show.Macros), t =>
+        {
+            try { Macro.ParseAll(t); return null; }
+            catch (FormatException ex) { return ex.Message; }
+        });
+        if (text is null) return;
+        _show.Macros.Clear();
+        foreach (var m in Macro.ParseAll(text)) _show.Macros.Add(m);
     }
 
     // ── Inputs ──
@@ -213,6 +258,19 @@ public partial class MainWindow : Window
         _show.AddLayer(new LayerSpec(LayerKind.Pip, item.Input.Name, new Box(f.Width - w - m, f.Height - h - m, w, h)));
     }
 
+    void OnAddKey(object s, RoutedEventArgs e)
+    {
+        if (InputList.SelectedItem is not InputItem { Input.Video: not null } item) return;
+        var layer = _show.AddLayer(new LayerSpec(LayerKind.Pip, item.Input.Name, Box.Full(_show.Format)) { Key = new ChromaKey() });
+        if (layer?.Spec.Key is { } key) SettingsWindow.ForKey(item.Input.Name, key).ShowFor(this);
+    }
+
+    void OnKeySettings(object s, RoutedEventArgs e)
+    {
+        if (s is FrameworkElement { DataContext: Layer { Spec.Key: { } key } layer }) SettingsWindow.ForKey(layer.Name, key).ShowFor(this);
+        else MessageBox.Show(this, "Chroma key is set on layers made with Add as Key.", "LiveCore Studio");
+    }
+
     void OnAddTitle(object s, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(TitleLine1.Text)) return;
@@ -241,9 +299,9 @@ public partial class MainWindow : Window
     void OnStream(object s, RoutedEventArgs e)
     {
         ReadForm();
-        if (StreamButton.IsChecked == true) _show.StartStream(_settings.StreamUrl, _settings.StreamKey, _settings.Encoder);
-        else _show.StopStream();
-        StreamButton.Content = _show.Stream is null ? "Start Stream" : "Stop Stream";
+        if (StreamButton.IsChecked == true) _show.StartStreams(_settings.Destinations, _settings.Encoder);
+        else _show.StopStreams();
+        StreamButton.Content = _show.Streams.Length == 0 ? "Start Stream" : "Stop Stream";
     }
 
     void OnRecord(object s, RoutedEventArgs e)
@@ -252,16 +310,26 @@ public partial class MainWindow : Window
         if (RecordButton.IsChecked == true)
         {
             System.IO.Directory.CreateDirectory(_settings.RecordFolder);
-            _show.StartRecord(System.IO.Path.Combine(_settings.RecordFolder, $"LiveCore {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{_settings.RecordFormat}"), _settings.Encoder);
+            _show.StartRecord(System.IO.Path.Combine(_settings.RecordFolder, $"LiveCore {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{_settings.RecordFormat}"), _settings.Encoder, IsoBox.IsChecked == true);
         }
         else _show.StopRecord();
         RecordButton.Content = _show.Record is null ? "Start Record" : "Stop Record";
     }
 
+    void OnDestinations(object s, RoutedEventArgs e)
+    {
+        var text = TextEditor.Edit(this, "Extra stream destinations",
+            "One per line: URL, a space, then the stream key (srt:// needs no key). The main URL and key above are always used too.",
+            string.Join("\n", _settings.ExtraDestinations), _ => null);
+        if (text is null) return;
+        _settings.ExtraDestinations = [.. text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+        _settings.Save();
+    }
+
     void OnAudioFx(object s, RoutedEventArgs e)
     {
         if (s is FrameworkElement { DataContext: ChannelStrip { Source: { } source } })
-            new AudioFxWindow(source.Name, source.Fx.Settings) { Owner = this }.Show();
+            SettingsWindow.ForAudio(source.Name, source.Fx.Settings).ShowFor(this);
     }
 
     void OnMonitor(object s, RoutedEventArgs e)
@@ -315,6 +383,7 @@ public partial class MainWindow : Window
         UrlBox.Text = _settings.StreamUrl;
         KeyBox.Password = _settings.StreamKey;
         FolderBox.Text = _settings.RecordFolder;
+        IsoBox.IsChecked = _settings.IsoRecording;
     }
 
     void ReadForm()
@@ -328,6 +397,7 @@ public partial class MainWindow : Window
         _settings.StreamUrl = UrlBox.Text;
         _settings.StreamKey = KeyBox.Password;
         _settings.RecordFolder = FolderBox.Text;
+        _settings.IsoRecording = IsoBox.IsChecked == true;
     }
 
     void OnSaveSettings(object s, RoutedEventArgs e)

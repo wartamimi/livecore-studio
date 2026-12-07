@@ -18,11 +18,20 @@ public sealed record InputSpec(InputKind Kind, string Source)
 }
 
 /// <summary>What an overlay is. Title: Source = first line, Line2 = second line. Pip: Source = input name.</summary>
-public sealed record LayerSpec(LayerKind Kind, string Source, Box Dest, string Line2 = "");
+public sealed record LayerSpec(LayerKind Kind, string Source, Box Dest, string Line2 = "")
+{
+    /// <summary>Pip only: chroma key the input before drawing it.</summary>
+    public ChromaKey? Key { get; init; }
+}
+
+/// <summary>A named list of show commands with an optional hotkey (e.g. Ctrl+1). See <see cref="Macro"/>.</summary>
+public sealed record MacroSpec(string Name, string Hotkey, string Script);
 
 /// <summary>A saved show: inputs and overlays, as a .lcproj JSON file.</summary>
 public sealed record Project(List<InputSpec> Inputs, List<LayerSpec> Layers)
 {
+    public List<MacroSpec> Macros { get; init; } = [];
+
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, Options));

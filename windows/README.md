@@ -33,7 +33,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.5.0)
+## Status fitur (0.6.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -59,6 +59,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Meter loudness master LUFS (momentary 400 ms, short-term 3 s, BS.1770 pendekatan) | Implemented | L, W |
 | Rekam lokal mp4 (aman crash) / mkv / mov, pilih folder | Implemented | W |
 | Stream RTMP/RTMPS custom (URL + key), atau SRT (srt://, MPEG-TS) | Implemented | L (argumen), W |
+| Stream ke beberapa tujuan sekaligus (Destinations…, satu encoder per tujuan) | Implemented | L, W |
+| Rekam ISO: tiap input video ke file sendiri + audio master | Implemented (satu encoder per input; pakai encoder GPU) | W |
 | Output NDI® Program + audio master ("LiveCore Studio") | Implemented (butuh NDI Runtime) | W |
 | Reconnect otomatis (2 s → 30 s backoff) | Implemented | W |
 | Indikator bitrate, durasi, dropped frames, reconnect | Implemented | W |
@@ -72,7 +74,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Simpan/buka project (.lcproj: input, gain, mute, overlay) | Implemented | L, W |
 | Shortcut: Enter = CUT, Space = AUTO, 1–9 = Preview | Implemented | W |
 | Proses ffmpeg ikut berhenti bila app crash (Job Object) | Implemented | W |
-| Chroma key | Planned (0.6) | — |
+| Chroma key input di atas Program (warna kunci, similarity, smoothness, spill) | Implemented | L, W |
+| Macro: daftar perintah + hotkey, disimpan di project | Implemented | L (parser), W |
 | Multiview (Preview, Program, semua input, tally) | Implemented | W |
 | Program layar penuh ke monitor/proyektor lain | Implemented | W |
 | Decode hardware untuk media file (`-hwaccel auto`) | Implemented | W |
@@ -95,8 +98,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
 3. **0.3** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
 4. **0.4** — efek audio per input, delay A/V, audio follow video, limiter, LUFS.
-5. **0.5 (ini)** — SRT/URL in dan out, NDI in dan out, color/bars, playlist, overlay web page, input tersambung ulang otomatis.
-6. **0.6** — chroma key, preset/macro, multi-destinasi stream, rekam ISO.
+5. **0.5** — SRT/URL in dan out, NDI in dan out, color/bars, playlist, overlay web page, input tersambung ulang otomatis.
+6. **0.6 (ini)** — chroma key, macro + hotkey, multi-destinasi stream, rekam ISO. Preset = file project (.lcproj).
 7. **0.9 → 1.0** — stabilisasi, log crash, auto-update, UI Bahasa Indonesia.
 
 ## Uji manual di PC Windows (W)
@@ -116,7 +119,10 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 13. **Add Stream…** dengan URL SRT/RTMP dari perangkat lain → gambar + suara muncul; matikan pengirim 10 detik → input kembali sendiri.
 14. Dengan NDI Runtime terpasang: pilih sumber NDI → **Add NDI**; **NDI Out** → Program terlihat di NDI Studio Monitor.
 15. **Add Color…** (bars), **Add Playlist…** (2 file mp4 sejenis), **Add Web Page…** (halaman transparan) tampil benar.
-16. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
+16. Pilih input green screen → **Add as Key**; atur slider sampai latar hilang bersih.
+17. **Edit Macros…**: `[Buka] Ctrl+1` lalu `preview 2`, `auto`, `wait 2000`, `overlay 1 on`; tekan Ctrl+1 → urutan berjalan.
+18. **Destinations…** tambah tujuan kedua → **Start Stream** tampil dua baris status Live; **ISO** + **Start Record** membuat satu file per kamera.
+19. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

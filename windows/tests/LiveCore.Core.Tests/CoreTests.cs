@@ -165,3 +165,43 @@ public class AudioFxTests
         Assert.InRange(meter.Momentary, -1, 0.5);  // BS.1770: 0 dBFS 1 kHz sine in both channels ≈ 0 LUFS (−3 LUFS per channel)
     }
 }
+
+public class MacroAndKeyTests
+{
+    [Fact]
+    public void ParsesMacroAndRejectsBadLines()
+    {
+        var steps = Macro.Parse("preview 2  # camera 2\nauto\n\ntransition wipe 500\noverlay 1 toggle\nwait 1000");
+        Assert.Equal(["preview", "auto", "transition", "overlay", "wait"], steps.Select(s => s.Command));
+        var e = Assert.Throws<FormatException>(() => Macro.Parse("cut\njump 3"));
+        Assert.StartsWith("Line 2", e.Message);
+    }
+
+    [Fact]
+    public void ChromaKeyRemovesGreenKeepsSkin()
+    {
+        byte[] src = [0x40, 0xB1, 0x00, 255, 0x80, 0xA0, 0xE0, 255]; // green screen, skin tone (BGRA)
+        var dst = new byte[8];
+        new ChromaKey().Apply(src, dst);
+        Assert.Equal(0, dst[3]);
+        Assert.Equal(255, dst[7]);
+    }
+}
+
+public class MacroBookTests
+{
+    [Fact]
+    public void MacroTextRoundTrips()
+    {
+        List<MacroSpec> macros = [new("Opening", "Ctrl+1", "preview 1\nauto"), new("Bye", "", "ftb on")];
+        Assert.Equal(macros, Macro.ParseAll(Macro.Format(macros)));
+        Assert.Throws<FormatException>(() => Macro.ParseAll("[Bad]\nfly away"));
+    }
+
+    [Fact]
+    public void DestinationsIncludeExtras()
+    {
+        var s = new AppSettings { StreamUrl = "rtmp://a/live", StreamKey = "k1", ExtraDestinations = ["rtmp://b/live k2", "srt://c:9000", " "] };
+        Assert.Equal([("rtmp://a/live", "k1"), ("rtmp://b/live", "k2"), ("srt://c:9000", "")], s.Destinations);
+    }
+}
