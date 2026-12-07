@@ -1,0 +1,89 @@
+# LiveCore Studio untuk Windows
+
+Aplikasi Windows terpisah dari versi macOS (Swift). Workflow sama (Preview/Program, CUT/AUTO, mixer, rekam, stream),
+kode dan engine berbeda. Tidak berbagi kode dengan `Sources/` dan tidak memengaruhi build Mac.
+
+## Kelayakan & keputusan arsitektur
+
+| Bagian | Pilihan | Alasan |
+|---|---|---|
+| UI | C# / .NET 8 / WPF | Native Windows, tanpa runtime tambahan (installer self-contained). |
+| Capture kamera & mic | FFmpeg `dshow` (DirectShow) | Satu dependensi untuk kamera USB/UVC, capture card yang punya driver DirectShow (Elgato, Magewell, Blackmagic Desktop Video), dan mic. |
+| Media file | FFmpeg (loop, real-time) | Semua format yang didukung FFmpeg. |
+| Komposisi video | Di proses app, BGRA di CPU | Sederhana dan pasti jalan di semua PC. GPU (Direct3D 11) direncanakan. |
+| Mixer audio | Di proses app, 48 kHz stereo, blok 10 ms | Gain dB, mute, meter peak per channel + master. |
+| Encode, rekam, RTMP/RTMPS | `ffmpeg.exe` terpisah per output | x264 (CPU) atau NVENC / Quick Sync / AMF (GPU) bila ada. |
+
+Alur: `ffmpeg (sumber) → frame BGRA → Switcher (Preview/Program, dissolve) → ffmpeg (encoder) → file / RTMP`.
+Audio master dikirim ke encoder lewat named pipe. Tiap output punya proses ffmpeg sendiri, jadi stream dan rekam
+bisa dinyalakan/dimatikan terpisah (biaya: encode dua kali).
+
+Lisensi: installer menyertakan `ffmpeg.exe` build GPL dari BtbN/FFmpeg-Builds sebagai program terpisah
+(`ffmpeg\LICENSE.txt`, sumber di https://github.com/BtbN/FFmpeg-Builds). Kode LiveCore tidak me-link FFmpeg.
+
+## Struktur
+
+```
+windows/
+  src/LiveCore.Core/   engine tanpa UI (Ffmpeg, Sources, Switcher, Audio, Encoder, AppSettings)
+  src/LiveCore.App/    UI WPF (MainWindow)
+  tests/               unit test (jalan juga di Linux)
+  installer/           skrip Inno Setup
+```
+
+## Status fitur (0.1.0)
+
+Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
+
+| Fitur | Status | Verifikasi |
+|---|---|---|
+| Daftar kamera & mic (DirectShow) | Implemented | W |
+| Input kamera (diskala/letterbox ke format output) | Implemented | W |
+| Input media file video/gambar (loop) + audionya | Implemented (audio & video file dari dua proses, bisa sedikit tidak sinkron) | W |
+| Preview / Program, tally merah/hijau | Implemented | W |
+| CUT, AUTO (dissolve, durasi ms) | Implemented | L (blend), W |
+| Klik input = Preview, double-click = CUT | Implemented | W |
+| Mixer audio: fader dB, mute, meter, master | Implemented | L (mix), W |
+| Rekam lokal mp4 (aman crash) / mkv / mov, pilih folder | Implemented | W |
+| Stream RTMP/RTMPS custom (URL + key) | Implemented | L (argumen), W |
+| Reconnect otomatis (2 s → 30 s backoff) | Implemented | W |
+| Indikator bitrate, durasi, dropped frames, reconnect | Implemented | W |
+| Encoder x264 / NVENC / Quick Sync / AMF | Implemented (GPU hanya bila driver & hardware ada) | W |
+| Resolusi 480p/720p/1080p, 25/30/50/60 fps | Implemented (berlaku setelah restart app) | W |
+| Pengaturan tersimpan (%AppData%) | Implemented (stream key belum dienkripsi) | W |
+| Audio monitoring (headphone) | Planned | — |
+| Overlay/teks/lower third, PiP, chroma key | Planned | — |
+| Multiview, output monitor eksternal | Planned | — |
+| Komposisi GPU (Direct3D 11) | Planned | — |
+| NDI, DeckLink SDK langsung, SRT | Planned | — |
+| Installer bertanda tangan (code signing) | Blocked (butuh sertifikat) | — |
+
+## Batasan yang diketahui
+
+- Installer belum ditandatangani: Windows SmartScreen akan memperingatkan ("More info → Run anyway").
+- Satu kamera DirectShow hanya bisa dibuka satu kali (oleh satu input).
+- Bila encoder kewalahan, frame dibuang (terlihat di "dropped"); setiap frame dibuang menggeser sinkron A/V ~1 frame.
+  Turunkan resolusi/bitrate atau pakai encoder GPU.
+- Kalau app ditutup paksa (crash), proses ffmpeg sumber bisa tertinggal; tutup lewat Task Manager.
+- Komposisi di CPU: 1080p60 butuh CPU kuat; 720p30 disarankan untuk tes pertama.
+
+## Roadmap
+
+1. **0.1 MVP (ini)** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
+2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, stream key terenkripsi (DPAPI).
+3. **0.3** — komposisi GPU Direct3D 11, multiview, output fullscreen ke monitor kedua, transisi lain (wipe, fade-to-black).
+4. **0.4** — chroma key, NDI (SDK resmi), DeckLink SDK, SRT, multi-destinasi stream.
+
+## Uji manual di PC Windows (W)
+
+1. Install `LiveCoreStudio-x.y.z-Setup.exe` dari release `win-build-N`.
+2. Pilih kamera → **Add Camera**; gambar muncul di Preview. Tambah input kedua (kamera/media).
+3. Klik input → Preview; **CUT** dan **AUTO** memindahkan ke Program (tally merah/hijau benar).
+4. **Add Audio** (mic) → meter bergerak; fader dan Mute berfungsi; meter Master ikut.
+5. **Start Record** 1 menit → file di folder rekam bisa diputar, ada suara.
+6. Isi URL + key (mis. YouTube) → **Start Stream**; status "Live", bitrate terisi; cabut internet 10 detik → "Reconnecting" lalu "Live" lagi.
+
+## Build
+
+- CI: workflow `windows` (manual / commit dengan `[win-build]`) → pre-release `win-build-N` berisi installer.
+- Lokal (Windows, .NET 8 SDK): `dotnet run --project src/LiveCore.App` (butuh `ffmpeg.exe` di PATH).

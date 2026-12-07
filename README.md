@@ -141,3 +141,7 @@ docs/                         Dokumentasi
 
 NDI® adalah merek dagang Vizrt NDI AB. Blackmagic Design, DeckLink, VST (Steinberg), dan merek lain milik pemiliknya
 masing-masing.
+
+## Windows
+
+Versi Windows (C#/.NET + FFmpeg) ada di [`windows/`](windows/README.md), dengan build terpisah (workflow `windows`).

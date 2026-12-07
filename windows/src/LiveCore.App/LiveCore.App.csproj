@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>LiveCoreStudio</AssemblyName>
+    <Product>LiveCore Studio</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LiveCore.Core/LiveCore.Core.csproj" />
+  </ItemGroup>
+</Project>

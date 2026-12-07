@@ -1,0 +1,45 @@
+name: windows
+# Windows app (windows/), independent of the macOS ci.yml. Runs only on demand: manual dispatch,
+# or a push whose commit message contains [win-build].
+on:
+  workflow_dispatch:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: write
+jobs:
+  installer:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[win-build]')
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests
+        run: dotnet test tests/LiveCore.Core.Tests -c Release
+      - name: Publish app
+        run: dotnet publish src/LiveCore.App -c Release -r win-x64 --self-contained -o out/app
+      - name: Bundle FFmpeg (BtbN GPL build)
+        run: |
+          gh release download latest -R BtbN/FFmpeg-Builds -p 'ffmpeg-n7.1-latest-win64-gpl-7.1.zip' -O ffmpeg.zip
+          7z x -offmpeg ffmpeg.zip > /dev/null
+          mkdir -p out/app/ffmpeg
+          cp ffmpeg/*/bin/ffmpeg.exe ffmpeg/*/LICENSE.txt out/app/ffmpeg/
+      - name: Installer
+        run: |
+          VERSION=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          choco install innosetup -y --no-progress > /dev/null || true
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DAppVersion=$VERSION" installer/LiveCore.iss
+      - name: Release
+        run: |
+          TAG="win-build-${{ github.run_number }}"
+          gh release create "$TAG" out/LiveCoreStudio-*-Setup.exe --prerelease --target "${{ github.sha }}" \
+            --title "LiveCore Studio for Windows $VERSION ($TAG)" --notes "Unsigned Windows build from ${{ github.ref_name }}. See windows/README.md."
