@@ -49,6 +49,9 @@ public sealed class Encoder : IDisposable
     public static Encoder Record(string path, OutputFormat f, EncoderSettings s) =>
         new(path, Muxer(path), f, s, reconnect: false);
 
+    /// <summary>The target without stream key or query, safe for logs.</summary>
+    string LogName => Uri.TryCreate(_target, UriKind.Absolute, out var u) && !u.IsFile ? $"{u.Scheme}://{u.Host}" : _target;
+
     public static string StreamTarget(string url, string key) =>
         string.IsNullOrWhiteSpace(key) || url.TrimStart().StartsWith("srt://", StringComparison.OrdinalIgnoreCase)
             ? url.Trim() : url.Trim().TrimEnd('/') + "/" + key.Trim();
@@ -100,6 +103,7 @@ public sealed class Encoder : IDisposable
             if (!_reconnect || _stop.IsCancellationRequested) break;
             if (Stopwatch.GetElapsedTime(started) > TimeSpan.FromSeconds(30)) delay = TimeSpan.FromSeconds(2);
             Status = "Reconnecting";
+            Log.Write($"Output {LogName}: reconnecting in {delay.TotalSeconds} s");
             Reconnects++;
             try { await Task.Delay(delay, _stop.Token); } catch (OperationCanceledException) { break; }
             delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 30));
@@ -111,7 +115,7 @@ public sealed class Encoder : IDisposable
     {
         var pipeName = "livecore_audio_" + Guid.NewGuid().ToString("N");
         await using var pipe = new NamedPipeServerStream(pipeName, PipeDirection.Out, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
-        using var ffmpeg = Ffmpeg.Start(Arguments(_format, _settings, @"\\.\pipe\" + pipeName, _target, _muxer), e => LastError = e, stdin: true);
+        using var ffmpeg = Ffmpeg.Start(Arguments(_format, _settings, @"\\.\pipe\" + pipeName, _target, _muxer), e => { LastError = e.Replace(_target, LogName); Log.Write($"Output {LogName}: {LastError}"); }, stdin: true);
         _video = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(_format.Fps / 2) { SingleReader = true });
         _audio = Channel.CreateBounded<byte[]>(new BoundedChannelOptions(100) { SingleReader = true });
         Status = "Live";

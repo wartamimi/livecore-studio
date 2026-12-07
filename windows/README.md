@@ -33,7 +33,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.6.0)
+## Status fitur (0.9.0, kandidat rilis 1.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -82,6 +82,11 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Komposisi GPU (Direct3D 11) | Planned (setelah 1.0; komposisi CPU paralel cukup untuk 1080p30) | — |
 | Satu encode untuk stream + rekam | Planned (setelah 1.0) | — |
 | DeckLink SDK langsung (tanpa DirectShow) | Planned (setelah 1.0) | — |
+| Log harian + log crash (%LocalAppData%\LiveCore Studio\logs, 14 hari; stream key tidak ditulis) | Implemented | W |
+| Error UI ditampilkan tanpa menutup app | Implemented | W |
+| Cek pembaruan dari GitHub Releases + pasang installer baru | Implemented (manual, tombol Check for Updates) | W |
+| UI Bahasa Indonesia (pilihan en/id, berlaku setelah buka ulang) | Implemented (teks tombol, label, pesan) | W |
+| Indikator mesin: waktu render per frame, frame terlambat | Implemented | W |
 | Installer bertanda tangan (code signing) | Blocked (butuh sertifikat) | — |
 
 ## Batasan yang diketahui
@@ -99,8 +104,8 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 3. **0.3** — transisi Dip/Wipe, fade to black, multiview, output fullscreen ke monitor kedua, decode hardware.
 4. **0.4** — efek audio per input, delay A/V, audio follow video, limiter, LUFS.
 5. **0.5** — SRT/URL in dan out, NDI in dan out, color/bars, playlist, overlay web page, input tersambung ulang otomatis.
-6. **0.6 (ini)** — chroma key, macro + hotkey, multi-destinasi stream, rekam ISO. Preset = file project (.lcproj).
-7. **0.9 → 1.0** — stabilisasi, log crash, auto-update, UI Bahasa Indonesia.
+6. **0.6** — chroma key, macro + hotkey, multi-destinasi stream, rekam ISO. Preset = file project (.lcproj).
+7. **0.9 (ini)** — log + crash log, cek pembaruan, UI Bahasa Indonesia, indikator render. **1.0** dinyatakan setelah langkah uji di bawah lolos di PC Windows dan uji live 4 jam tanpa crash.
 
 ## Uji manual di PC Windows (W)
 
@@ -122,7 +127,9 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 16. Pilih input green screen → **Add as Key**; atur slider sampai latar hilang bersih.
 17. **Edit Macros…**: `[Buka] Ctrl+1` lalu `preview 2`, `auto`, `wait 2000`, `overlay 1 on`; tekan Ctrl+1 → urutan berjalan.
 18. **Destinations…** tambah tujuan kedua → **Start Stream** tampil dua baris status Live; **ISO** + **Start Record** membuat satu file per kamera.
-19. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
+19. Pilih bahasa **id**, buka ulang: tombol berbahasa Indonesia. **Check for Updates** menjawab versi terbaru.
+20. Uji 4 jam: 2 kamera + mic, overlay, stream + rekam bersamaan; catat "late frames" dan dropped; kirim file log bila ada masalah.
+21. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

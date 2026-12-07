@@ -22,6 +22,8 @@ public sealed class AppSettings
     /// <summary>Extra stream destinations, one "url key" per line (key optional).</summary>
     public List<string> ExtraDestinations { get; set; } = [];
     public bool IsoRecording { get; set; }
+    /// <summary>"en" or "id".</summary>
+    public string Language { get; set; } = "en";
 
     /// <summary>The main destination plus the extra ones.</summary>
     public IEnumerable<(string Url, string Key)> Destinations =>

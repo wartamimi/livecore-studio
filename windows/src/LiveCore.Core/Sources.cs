@@ -126,6 +126,7 @@ public sealed class Decoder : IDisposable
 
     void Report(string error)
     {
+        Log.Write($"Input {_video?.Name ?? _audio?.Name}: {error}");
         if (_video is not null) _video.Error = error;
         if (_audio is not null) _audio.Error = error;
     }

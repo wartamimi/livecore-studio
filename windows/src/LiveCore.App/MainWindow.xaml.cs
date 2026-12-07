@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loc.Apply(this);
+        Title = $"LiveCore Studio {Updater.Current.ToString(3)}";
         Ffmpeg.Started += ChildProcessJob.Add;
         InputList.ItemsSource = _inputs;
         Strips.ItemsSource = _strips;
@@ -76,7 +78,8 @@ public partial class MainWindow : Window
         foreach (var s in _strips) s.Refresh();
         foreach (var i in _inputs) i.Refresh(_show.Switcher);
         StreamStatus.Text = _show.Streams.Length == 0 ? "Stream: off" : string.Join("\n", _show.Streams.Select((e, i) => Describe($"Stream {i + 1}", e)));
-        RecordStatus.Text = Describe("Record", _show.Record);
+        RecordStatus.Text = Describe("Record", _show.Record) + (_show.Isos.Length > 0 ? $"  + {_show.Isos.Length} ISO" : "");
+        EngineStatus.Text = $"Render {_show.Switcher.RenderMs:0.0} ms · late frames {_show.Switcher.LateFrames} · {_show.Format.Width}x{_show.Format.Height} {_show.Format.Fps} fps";
     }
 
     void Draw(WriteableBitmap bitmap, byte[]? frame)
@@ -198,7 +201,7 @@ public partial class MainWindow : Window
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            MessageBox.Show(this, "ffmpeg.exe was not found. Reinstall LiveCore Studio.", "LiveCore Studio");
+            MessageBox.Show(this, Loc.T("ffmpeg.exe was not found. Reinstall LiveCore Studio."), "LiveCore Studio");
         }
     }
 
@@ -268,7 +271,7 @@ public partial class MainWindow : Window
     void OnKeySettings(object s, RoutedEventArgs e)
     {
         if (s is FrameworkElement { DataContext: Layer { Spec.Key: { } key } layer }) SettingsWindow.ForKey(layer.Name, key).ShowFor(this);
-        else MessageBox.Show(this, "Chroma key is set on layers made with Add as Key.", "LiveCore Studio");
+        else MessageBox.Show(this, Loc.T("Chroma key is set on layers made with Add as Key."), "LiveCore Studio");
     }
 
     void OnAddTitle(object s, RoutedEventArgs e)
@@ -281,7 +284,7 @@ public partial class MainWindow : Window
     {
         if (PickFile("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif") is { } path &&
             _show.AddLayer(new LayerSpec(LayerKind.Image, path, Box.Full(_show.Format))) is null)
-            MessageBox.Show(this, "This image could not be opened.", "LiveCore Studio");
+            MessageBox.Show(this, Loc.T("This image could not be opened."), "LiveCore Studio");
     }
 
     void OnAddWebPage(object s, RoutedEventArgs e)
@@ -301,7 +304,7 @@ public partial class MainWindow : Window
         ReadForm();
         if (StreamButton.IsChecked == true) _show.StartStreams(_settings.Destinations, _settings.Encoder);
         else _show.StopStreams();
-        StreamButton.Content = _show.Streams.Length == 0 ? "Start Stream" : "Stop Stream";
+        StreamButton.Content = Loc.T(_show.Streams.Length == 0 ? "Start Stream" : "Stop Stream");
     }
 
     void OnRecord(object s, RoutedEventArgs e)
@@ -313,7 +316,7 @@ public partial class MainWindow : Window
             _show.StartRecord(System.IO.Path.Combine(_settings.RecordFolder, $"LiveCore {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{_settings.RecordFormat}"), _settings.Encoder, IsoBox.IsChecked == true);
         }
         else _show.StopRecord();
-        RecordButton.Content = _show.Record is null ? "Start Record" : "Stop Record";
+        RecordButton.Content = Loc.T(_show.Record is null ? "Start Record" : "Stop Record");
     }
 
     void OnDestinations(object s, RoutedEventArgs e)
@@ -384,6 +387,31 @@ public partial class MainWindow : Window
         KeyBox.Password = _settings.StreamKey;
         FolderBox.Text = _settings.RecordFolder;
         IsoBox.IsChecked = _settings.IsoRecording;
+        LanguageBox.ItemsSource = new[] { "en", "id" };
+        LanguageBox.SelectedItem = _settings.Language;
+    }
+
+    void OnLanguage(object s, RoutedEventArgs e)
+    {
+        if (LanguageBox.SelectedItem is not string lang || lang == _settings.Language) return;
+        _settings.Language = lang;
+        _settings.Save();
+        MessageBox.Show(this, Loc.T("The language changes after LiveCore Studio restarts."), "LiveCore Studio");
+    }
+
+    async void OnCheckUpdates(object s, RoutedEventArgs e)
+    {
+        try
+        {
+            if (await Updater.FindNewerAsync() is not { } update) { MessageBox.Show(this, Loc.T("You have the newest version."), "LiveCore Studio"); return; }
+            if (_show.IsOutputting) { MessageBox.Show(this, Loc.T("Stop streaming and recording first."), "LiveCore Studio"); return; }
+            if (MessageBox.Show(this, $"LiveCore Studio {update.Version} — install now?", "LiveCore Studio", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                await Updater.InstallAsync(update.Url);
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.Text.Json.JsonException or System.IO.IOException or TaskCanceledException)
+        {
+            MessageBox.Show(this, Loc.T("Could not check for updates.") + "\n" + ex.Message, "LiveCore Studio");
+        }
     }
 
     void ReadForm()
@@ -412,7 +440,7 @@ public partial class MainWindow : Window
         if (_settings.Format == _show.Format) return;
         if (_show.IsOutputting)
         {
-            MessageBox.Show(this, "Stop streaming and recording before changing the format.", "LiveCore Studio");
+            MessageBox.Show(this, Loc.T("Stop streaming and recording before changing the format."), "LiveCore Studio");
             return;
         }
         _settings.Save();

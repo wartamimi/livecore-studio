@@ -26,6 +26,10 @@ public sealed class Switcher : IDisposable
     long _lastRender;
     public bool InTransition => _transitionStart != 0;
 
+    /// <summary>Time the last Program frame took to render (ms) and how many frames ran past their slot.</summary>
+    public double RenderMs { get; private set; }
+    public long LateFrames { get; private set; }
+
     /// <summary>Overlays drawn on Program in order; only visible ones render.</summary>
     public Layer[] Layers { get; set; } = [];
 
@@ -69,6 +73,7 @@ public sealed class Switcher : IDisposable
 
     void Render()
     {
+        var began = Stopwatch.GetTimestamp();
         var target = _program[1 - _current];
         var to = Program?.Latest ?? _black;
         var start = _transitionStart;
@@ -88,6 +93,8 @@ public sealed class Switcher : IDisposable
         if (_fade > 0) Blend(target, _black, _fade, target);
         _current = 1 - _current;
         FrameRendered?.Invoke(target);
+        RenderMs = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+        if (RenderMs > 1000.0 / _format.Fps) LateFrames++;
     }
 
     /// <summary>Transition frame from <paramref name="a"/> to <paramref name="b"/> at progress t (0..1).</summary>

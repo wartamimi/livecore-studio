@@ -9,7 +9,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="100"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="290"/>
+            <RowDefinition Height="320"/>
         </Grid.RowDefinitions>
 
         <!-- Preview / Program -->
@@ -136,7 +136,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="Format" VerticalAlignment="Center" Margin="4"/>
                 <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
@@ -171,9 +171,12 @@
                     <Button Content="Save Settings" Click="OnSaveSettings"/>
                     <Button Content="Open Project…" Click="OnOpenProject"/>
                     <Button Content="Save Project…" Click="OnSaveProject"/>
+                    <ComboBox x:Name="LanguageBox" Width="60" SelectionChanged="OnLanguage" ToolTip="Language"/>
+                    <Button Content="Check for Updates" Click="OnCheckUpdates"/>
                 </WrapPanel>
                 <TextBlock x:Name="StreamStatus" Grid.Row="7" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
                 <TextBlock x:Name="RecordStatus" Grid.Row="8" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
+                <TextBlock x:Name="EngineStatus" Grid.Row="9" Grid.ColumnSpan="3" Margin="4" Foreground="#9AA0A6" FontSize="11"/>
             </Grid>
         </Grid>
     </Grid>
