@@ -82,8 +82,12 @@ public partial class MainWindow : Window
         await Task.Delay(4000);
         var root = (Panel)Content;
         root.Background = Background;
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var image = new RenderTargetBitmap((int)(root.ActualWidth * dpi.DpiScaleX), (int)(root.ActualHeight * dpi.DpiScaleY), 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+        // Lay out at a laptop-size window even when the screen is smaller (CI runners are 1024x768).
+        var size = new Size(1440, 900);
+        root.Measure(size);
+        root.Arrange(new Rect(size));
+        root.UpdateLayout();
+        var image = new RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, PixelFormats.Pbgra32);
         image.Render(root);
         var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(image) } };
         using (var file = System.IO.File.Create(path)) png.Save(file);

@@ -5,7 +5,6 @@
     <Application.Resources>
         <SolidColorBrush x:Key="Panel" Color="#1E1F22"/>
         <SolidColorBrush x:Key="Text" Color="#E6E6E6"/>
-        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/></Style>
         <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{StaticResource Text}"/></Style>
         <Style TargetType="Button"><Setter Property="Padding" Value="10,4"/><Setter Property="Margin" Value="3"/></Style>
         <Style TargetType="TextBox"><Setter Property="Margin" Value="3"/></Style>

@@ -22,7 +22,7 @@ public static partial class Ffmpeg
     /// <summary>Starts ffmpeg with redirected pipes. stderr is drained into <paramref name="onError"/> so ffmpeg never blocks on it.</summary>
     public static Process Start(string args, Action<string>? onError = null, bool stdin = false)
     {
-        var p = Process.Start(new ProcessStartInfo(ExePath, "-hide_banner " + (stdin ? "" : "-nostdin ") + args)
+        var p = Process.Start(new ProcessStartInfo(ExePath, "-hide_banner -y " + (stdin ? "" : "-nostdin ") + args)
         {
             UseShellExecute = false,
             CreateNoWindow = true,

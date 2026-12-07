@@ -34,8 +34,8 @@ public sealed class Input : IDisposable
             case InputKind.Microphone: return (src, $"-f dshow -audio_buffer_size 20 -i audio={Ffmpeg.Quote(src)}", false, true);
             case InputKind.Ndi: return (src, "", true, true);
             case InputKind.Color:
-                var pattern = src == "bars" ? "smptehdbars" : $"color=c={src}";
-                return (src == "bars" ? "Bars" : $"Color {src}", $"-re -f lavfi -i {pattern}:s={f.Width}x{f.Height}:r={f.Fps}", true, false);
+                var pattern = src == "bars" ? "smptehdbars=" : $"color=c={src}:";
+                return (src == "bars" ? "Bars" : $"Color {src}", $"-re -f lavfi -i {pattern}s={f.Width}x{f.Height}:r={f.Fps}", true, false);
             case InputKind.Stream:
                 var url = $"-fflags nobuffer -rw_timeout 5000000 -i {Ffmpeg.Quote(src)}";
                 return (Uri.TryCreate(src, UriKind.Absolute, out var u) ? $"{u.Scheme.ToUpperInvariant()} {u.Host}:{u.Port}" : src, url, true, Ffmpeg.HasAudio(url));
