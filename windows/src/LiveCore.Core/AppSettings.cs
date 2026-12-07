@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LiveCore.Core;
 
@@ -11,7 +14,9 @@ public sealed class AppSettings
     public string Codec { get; set; } = "libx264";
     public int VideoKbps { get; set; } = 4500;
     public string StreamUrl { get; set; } = "rtmp://a.rtmp.youtube.com/live2";
-    public string StreamKey { get; set; } = "";
+    /// <summary>Stream key, encrypted for the current Windows user (DPAPI) when saved.</summary>
+    [JsonIgnore] public string StreamKey { get; set; } = "";
+    public string StreamKeyProtected { get => Protect(StreamKey); set => StreamKey = Unprotect(value); }
     public string RecordFolder { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
     public string RecordFormat { get; set; } = "mp4";
 
@@ -25,6 +30,16 @@ public sealed class AppSettings
     {
         try { return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new(); }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new(); }
+    }
+
+    static string Protect(string s) => s.Length == 0 || !OperatingSystem.IsWindows() ? s :
+        Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(s), null, DataProtectionScope.CurrentUser));
+
+    static string Unprotect(string s)
+    {
+        if (s.Length == 0 || !OperatingSystem.IsWindows()) return s;
+        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(s), null, DataProtectionScope.CurrentUser)); }
+        catch (Exception e) when (e is CryptographicException or FormatException) { return ""; }
     }
 
     public void Save()

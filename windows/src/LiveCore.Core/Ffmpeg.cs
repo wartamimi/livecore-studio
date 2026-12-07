@@ -10,6 +10,9 @@ public static partial class Ffmpeg
 {
     public static string ExePath { get; } = Locate();
 
+    /// <summary>Raised for every ffmpeg process started (the app ties them to its lifetime).</summary>
+    public static event Action<Process>? Started;
+
     static string Locate()
     {
         var bundled = Path.Combine(AppContext.BaseDirectory, "ffmpeg", "ffmpeg.exe");
@@ -29,6 +32,7 @@ public static partial class Ffmpeg
         })!;
         p.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) onError?.Invoke(e.Data); };
         p.BeginErrorReadLine();
+        Started?.Invoke(p);
         return p;
     }
 

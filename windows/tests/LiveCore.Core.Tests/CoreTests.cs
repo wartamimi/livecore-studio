@@ -64,3 +64,29 @@ public class CoreTests
         Assert.Equal("matroska", Encoder.Muxer("C:\\a\\b.mkv"));
     }
 }
+
+public class OverlayTests
+{
+    [Fact]
+    public void CompositeScalesAndBlends()
+    {
+        var f = new OutputFormat(4, 2, 30);
+        var frame = new byte[f.FrameBytes];
+        // 1×1 half-transparent white source stretched over the right half.
+        Layer.Composite(frame, f, new Raster([255, 255, 255, 128], 1, 1), new Box(2, 0, 2, 2));
+        Assert.Equal(0, frame[0]);                    // left half untouched
+        Assert.Equal(128, frame[(0 * 4 + 2) * 4]);    // right half blended
+        Assert.Equal(128, frame[(1 * 4 + 3) * 4]);
+    }
+
+    [Fact]
+    public void ProjectRoundTrips()
+    {
+        var path = Path.GetTempFileName();
+        var p = new Project([new InputSpec(InputKind.Camera, "Cam") { Gain = 0.5f }], [new LayerSpec(LayerKind.Title, "Name", new Box(0, 0, 10, 10), "Role")]);
+        p.Save(path);
+        var back = Project.Load(path);
+        Assert.Equal(p.Inputs, back.Inputs);
+        Assert.Equal(p.Layers, back.Layers);
+    }
+}

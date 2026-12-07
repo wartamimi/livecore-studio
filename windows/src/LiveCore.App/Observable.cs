@@ -10,18 +10,18 @@ public abstract class Observable : INotifyPropertyChanged
     protected void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
 }
 
-/// <summary>One input tile: a camera or media file with its video and/or audio.</summary>
-public sealed class InputItem(string name, VideoSource? video, AudioSource? audio) : Observable
+/// <summary>One input tile with its number (shortcut key) and tally.</summary>
+public sealed class InputItem(Input input, int number) : Observable
 {
-    public string Name { get; } = name;
-    public VideoSource? Video { get; } = video;
-    public AudioSource? Audio { get; } = audio;
+    public Input Input { get; } = input;
+    public string Title => $"{number}  {Input.Name}";
     public string Tally { get; private set; } = "Transparent";
-    public string? Error => Video?.Error ?? Audio?.Error;
+    public string? Error => Input.Video?.Error ?? Input.Audio?.Error;
 
     public void Refresh(Switcher switcher)
     {
-        var tally = Video is null ? "Transparent" : switcher.Program == Video ? "#D93A3A" : switcher.Preview == Video ? "#2FA84F" : "Transparent";
+        var v = Input.Video;
+        var tally = v is null ? "Transparent" : switcher.Program == v ? "#D93A3A" : switcher.Preview == v ? "#2FA84F" : "Transparent";
         if (tally != Tally) { Tally = tally; Changed(nameof(Tally)); }
         Changed(nameof(Error));
     }

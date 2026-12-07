@@ -1,41 +1,34 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LiveCore.Core;
 using Microsoft.Win32;
+using NAudio.CoreAudioApi;
 
 namespace LiveCore.App;
 
 public partial class MainWindow : Window
 {
     readonly AppSettings _settings = AppSettings.Load();
-    readonly OutputFormat _format;
-    readonly Switcher _switcher;
-    readonly AudioMixer _mixer = new();
     readonly ObservableCollection<InputItem> _inputs = [];
     readonly ObservableCollection<ChannelStrip> _strips = [];
-    readonly WriteableBitmap _preview, _program;
-    Encoder? _stream, _record;
+    readonly AudioMonitor _monitor = new();
+    Production _show = null!;
+    WriteableBitmap _preview = null!, _program = null!;
     byte[]? _black;
 
     public MainWindow()
     {
         InitializeComponent();
-        _format = _settings.Format; // format changes apply on next start
-        _switcher = new Switcher(_format);
-        _switcher.FrameRendered += frame => { _stream?.PushVideo(frame); _record?.PushVideo(frame); };
-        _mixer.Output += pcm => { _stream?.PushAudio(pcm); _record?.PushAudio(pcm); };
-
-        _preview = NewBitmap();
-        _program = NewBitmap();
-        PreviewImage.Source = _preview;
-        ProgramImage.Source = _program;
+        Ffmpeg.Started += ChildProcessJob.Add;
         InputList.ItemsSource = _inputs;
         Strips.ItemsSource = _strips;
-        _strips.Add(new ChannelStrip(_mixer));
         LoadSettingsIntoForm();
+        Open(_settings.Format, new Project([], []));
         OnRefreshDevices(this, new RoutedEventArgs());
 
         var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
@@ -43,47 +36,89 @@ public partial class MainWindow : Window
         timer.Start();
     }
 
-    WriteableBitmap NewBitmap() => new(_format.Width, _format.Height, 96, 96, PixelFormats.Bgr32, null);
+    /// <summary>Builds the show for a format and opens a project into it.</summary>
+    void Open(OutputFormat format, Project project)
+    {
+        _show = new Production(format, spec => Rasterizer.Draw(spec, format));
+        _show.Mixer.Output += _monitor.Push;
+        _preview = NewBitmap(format);
+        _program = NewBitmap(format);
+        _black = null;
+        PreviewImage.Source = _preview;
+        ProgramImage.Source = _program;
+        OverlayList.ItemsSource = _show.Layers;
+        _show.Load(project);
+        _inputs.Clear();
+        _strips.Clear();
+        _strips.Add(new ChannelStrip(_show.Mixer));
+        foreach (var input in _show.Inputs) Show(input);
+    }
+
+    void Show(Input input)
+    {
+        _inputs.Add(new InputItem(input, _inputs.Count + 1));
+        if (input.Audio is { } a) _strips.Insert(_strips.Count - 1, new ChannelStrip(a));
+    }
+
+    static WriteableBitmap NewBitmap(OutputFormat f) => new(f.Width, f.Height, 96, 96, PixelFormats.Bgr32, null);
 
     void RefreshUi()
     {
-        Draw(_preview, _switcher.Preview?.Latest);
-        Draw(_program, _switcher.ProgramFrame);
+        Draw(_preview, _show.Switcher.Preview?.Latest);
+        Draw(_program, _show.Switcher.ProgramFrame);
         foreach (var s in _strips) s.Refresh();
-        foreach (var i in _inputs) i.Refresh(_switcher);
-        StreamStatus.Text = Describe("Stream", _stream);
-        RecordStatus.Text = Describe("Record", _record);
+        foreach (var i in _inputs) i.Refresh(_show.Switcher);
+        StreamStatus.Text = Describe("Stream", _show.Stream);
+        RecordStatus.Text = Describe("Record", _show.Record);
     }
 
-    void Draw(WriteableBitmap bitmap, byte[]? frame) =>
-        bitmap.WritePixels(new Int32Rect(0, 0, _format.Width, _format.Height), frame ?? (_black ??= new byte[_format.FrameBytes]), _format.Stride, 0);
+    void Draw(WriteableBitmap bitmap, byte[]? frame)
+    {
+        var f = _show.Format;
+        bitmap.WritePixels(new Int32Rect(0, 0, f.Width, f.Height), frame ?? (_black ??= new byte[f.FrameBytes]), f.Stride, 0);
+    }
 
     static string Describe(string label, Encoder? e) => e is null ? $"{label}: off" :
         $"{label}: {e.Status}  {e.Uptime:hh\\:mm\\:ss}  {e.Kbps:0} kbps  dropped {e.DroppedFrames}" +
         (e.Reconnects > 0 ? $"  reconnects {e.Reconnects}" : "") + (e.LastError is null ? "" : $"\n{e.LastError}");
 
     // ── Switching ──
-    void OnCut(object s, RoutedEventArgs e) => _switcher.Cut();
+    void OnCut(object s, RoutedEventArgs e) => _show.Switcher.Cut();
 
     void OnAuto(object s, RoutedEventArgs e)
     {
-        if (int.TryParse(DurationBox.Text, out var ms)) _switcher.TransitionDuration = TimeSpan.FromMilliseconds(Math.Clamp(ms, 0, 10000));
-        _switcher.Auto();
+        if (int.TryParse(DurationBox.Text, out var ms)) _show.Switcher.TransitionDuration = TimeSpan.FromMilliseconds(Math.Clamp(ms, 0, 10000));
+        _show.Switcher.Auto();
     }
 
     void OnInputSelected(object s, RoutedEventArgs e)
     {
-        if (InputList.SelectedItem is InputItem { Video: { } v }) _switcher.Preview = v;
+        if (InputList.SelectedItem is InputItem { Input.Video: { } v }) _show.Switcher.Preview = v;
     }
 
     void OnInputDoubleClick(object s, RoutedEventArgs e)
     {
-        if (InputList.SelectedItem is InputItem { Video: not null }) _switcher.Cut();
+        if (InputList.SelectedItem is InputItem { Input.Video: not null }) _show.Switcher.Cut();
+    }
+
+    /// <summary>Enter = CUT, Space = AUTO, 1–9 = Preview input, F1–F8 = overlay on/off. Ignored while typing.</summary>
+    void OnShortcut(object s, KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is TextBox or PasswordBox) return;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Enter) OnCut(s, e);
+        else if (key == Key.Space) OnAuto(s, e);
+        else if (key is >= Key.D1 and <= Key.D9) InputList.SelectedIndex = Math.Min(key - Key.D1, _inputs.Count - 1);
+        else if (key is >= Key.F1 and <= Key.F8 && key - Key.F1 < _show.Layers.Count) _show.Layers[key - Key.F1].Visible ^= true;
+        else return;
+        e.Handled = true;
     }
 
     // ── Inputs ──
     async void OnRefreshDevices(object s, RoutedEventArgs e)
     {
+        MonitorList.ItemsSource = AudioMonitor.Devices();
+        MonitorList.SelectedIndex = 0;
         try
         {
             var devices = await Ffmpeg.ListDevicesAsync();
@@ -99,57 +134,62 @@ public partial class MainWindow : Window
 
     void OnAddCamera(object s, RoutedEventArgs e)
     {
-        if (CameraList.SelectedItem is Device d) AddInput(new InputItem(d.Name, VideoSource.Camera(d.Name, _format), null));
+        if (CameraList.SelectedItem is Device d) Show(_show.Add(new InputSpec(InputKind.Camera, d.Name)));
     }
 
     void OnAddMic(object s, RoutedEventArgs e)
     {
-        if (MicList.SelectedItem is Device d) AddInput(new InputItem(d.Name, null, AudioSource.Microphone(d.Name)));
+        if (MicList.SelectedItem is Device d) Show(_show.Add(new InputSpec(InputKind.Microphone, d.Name)));
     }
 
     void OnAddMedia(object s, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Media|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.mp3;*.wav;*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files|*.*" };
-        if (dialog.ShowDialog(this) != true) return;
-        var path = dialog.FileName;
-        var isAudioOnly = System.IO.Path.GetExtension(path).ToLowerInvariant() is ".mp3" or ".wav";
-        AddInput(new InputItem(System.IO.Path.GetFileName(path),
-            isAudioOnly ? null : VideoSource.File(path, _format),
-            FfmpegSource.IsImage(path) ? null : AudioSource.File(path)));
-    }
-
-    void AddInput(InputItem item)
-    {
-        _inputs.Add(item);
-        if (item.Audio is { } a)
-        {
-            _mixer.Add(a);
-            _strips.Insert(_strips.Count - 1, new ChannelStrip(a));
-        }
-        if (item.Video is not null && _switcher.Preview is null) _switcher.Preview = item.Video;
+        if (PickFile("Media|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.mp3;*.wav;*.m4a;*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files|*.*") is { } path)
+            Show(_show.Add(new InputSpec(InputKind.File, path)));
     }
 
     void OnRemoveInput(object s, RoutedEventArgs e)
     {
         if (InputList.SelectedItem is not InputItem item) return;
+        if (item.Input.Audio is { } a) _strips.Remove(_strips.First(x => x.Channel == a));
         _inputs.Remove(item);
-        if (item.Video is { } v) { _switcher.Forget(v); v.Dispose(); }
-        if (item.Audio is { } a)
-        {
-            _mixer.Remove(a);
-            _strips.Remove(_strips.First(x => x.Channel == a));
-            a.Dispose();
-        }
+        _show.Remove(item.Input);
+    }
+
+    // ── Overlays ──
+    void OnAddPip(object s, RoutedEventArgs e)
+    {
+        if (InputList.SelectedItem is not InputItem { Input.Video: not null } item) return;
+        var f = _show.Format;
+        int w = f.Width / 3, h = f.Height / 3, m = f.Height / 25;
+        _show.AddLayer(new LayerSpec(LayerKind.Pip, item.Input.Name, new Box(f.Width - w - m, f.Height - h - m, w, h)));
+    }
+
+    void OnAddTitle(object s, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(TitleLine1.Text)) return;
+        _show.AddLayer(new LayerSpec(LayerKind.Title, TitleLine1.Text.Trim(), Box.Full(_show.Format), TitleLine2.Text.Trim()));
+    }
+
+    void OnAddImage(object s, RoutedEventArgs e)
+    {
+        if (PickFile("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif") is { } path &&
+            _show.AddLayer(new LayerSpec(LayerKind.Image, path, Box.Full(_show.Format))) is null)
+            MessageBox.Show(this, "This image could not be opened.", "LiveCore Studio");
+    }
+
+    void OnRemoveOverlay(object s, RoutedEventArgs e)
+    {
+        if (s is FrameworkElement { DataContext: Layer layer }) _show.RemoveLayer(layer);
     }
 
     // ── Outputs ──
     void OnStream(object s, RoutedEventArgs e)
     {
         ReadForm();
-        if (StreamButton.IsChecked == true)
-            _stream = Encoder.Stream(_settings.StreamUrl, _settings.StreamKey, _format, _settings.Encoder);
-        else Stop(ref _stream);
-        StreamButton.Content = _stream is null ? "Start Stream" : "Stop Stream";
+        if (StreamButton.IsChecked == true) _show.StartStream(_settings.StreamUrl, _settings.StreamKey, _settings.Encoder);
+        else _show.StopStream();
+        StreamButton.Content = _show.Stream is null ? "Start Stream" : "Stop Stream";
     }
 
     void OnRecord(object s, RoutedEventArgs e)
@@ -158,20 +198,19 @@ public partial class MainWindow : Window
         if (RecordButton.IsChecked == true)
         {
             System.IO.Directory.CreateDirectory(_settings.RecordFolder);
-            var file = System.IO.Path.Combine(_settings.RecordFolder, $"LiveCore {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{_settings.RecordFormat}");
-            _record = Encoder.Record(file, _format, _settings.Encoder);
+            _show.StartRecord(System.IO.Path.Combine(_settings.RecordFolder, $"LiveCore {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{_settings.RecordFormat}"), _settings.Encoder);
         }
-        else Stop(ref _record);
-        RecordButton.Content = _record is null ? "Start Record" : "Stop Record";
+        else _show.StopRecord();
+        RecordButton.Content = _show.Record is null ? "Start Record" : "Stop Record";
     }
 
-    static void Stop(ref Encoder? encoder)
+    void OnMonitor(object s, RoutedEventArgs e)
     {
-        encoder?.Dispose();
-        encoder = null;
+        if (MonitorButton.IsChecked == true && MonitorList.SelectedItem is MMDevice device) _monitor.Start(device);
+        else { _monitor.Stop(); MonitorButton.IsChecked = false; }
     }
 
-    // ── Settings ──
+    // ── Settings and projects ──
     static readonly string[] Resolutions = ["1280x720", "1920x1080", "854x480"];
 
     void LoadSettingsIntoForm()
@@ -207,17 +246,50 @@ public partial class MainWindow : Window
     {
         ReadForm();
         _settings.Save();
-        if (_settings.Format != _format)
-            MessageBox.Show(this, "Resolution and frame rate apply after LiveCore Studio restarts.", "LiveCore Studio");
+    }
+
+    void OnApplyFormat(object s, RoutedEventArgs e)
+    {
+        ReadForm();
+        if (_settings.Format == _show.Format) return;
+        if (_show.IsOutputting)
+        {
+            MessageBox.Show(this, "Stop streaming and recording before changing the format.", "LiveCore Studio");
+            return;
+        }
+        _settings.Save();
+        Reopen(_settings.Format, _show.Snapshot());
+    }
+
+    void OnOpenProject(object s, RoutedEventArgs e)
+    {
+        if (_show.IsOutputting || PickFile("LiveCore project|*.lcproj") is not { } path) return;
+        Reopen(_show.Format, Project.Load(path));
+    }
+
+    void Reopen(OutputFormat format, Project project)
+    {
+        _show.Mixer.Output -= _monitor.Push;
+        _show.Dispose();
+        Open(format, project);
+    }
+
+    void OnSaveProject(object s, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { Filter = "LiveCore project|*.lcproj", FileName = "Show.lcproj" };
+        if (dialog.ShowDialog(this) == true) _show.Snapshot().Save(dialog.FileName);
+    }
+
+    string? PickFile(string filter)
+    {
+        var dialog = new OpenFileDialog { Filter = filter };
+        return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 
     void OnClosing(object? s, System.ComponentModel.CancelEventArgs e)
     {
-        _stream?.Dispose();
-        _record?.Dispose();
-        _switcher.Dispose();
-        _mixer.Dispose();
-        foreach (var i in _inputs) { i.Video?.Dispose(); i.Audio?.Dispose(); }
+        _monitor.Dispose();
+        _show.Dispose();
         Thread.Sleep(1500); // let a recording finalize its file
     }
 }

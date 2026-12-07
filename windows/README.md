@@ -31,7 +31,7 @@ windows/
   installer/           skrip Inno Setup
 ```
 
-## Status fitur (0.1.0)
+## Status fitur (0.2.0)
 
 Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (belum).
 
@@ -49,10 +49,15 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 | Reconnect otomatis (2 s → 30 s backoff) | Implemented | W |
 | Indikator bitrate, durasi, dropped frames, reconnect | Implemented | W |
 | Encoder x264 / NVENC / Quick Sync / AMF | Implemented (GPU hanya bila driver & hardware ada) | W |
-| Resolusi 480p/720p/1080p, 25/30/50/60 fps | Implemented (berlaku setelah restart app) | W |
-| Pengaturan tersimpan (%AppData%) | Implemented (stream key belum dienkripsi) | W |
-| Audio monitoring (headphone) | Planned | — |
-| Overlay/teks/lower third, PiP, chroma key | Planned | — |
+| Resolusi 480p/720p/1080p, 25/30/50/60 fps, ganti lewat Apply (input dibuka ulang) | Implemented | W |
+| Pengaturan tersimpan (%AppData%), stream key terenkripsi DPAPI | Implemented | W |
+| Audio monitoring master ke perangkat output pilihan (WASAPI) | Implemented | W |
+| Overlay gambar (PNG transparan), title lower third 2 baris, PiP (input lain di kanan bawah) | Implemented (skala nearest-neighbor) | L (komposit), W |
+| Overlay on/off: tombol atau F1–F8 | Implemented | W |
+| Simpan/buka project (.lcproj: input, gain, mute, overlay) | Implemented | L, W |
+| Shortcut: Enter = CUT, Space = AUTO, 1–9 = Preview | Implemented | W |
+| Proses ffmpeg ikut berhenti bila app crash (Job Object) | Implemented | W |
+| Chroma key | Planned (0.6) | — |
 | Multiview, output monitor eksternal | Planned | — |
 | Komposisi GPU (Direct3D 11) | Planned | — |
 | NDI, DeckLink SDK langsung, SRT | Planned | — |
@@ -64,13 +69,12 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 - Satu kamera DirectShow hanya bisa dibuka satu kali (oleh satu input).
 - Bila encoder kewalahan, frame dibuang (terlihat di "dropped"); setiap frame dibuang menggeser sinkron A/V ~1 frame.
   Turunkan resolusi/bitrate atau pakai encoder GPU.
-- Kalau app ditutup paksa (crash), proses ffmpeg sumber bisa tertinggal; tutup lewat Task Manager.
 - Komposisi di CPU: 1080p60 butuh CPU kuat; 720p30 disarankan untuk tes pertama.
 
 ## Roadmap
 
-1. **0.1 MVP (ini)** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
-2. **0.2** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, stream key terenkripsi (DPAPI).
+1. **0.1 MVP** — kamera, media, Preview/Program, CUT/AUTO, mixer, rekam, RTMP.
+2. **0.2 (ini)** — audio monitoring, overlay gambar/teks (lower third), PiP, ganti format tanpa restart, project, shortcut, stream key terenkripsi (DPAPI).
 3. **0.3** — komposisi GPU Direct3D 11, multiview, output fullscreen ke monitor kedua, transisi lain (wipe, fade-to-black).
 4. **0.4** — chroma key, NDI (SDK resmi), DeckLink SDK, SRT, multi-destinasi stream.
 
@@ -82,6 +86,10 @@ Verifikasi: **L** = unit test lulus (Linux), **W** = perlu diuji di PC Windows (
 4. **Add Audio** (mic) → meter bergerak; fader dan Mute berfungsi; meter Master ikut.
 5. **Start Record** 1 menit → file di folder rekam bisa diputar, ada suara.
 6. Isi URL + key (mis. YouTube) → **Start Stream**; status "Live", bitrate terisi; cabut internet 10 detik → "Reconnecting" lalu "Live" lagi.
+7. Pilih headphone di **Monitor** → **Listen**: suara master terdengar.
+8. Isi dua baris title → **Add Title**, tekan F1: lower third muncul di Program dan rekaman. **Add Image…** (PNG transparan) dan **Add as PiP** juga muncul saat di-toggle.
+9. **Save Project…**, tutup app, buka lagi → **Open Project…**: input, fader, dan overlay kembali.
+10. Ganti resolusi → **Apply**: gambar kembali dalam format baru tanpa restart.
 
 ## Build
 

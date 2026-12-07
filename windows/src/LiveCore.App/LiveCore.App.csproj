@@ -8,6 +8,7 @@
     <Product>LiveCore Studio</Product>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <ProjectReference Include="../LiveCore.Core/LiveCore.Core.csproj" />
   </ItemGroup>
 </Project>

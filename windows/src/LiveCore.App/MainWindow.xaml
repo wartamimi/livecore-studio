@@ -1,14 +1,15 @@
 <Window x:Class="LiveCore.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LiveCore Studio" Width="1400" Height="900" MinWidth="1000" MinHeight="650"
-        Background="#141517" Closing="OnClosing">
+        Title="LiveCore Studio" Width="1400" Height="920" MinWidth="1000" MinHeight="680"
+        Background="#141517" Closing="OnClosing" PreviewKeyDown="OnShortcut">
     <Grid Margin="6">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="110"/>
-            <RowDefinition Height="250"/>
+            <RowDefinition Height="100"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="260"/>
         </Grid.RowDefinitions>
 
         <!-- Preview / Program -->
@@ -26,29 +27,30 @@
 
         <!-- Transition + input controls -->
         <WrapPanel Grid.Row="1" Margin="0,4">
-            <Button Content="CUT" Width="80" FontWeight="Bold" Click="OnCut"/>
-            <Button Content="AUTO" Width="80" FontWeight="Bold" Click="OnAuto"/>
+            <Button Content="CUT" Width="80" FontWeight="Bold" Click="OnCut" ToolTip="Enter"/>
+            <Button Content="AUTO" Width="80" FontWeight="Bold" Click="OnAuto" ToolTip="Space"/>
             <TextBlock Text="Dissolve (ms)" VerticalAlignment="Center" Margin="8,0,3,0"/>
             <TextBox x:Name="DurationBox" Text="1000" Width="60" VerticalContentAlignment="Center"/>
             <Separator Width="20" Background="Transparent"/>
-            <ComboBox x:Name="CameraList" Width="220" DisplayMemberPath="Name"/>
+            <ComboBox x:Name="CameraList" Width="200" DisplayMemberPath="Name"/>
             <Button Content="Add Camera" Click="OnAddCamera"/>
-            <ComboBox x:Name="MicList" Width="220" DisplayMemberPath="Name"/>
+            <ComboBox x:Name="MicList" Width="200" DisplayMemberPath="Name"/>
             <Button Content="Add Audio" Click="OnAddMic"/>
             <Button Content="Add Media…" Click="OnAddMedia"/>
             <Button Content="Refresh Devices" Click="OnRefreshDevices"/>
             <Button Content="Remove Input" Click="OnRemoveInput"/>
+            <Button Content="Add as PiP" Click="OnAddPip" ToolTip="Show the selected input small on Program"/>
         </WrapPanel>
 
-        <!-- Inputs: click = send to Preview, double-click = cut to Program -->
+        <!-- Inputs: click = Preview, double-click = CUT, keys 1-9 = Preview -->
         <ListBox x:Name="InputList" Grid.Row="2" Background="{StaticResource Panel}" BorderThickness="0"
                  SelectionChanged="OnInputSelected" MouseDoubleClick="OnInputDoubleClick">
             <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="170" Height="80" Margin="2" Background="#2A2C30" BorderThickness="3" BorderBrush="{Binding Tally}">
+                    <Border Width="170" Height="76" Margin="2" Background="#2A2C30" BorderThickness="3" BorderBrush="{Binding Tally}">
                         <StackPanel Margin="6">
-                            <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Error}" Foreground="#F0A040" FontSize="10" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
@@ -56,8 +58,30 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <Grid Grid.Row="3" Margin="0,6,0,0">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="420"/></Grid.ColumnDefinitions>
+        <!-- Overlays: toggles F1-F8 -->
+        <WrapPanel Grid.Row="3" Margin="0,4">
+            <TextBlock Text="Overlays" FontWeight="Bold" VerticalAlignment="Center" Margin="3,0,6,0"/>
+            <ItemsControl x:Name="OverlayList">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ToggleButton Content="{Binding Name}" IsChecked="{Binding Visible}" Margin="3" Padding="10,4" MaxWidth="180">
+                            <ToggleButton.ContextMenu>
+                                <ContextMenu><MenuItem Header="Remove" Click="OnRemoveOverlay"/></ContextMenu>
+                            </ToggleButton.ContextMenu>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Separator Width="20" Background="Transparent"/>
+            <TextBox x:Name="TitleLine1" Width="180" ToolTip="Title, first line (name)"/>
+            <TextBox x:Name="TitleLine2" Width="180" ToolTip="Title, second line (role)"/>
+            <Button Content="Add Title" Click="OnAddTitle"/>
+            <Button Content="Add Image…" Click="OnAddImage" ToolTip="PNG with transparency, drawn full frame"/>
+        </WrapPanel>
+
+        <Grid Grid.Row="4" Margin="0,4,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="440"/></Grid.ColumnDefinitions>
 
             <!-- Audio mixer -->
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Background="{StaticResource Panel}">
@@ -70,9 +94,9 @@
                                 <CheckBox DockPanel.Dock="Bottom" Content="Mute" IsChecked="{Binding Muted}"/>
                                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding GainDb, StringFormat={}{0:0.0} dB}"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Slider Orientation="Vertical" Minimum="-60" Maximum="10" Value="{Binding GainDb}" Height="160"/>
+                                    <Slider Orientation="Vertical" Minimum="-60" Maximum="10" Value="{Binding GainDb}" Height="170"/>
                                     <ProgressBar Orientation="Vertical" Width="12" Minimum="0" Maximum="1" Value="{Binding Meter, Mode=OneWay}"
-                                                 Foreground="#2FA84F" Background="Black" Margin="6,0,0,0" Height="160"/>
+                                                 Foreground="#2FA84F" Background="Black" Margin="6,0,0,0" Height="170"/>
                                 </StackPanel>
                             </DockPanel>
                         </DataTemplate>
@@ -84,15 +108,16 @@
             <Grid Grid.Column="1" Margin="6,0,0,0" Background="{StaticResource Panel}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="Format" VerticalAlignment="Center" Margin="4"/>
                 <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
-                    <ComboBox x:Name="ResolutionBox" Width="100"/>
-                    <ComboBox x:Name="FpsBox" Width="55"/>
-                    <ComboBox x:Name="CodecBox" Width="100"/>
-                    <TextBox x:Name="KbpsBox" Width="55" ToolTip="Video bitrate (kbps)"/>
+                    <ComboBox x:Name="ResolutionBox" Width="95"/>
+                    <ComboBox x:Name="FpsBox" Width="50"/>
+                    <ComboBox x:Name="CodecBox" Width="95"/>
+                    <TextBox x:Name="KbpsBox" Width="50" ToolTip="Video bitrate (kbps)"/>
+                    <Button Content="Apply" Click="OnApplyFormat" ToolTip="Reopens all inputs in the new format"/>
                 </StackPanel>
                 <TextBlock Grid.Row="1" Text="Stream URL" VerticalAlignment="Center" Margin="4"/>
                 <TextBox x:Name="UrlBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"/>
@@ -101,13 +126,18 @@
                 <TextBlock Grid.Row="3" Text="Record to" VerticalAlignment="Center" Margin="4"/>
                 <TextBox x:Name="FolderBox" Grid.Row="3" Grid.Column="1"/>
                 <ComboBox x:Name="RecordFormatBox" Grid.Row="3" Grid.Column="2" Width="60"/>
-                <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Orientation="Horizontal">
+                <TextBlock Grid.Row="4" Text="Monitor" VerticalAlignment="Center" Margin="4"/>
+                <ComboBox x:Name="MonitorList" Grid.Row="4" Grid.Column="1"/>
+                <ToggleButton x:Name="MonitorButton" Grid.Row="4" Grid.Column="2" Content="Listen" Margin="3" Padding="10,4" Click="OnMonitor"/>
+                <WrapPanel Grid.Row="5" Grid.ColumnSpan="3">
                     <ToggleButton x:Name="StreamButton" Content="Start Stream" Margin="3" Padding="10,4" Click="OnStream"/>
                     <ToggleButton x:Name="RecordButton" Content="Start Record" Margin="3" Padding="10,4" Click="OnRecord"/>
                     <Button Content="Save Settings" Click="OnSaveSettings"/>
-                </StackPanel>
-                <TextBlock x:Name="StreamStatus" Grid.Row="5" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
-                <TextBlock x:Name="RecordStatus" Grid.Row="6" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
+                    <Button Content="Open Project…" Click="OnOpenProject"/>
+                    <Button Content="Save Project…" Click="OnSaveProject"/>
+                </WrapPanel>
+                <TextBlock x:Name="StreamStatus" Grid.Row="6" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
+                <TextBlock x:Name="RecordStatus" Grid.Row="7" Grid.ColumnSpan="3" Margin="4" TextWrapping="Wrap"/>
             </Grid>
         </Grid>
     </Grid>

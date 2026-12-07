@@ -18,6 +18,9 @@ public sealed class Switcher : IDisposable
     public TimeSpan TransitionDuration { get; set; } = TimeSpan.FromSeconds(1);
     public bool InTransition => _transitionStart != 0;
 
+    /// <summary>Overlays drawn on Program in order; only visible ones render.</summary>
+    public Layer[] Layers { get; set; } = [];
+
     /// <summary>The last completed program frame (safe to read until the next frame after it).</summary>
     public byte[] ProgramFrame => _program[_current];
 
@@ -68,6 +71,8 @@ public sealed class Switcher : IDisposable
             to.CopyTo(target, 0);
         }
         else Blend(_from?.Latest ?? _black, to, t, target);
+        foreach (var layer in Layers)
+            if (layer.Visible && layer.Frame() is { } raster) Layer.Composite(target, _format, raster, layer.Dest);
         _current = 1 - _current;
         FrameRendered?.Invoke(target);
     }
