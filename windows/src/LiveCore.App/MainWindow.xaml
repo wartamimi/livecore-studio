@@ -22,6 +22,7 @@
                 <ComboBox x:Name="LanguageBox" Width="56" SelectionChanged="OnLanguage" ToolTip="Language"/>
                 <Button Content="Check for Updates" Click="OnCheckUpdates"/>
             </StackPanel>
+            <TextBlock x:Name="EngineStatus" Foreground="{StaticResource Dim}" FontSize="11" VerticalAlignment="Center" Margin="24,0,0,0"/>
         </DockPanel>
 
         <!-- Preview | transition | Program -->
@@ -206,7 +207,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
                     </Grid.RowDefinitions>
                     <TextBlock Grid.ColumnSpan="3" Text="OUTPUT" Style="{StaticResource Header}" Margin="0,0,0,4"/>
                     <TextBlock Grid.Row="1" Text="Format" Style="{StaticResource Label}"/>
@@ -245,7 +246,6 @@
                         <TextBlock x:Name="StreamStatus" TextWrapping="Wrap"/>
                         <TextBlock x:Name="RecordStatus" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <TextBlock x:Name="EngineStatus" Grid.Row="9" Grid.ColumnSpan="3" Margin="4,0" Foreground="{StaticResource Dim}" FontSize="11"/>
                 </Grid>
             </Border>
         </Grid>
