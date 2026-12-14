@@ -20,12 +20,12 @@ struct FrameSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("person.crop.rectangle", L10n.t(editing == nil ? "frame.add_title" : "frame.edit_title"))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.spaceS), count: 4), spacing: Theme.spaceS) {
                 ForEach(FrameTemplate.allCases, id: \.self) { t in
                     Button { choose(t) } label: {
-                        VStack(spacing: 3) {
+                        VStack(spacing: Theme.spaceXS) {
                             ZStack {
                                 Checkerboard()
                                 if let img = thumbs[t] { Image(decorative: img, scale: 1).resizable().aspectRatio(contentMode: .fit) }
@@ -34,8 +34,8 @@ struct FrameSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                             Text(L10n.t("frametpl." + t.rawValue)).font(.system(size: Theme.sizeXS, weight: design.template == t ? .bold : .regular))
                         }
-                        .padding(4)
-                        .background(design.template == t ? Theme.accent.opacity(0.25) : Color.clear)
+                        .padding(Theme.spaceXS)
+                        .background(design.template == t ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).stroke(design.template == t ? Theme.accent : Theme.border,
                                                                           lineWidth: design.template == t ? 2 : 1))
@@ -47,7 +47,7 @@ struct FrameSheet: View {
                 Text(L10n.t("frame.no_camera")).tag(InputID?.none)
                 ForEach(cameras) { c in Text("\(c.number). \(c.name)").tag(InputID?.some(c.id)) }
             }
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                 GridRow {
                     Text(L10n.t("title.title"))
                     TextField("", text: $design.title)
@@ -63,7 +63,7 @@ struct FrameSheet: View {
                     }
                 }
             }
-            HStack(spacing: 14) {
+            HStack(spacing: Theme.spaceM) {
                 colorPicker(L10n.t("frame.background_top"), \.background1)
                 colorPicker(L10n.t("frame.background_bottom"), \.background2)
                 colorPicker(L10n.t("frame.accent"), \.accent)
@@ -82,7 +82,7 @@ struct FrameSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 620)
         .onAppear(perform: load)
     }

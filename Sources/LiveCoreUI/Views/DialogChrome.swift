@@ -41,17 +41,17 @@ struct DialogHeader<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             IconChip(icon: icon, color: color)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
-                if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Theme.textDim).lineLimit(1) }
+                Text(title).font(Theme.fontHeadline).lineLimit(1).truncationMode(.tail)
+                if let subtitle { Text(subtitle).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1) }
             }
             Spacer(minLength: 8)
             trailing()
             Button(L10n.t("common.close"), action: close).keyboardShortcut(.cancelAction)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
         .background(Theme.panel)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
     }
@@ -73,7 +73,7 @@ struct IconChip: View {
             .font(.system(size: Theme.sizeL, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 30, height: 30)
-            .background(color.opacity(0.16))
+            .background(color.opacity(Theme.alphaSoft))
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
     }
 }
@@ -87,9 +87,9 @@ struct DialogTitle: View {
     init(_ icon: String, _ title: String) { self.icon = icon; self.title = title }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             IconChip(icon: icon)
-            Text(title).font(.headline).lineLimit(1)
+            Text(title).font(Theme.fontHeadline).lineLimit(1)
         }
         .padding(.bottom, 2)
     }
@@ -104,7 +104,7 @@ struct TallyBadge: View {
         Text("\(number)")
             .font(.system(size: Theme.sizeS, weight: .heavy).monospacedDigit())
             .foregroundStyle(Color.white)
-            .padding(.horizontal, 6).padding(.vertical, 1)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, 1)
             .background(color ?? Color.black.opacity(0.6))
             .clipShape(Capsule())
     }
@@ -122,7 +122,7 @@ struct SidebarRow: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous)
         Button(action: action) {
-            HStack(spacing: 9) {
+            HStack(spacing: Theme.spaceS) {
                 Image(systemName: icon)
                     .font(.system(size: Theme.sizeM, weight: .semibold))
                     .frame(width: 24, height: 24)
@@ -131,7 +131,7 @@ struct SidebarRow: View {
                 Text(title).font(.system(size: Theme.sizeM, weight: selected ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 7).padding(.vertical, 5)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
             .foregroundStyle(selected ? Color.white : Theme.text)
             .background(shape.fill(selected ? Theme.accent : (hovering ? Theme.panelHover : Color.clear)))
             .contentShape(Rectangle())

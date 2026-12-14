@@ -41,14 +41,14 @@ struct MainView: View {
     @ViewBuilder private var mainContent: some View {
         Group {
             if let err = model.startupError {
-                VStack(spacing: 12) {
+                VStack(spacing: Theme.spaceM) {
                     Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 40)).foregroundStyle(Theme.warning)
-                    Text("LiveCore Studio could not start").font(.title2)
+                    Text("LiveCore Studio could not start").font(Theme.fontTitle)
                     Text(err).foregroundStyle(Theme.textDim)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                VStack(spacing: 6) {
+                VStack(spacing: Theme.spaceS) {
                     TopBarView(showSettings: $showSettings)
                     ErrorBanner()
                     // Rebuilt when a dock is minimized or restored (0.63.0): split views keep their old
@@ -144,7 +144,7 @@ extension MainView {
     var mixerMin: CGFloat { model.appearance.layout == .stage ? 210 : 250 }
 
     @ViewBuilder var mixerArea: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: Theme.spaceS) {
             AudioMixerView()
             if showPlaylist {
                 if playlistMin {
@@ -163,7 +163,7 @@ extension MainView {
         switch l {
         case .classic, .compact, .stage:
             // Inputs left, monitors on top, mixer below (stage: smaller mixer, compact: narrower inputs).
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 if inputsMin { inputsBar }
                 HSplitView {
                     if !inputsMin { inputsPanel }
@@ -175,7 +175,7 @@ extension MainView {
                 }
             }
         case .inputsRight:
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 HSplitView {
                     VSplitView {
                         monitors
@@ -190,7 +190,7 @@ extension MainView {
             // Monitors across the top; inputs and mixer side by side underneath.
             VSplitView {
                 monitors.frame(minHeight: 220, idealHeight: 420)
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     if inputsMin {
                         inputsBar
                         mixerArea
@@ -205,7 +205,7 @@ extension MainView {
             }
         case .mixerRight:
             // Inputs left, monitors centre, mixer as a column on the right.
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 if inputsMin { inputsBar }
                 HSplitView {
                     if !inputsMin { inputsPanel }
@@ -236,7 +236,7 @@ struct DockBar: View {
         Button { withAnimation(Theme.motion) { restore() } } label: {
             Group {
                 if axis == .vertical {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.spaceS) {
                         Image(systemName: "chevron.right.2").font(.system(size: Theme.sizeXS, weight: .bold))
                         Text(title.uppercased())
                             .font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
@@ -245,16 +245,16 @@ struct DockBar: View {
                             .frame(width: 14, height: 120)
                         Spacer()
                     }
-                    .padding(.top, 8)
+                    .padding(.top, Theme.spaceS)
                     .frame(width: 26)
                     .frame(maxHeight: .infinity)
                 } else {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.spaceS) {
                         Image(systemName: "chevron.down.2").font(.system(size: Theme.sizeXS, weight: .bold))
                         Text(title.uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
                         Spacer()
                     }
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, Theme.spaceS)
                     .frame(height: 24)
                     .frame(maxWidth: .infinity)
                 }
@@ -306,11 +306,11 @@ struct ToastView: View {
         if let t = model.toast {
             Label(t, systemImage: "checkmark.circle.fill")
                 .font(.system(size: Theme.sizeM, weight: .medium))
-                .padding(.horizontal, 14).padding(.vertical, 8)
+                .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
                 .background(Theme.panelRaised, in: Capsule())
                 .overlay(Capsule().strokeBorder(Theme.border))
                 .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
-                .padding(.bottom, 12)
+                .padding(.bottom, Theme.spaceM)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .onTapGesture { model.toast = nil }
         }
@@ -321,17 +321,11 @@ struct ErrorBanner: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
         if !model.errors.isEmpty {
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.spaceXS) {
                 ForEach(model.errors) { e in
-                    HStack {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
-                        Text(e.message).font(Theme.fontM).lineLimit(3)
-                        Spacer()
+                    WarningNote(text: e.message) {
                         Button(L10n.t("common.dismiss")) { model.dismissError(e) }.buttonStyle(.borderless)
                     }
-                    .padding(8)
-                    .background(Theme.warning.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                 }
             }
         }

@@ -12,8 +12,8 @@ struct ExperimentalTag: View {
     var body: some View {
         Text(L10n.t("common.experimental"))
             .font(.system(size: Theme.sizeXS, weight: .heavy)).tracking(0.5)
-            .padding(.horizontal, 4).padding(.vertical, 1)
-            .background(Theme.warning.opacity(0.25))
+            .padding(.horizontal, Theme.spaceXS).padding(.vertical, 1)
+            .background(Theme.warning.opacity(Theme.alphaSelected))
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
             .help(L10n.t("common.experimental_help"))
     }
@@ -39,16 +39,16 @@ struct PreflightSheet: View {
     @State private var confirmRun = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.spaceM) {
             HStack {
                 Image(systemName: "checklist").font(.system(size: 20))
-                Text(L10n.t("preflight.title")).font(.title2.bold())
+                Text(L10n.t("preflight.title")).font(Theme.fontTitle.bold())
                 Spacer()
                 if !items.isEmpty && !running { summary }
             }
             Text(L10n.t("preflight.intro")).font(Theme.fontM).foregroundStyle(Theme.textDim)
             if let p = plan {
-                HStack(spacing: 16) {
+                HStack(spacing: Theme.spaceL) {
                     Toggle(L10n.t("preflight.will_stream"), isOn: Binding(get: { p.stream }, set: { plan?.stream = $0 }))
                     Toggle(L10n.t("preflight.will_record"), isOn: Binding(get: { p.record }, set: { plan?.record = $0 }))
                     Stepper(L10n.f("preflight.duration", Int(p.minutes / 60)), value: Binding(get: { p.minutes }, set: { plan?.minutes = $0 }),
@@ -60,9 +60,9 @@ struct PreflightSheet: View {
             }
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     if running {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Theme.spaceS) {
                             ProgressView().controlSize(.small)
                             Text(L10n.t("preflight.running")).font(Theme.fontM)
                         }
@@ -70,7 +70,7 @@ struct PreflightSheet: View {
                         Text(L10n.t("preflight.not_run")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                     }
                     ForEach(Array(items.sorted { $0.level > $1.level }.enumerated()), id: \.offset) { _, item in
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: Theme.spaceS) {
                             icon(item.level)
                             Text(AppModel.preflightText(item)).font(Theme.fontM).fixedSize(horizontal: false, vertical: true)
                         }
@@ -96,7 +96,7 @@ struct PreflightSheet: View {
                 }
             }
         }
-        .padding(18)
+        .padding(Theme.spaceL)
         .frame(width: 620, height: 520)
         .onAppear {
             if plan == nil { plan = model.defaultPreflightPlan }
@@ -125,7 +125,7 @@ struct PreflightSheet: View {
         let text = level == .ok ? L10n.t("preflight.ready") : level == .warning ? L10n.t("preflight.check_warnings") : L10n.t("preflight.fix_problems")
         return Label(text, systemImage: level == .ok ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
             .font(.system(size: Theme.sizeM, weight: .bold))
-            .padding(.horizontal, 10).padding(.vertical, 5)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
             .background(color(level).opacity(0.25))
             .clipShape(Capsule())
     }
@@ -154,15 +154,15 @@ struct OutputsPanelSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 Image(systemName: "square.stack.3d.up").font(.system(size: 18))
-                Text(L10n.t("outputs.title")).font(.title2.bold())
+                Text(L10n.t("outputs.title")).font(Theme.fontTitle.bold())
                 Spacer()
                 Button(L10n.t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Theme.spaceM) {
                     section(L10n.t("fullscreen.big"), status: model.isFullscreenActive ? L10n.t("outputs.on") : L10n.t("outputs.off"),
                             on: model.isFullscreenActive,
                             action: model.isFullscreenActive ? L10n.t("outputs.turn_off") : L10n.t("outputs.turn_on"),
@@ -174,14 +174,14 @@ struct OutputsPanelSheet: View {
                 }
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 720, height: 640)
     }
 
     private func section<C: View>(_ title: String, status: String, on: Bool, action: String, disabled: Bool,
                                   run: @escaping () -> Void, @ViewBuilder content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            HStack(spacing: Theme.spaceS) {
                 Circle().fill(on ? Theme.program : Theme.panelRaised).frame(width: 10, height: 10)
                 Text(title).font(.system(size: Theme.sizeM, weight: .heavy))
                 Text(status).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
@@ -190,7 +190,7 @@ struct OutputsPanelSheet: View {
             }
             content()
         }
-        .padding(10)
+        .padding(Theme.spaceS)
         .background(Theme.panel)
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
     }
@@ -215,20 +215,20 @@ struct TemplatesSheet: View {
     @AppStorage("welcome.showAtLaunch") private var showAtLaunch = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.t("template.title")).font(.title.bold())
+        VStack(alignment: .leading, spacing: Theme.spaceM) {
+            Text(L10n.t("template.title")).font(Theme.fontTitle.bold())
             Text(L10n.t("template.intro")).font(Theme.fontM).foregroundStyle(Theme.textDim)
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.spaceM) {
                 ForEach(ProjectTemplate.allCases, id: \.self) { t in
                     Button { dismiss(); DispatchQueue.main.async { model.newFromTemplate(t) } } label: {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Theme.spaceS) {
                             Image(systemName: icon(t)).font(.system(size: 28))
                             Text(L10n.t("template.\(t.rawValue)")).font(.system(size: Theme.sizeL, weight: .bold))
                             Text(L10n.t("template.\(t.rawValue)_help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
-                        .padding(12)
+                        .padding(Theme.spaceM)
                         .frame(width: 200, height: 170, alignment: .topLeading)
                         .background(Theme.panelRaised)
                         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM))
@@ -240,11 +240,11 @@ struct TemplatesSheet: View {
             if !model.userTemplates.isEmpty {
                 Text(L10n.t("template.mine")).font(.system(size: Theme.sizeM, weight: .bold))
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.spaceS) {
                         ForEach(model.userTemplates, id: \.self) { u in
                             Button { dismiss(); DispatchQueue.main.async { model.openProject(at: u, asTemplate: true) } } label: {
                                 Label(u.deletingPathExtension().lastPathComponent, systemImage: "square.stack.3d.up")
-                                    .lineLimit(1).padding(.horizontal, 10).padding(.vertical, 7)
+                                    .lineLimit(1).padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceS)
                                     .background(Theme.panelRaised).clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                             }
                             .buttonStyle(.plain)
@@ -263,7 +263,7 @@ struct TemplatesSheet: View {
                 Button(L10n.t("template.blank")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(20)
+        .padding(Theme.spaceL)
         .frame(width: 700)
         .onAppear { model.refreshDevices(); model.refreshUserTemplates() }
     }
@@ -295,7 +295,7 @@ struct LoudnessReadout: View {
         .buttonStyle(.plain)
         .help(L10n.t("lufs.help"))
         .popover(isPresented: $showPanel, arrowEdge: .leading) {
-            LoudnessPanel().environmentObject(model).environmentObject(meters).padding(14).frame(width: 340)
+            LoudnessPanel().environmentObject(model).environmentObject(meters).padding(Theme.spaceM).frame(width: 340)
         }
     }
 
@@ -329,7 +329,7 @@ private struct LoudnessGrid: View {
     @ObservedObject var lufs: LoudnessMeter
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
+        Grid(alignment: .leading, horizontalSpacing: Theme.spaceM, verticalSpacing: Theme.spaceXS) {
             row(L10n.t("lufs.momentary"), lufs.loudness.momentary)
             row(L10n.t("lufs.short"), lufs.loudness.shortTerm)
             row(L10n.t("lufs.integrated"), lufs.loudness.integrated)
@@ -350,7 +350,7 @@ struct LoudnessPanel: View {
     @EnvironmentObject var meters: MeterModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("lufs.title"))
             LoudnessGrid(lufs: meters.lufs)
             HStack {
@@ -405,8 +405,8 @@ struct DataSourceSheet: View {
     @State private var error: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.t("data.title")).font(.title2.bold())
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(L10n.t("data.title")).font(Theme.fontTitle.bold())
             Text(L10n.t("data.intro")).font(Theme.fontS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
             Picker("", selection: $kind) {
                 Text(L10n.t("data.kind_url")).tag(TitleDataSource.Kind.url)
@@ -463,7 +463,7 @@ struct DataSourceSheet: View {
                 Button(L10n.t("data.apply")) { apply() }.keyboardShortcut(.defaultAction).disabled(table == nil)
             }
         }
-        .padding(18)
+        .padding(Theme.spaceL)
         .frame(width: 620)
         .onAppear {
             if let ds = model.dataSource(input) {
@@ -539,14 +539,14 @@ struct PTZSheet: View {
     @State private var storing = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.spaceM) {
             HStack {
-                Text(L10n.t("ptz.title")).font(.title2.bold())
+                Text(L10n.t("ptz.title")).font(Theme.fontTitle.bold())
                 Spacer()
                 if let s = model.ptzStatus[input] { Text(s).font(Theme.fontS).foregroundStyle(Theme.warning) }
             }
             Text(L10n.t("ptz.intro")).font(Theme.fontS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                 GridRow {
                     Text(L10n.t("ptz.address"))
                     TextField("192.168.1.88", text: $host).textFieldStyle(.roundedBorder).frame(width: 200)
@@ -581,11 +581,11 @@ struct PTZSheet: View {
                 }
             }
             Divider()
-            HStack(alignment: .top, spacing: 24) {
+            HStack(alignment: .top, spacing: Theme.spaceXL) {
                 // Arrow pad: hold to move, release to stop.
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.spaceXS) {
                     holdButton("arrow.up", .panTilt(pan: .stop, tilt: .up, panSpeed: speed, tiltSpeed: speed))
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.spaceXS) {
                         holdButton("arrow.left", .panTilt(pan: .left, tilt: .stop, panSpeed: speed, tiltSpeed: speed))
                         Button { model.ptz(.home, input: input) } label: { Image(systemName: "house").frame(width: 34, height: 34) }
                             .help(L10n.t("ptz.home"))
@@ -593,18 +593,18 @@ struct PTZSheet: View {
                     }
                     holdButton("arrow.down", .panTilt(pan: .stop, tilt: .down, panSpeed: speed, tiltSpeed: speed))
                 }
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.spaceXS) {
                     holdButton("plus.magnifyingglass", .zoom(.tele(4)), stop: .zoom(.stop))
                     holdButton("minus.magnifyingglass", .zoom(.wide(4)), stop: .zoom(.stop))
                     Button(L10n.t("ptz.autofocus")) { model.ptz(.autoFocus, input: input) }.font(Theme.fontXS)
                 }
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     HStack {
                         Text(L10n.t("ptz.presets")).font(.system(size: Theme.sizeS, weight: .bold))
                         Spacer()
                         Toggle(L10n.t("ptz.store_mode"), isOn: $storing).toggleStyle(.checkbox).font(Theme.fontXS)
                     }
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(70)), count: 4), spacing: 4) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(70)), count: 4), spacing: Theme.spaceXS) {
                         ForEach(0..<PTZConfig.presetCount, id: \.self) { i in
                             Button {
                                 model.ptz(storing ? .storePreset(i) : .recallPreset(i), input: input)
@@ -618,7 +618,7 @@ struct PTZSheet: View {
                         }
                     }
                     Text(L10n.t("ptz.names")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(70)), count: 4), spacing: 4) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(70)), count: 4), spacing: Theme.spaceXS) {
                         ForEach(0..<PTZConfig.presetCount, id: \.self) { i in
                             TextField("\(i + 1)", text: $presetNames[i]).textFieldStyle(.roundedBorder).font(Theme.fontXS)
                         }
@@ -631,7 +631,7 @@ struct PTZSheet: View {
                 Button(L10n.t("common.close")) { save(); dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(18)
+        .padding(Theme.spaceL)
         .frame(width: 640)
         .onAppear {
             if let c = model.ptzConfig(input) {

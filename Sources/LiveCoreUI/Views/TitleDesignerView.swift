@@ -112,7 +112,7 @@ struct TitleSheet: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(isTicker && ticker.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (ticker.feedURL ?? "").isEmpty)
             }
-            .padding(12)
+            .padding(Theme.spaceM)
         }
         .frame(width: 920, height: 640)
         .onAppear {
@@ -225,15 +225,15 @@ struct TitleSheet: View {
     // MARK: Gallery
 
     private var gallery: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.t("inputs.title_generator")).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(L10n.t("inputs.title_generator")).font(Theme.fontHeadline)
             // Category chips in rows of three (0.66.0): a five-part segmented control is wider than
             // the gallery column, which pushed the whole column past the sheet's left edge.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.spaceXS), count: 3), spacing: Theme.spaceXS) {
                 ForEach(galleryTabs, id: \.1) { tab, name in
                     Button { galleryTab = tab } label: {
                         Text(name).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity).padding(.vertical, 4)
+                            .frame(maxWidth: .infinity).padding(.vertical, Theme.spaceXS)
                             .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous)
                                 .fill(galleryTab == tab ? Theme.accent : Color.white.opacity(0.07)))
                             .contentShape(Rectangle())
@@ -242,7 +242,7 @@ struct TitleSheet: View {
                 }
             }
             ScrollView {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: Theme.spaceS), GridItem(.flexible(), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                     switch galleryTab {
                     case let .title(category):
                         ForEach(TitleTemplate.allCases.filter { $0.category == category }, id: \.self) { t in
@@ -252,7 +252,7 @@ struct TitleSheet: View {
                         ForEach(TickerTemplate.allCases, id: \.self) { t in tickerTile(t) }
                     case .mine:
                         if myTemplates.isEmpty {
-                            Text(L10n.t("mytpl.empty")).font(.caption).foregroundStyle(Theme.textDim)
+                            Text(L10n.t("mytpl.empty")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         ForEach(myTemplates) { m in myTile(m) }
@@ -260,7 +260,7 @@ struct TitleSheet: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Theme.spaceM)
         .frame(width: 290)
         .clipped()
     }
@@ -291,7 +291,7 @@ struct TitleSheet: View {
 
     private func tile(image: CGImage?, name: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: Theme.spaceXS) {
                 ZStack {
                     Checkerboard()
                     if let image { Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: .fit) }
@@ -300,8 +300,8 @@ struct TitleSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                 Text(name).font(.system(size: Theme.sizeXS, weight: on ? .bold : .regular)).lineLimit(1)
             }
-            .padding(4)
-            .background(on ? Theme.accent.opacity(0.25) : Color.clear)
+            .padding(Theme.spaceXS)
+            .background(on ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).stroke(on ? Theme.accent : Theme.border, lineWidth: on ? 2 : 1))
         }
@@ -321,20 +321,20 @@ struct TitleSheet: View {
 
     @ViewBuilder private var editor: some View {
         if isTicker {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Theme.spaceS) {
                 preview
                 TickerEditorPanel(config: $ticker, editing: editing, families: families)
             }
-            .padding(12)
+            .padding(Theme.spaceM)
         } else {
             titleEditor
         }
     }
 
     private var titleEditor: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             preview
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                 GridRow {
                     Text(L10n.t("title.title")).gridColumnAlignment(.trailing)
                     TextField("", text: $title)
@@ -360,7 +360,7 @@ struct TitleSheet: View {
             }
             .pickerStyle(.segmented).labelsHidden()
             ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     switch tab {
                     case 0: textTab
                     case 1: boxTab
@@ -373,7 +373,7 @@ struct TitleSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(12)
+        .padding(Theme.spaceM)
     }
 
     private var preview: some View {
@@ -456,9 +456,9 @@ struct TitleSheet: View {
     }
 
     private var animationTab: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             row("") { Toggle(L10n.t("titled.use_overlay_animation"), isOn: $design.useOverlayAnimation) }
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.spaceS) {
                 row(L10n.t("titled.animation")) {
                     AnimationPicker(selection: Binding(get: { design.animation }, set: { design.animation = $0 }))
                 }
@@ -477,7 +477,7 @@ struct TitleSheet: View {
                 slider(L10n.t("titled.letter_delay"), Binding(get: { design.letterDelay * 1000 }, set: { design.letterDelay = $0 / 1000 }),
                        10...300, step: 5)
             }
-            Text(L10n.t("titled.animation_help")).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("titled.animation_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -485,7 +485,7 @@ struct TitleSheet: View {
     private var tab3D: some View {
         let on = design.active3D != nil
         let t3 = Binding<Title3D>(get: { design.look3D ?? Title3D() }, set: { design.look3D = $0 })
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: Theme.spaceS) {
             row("") {
                 Toggle(L10n.t("titled3d.enable"), isOn: Binding(get: { on }, set: { v in
                     let def = design.template.defaultDesign.look3D
@@ -519,7 +519,7 @@ struct TitleSheet: View {
                 }
             }
             .disabled(!on)
-            Text(L10n.t("titled3d.help")).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("titled3d.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -577,14 +577,14 @@ struct TitleSheet: View {
             slider(L10n.t("titled.padding_x"), $design.paddingX, 0...200)
             slider(L10n.t("titled.padding_y"), $design.paddingY, 0...200)
             slider(L10n.t("titled.min_width"), $design.minWidth, 0...1, step: 0.01, percent: true)
-            Text(L10n.t("titled.box_help")).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("titled.box_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var positionTab: some View {
         Group {
             row(L10n.t("titled.anchor")) {
-                Grid(horizontalSpacing: 3, verticalSpacing: 3) {
+                Grid(horizontalSpacing: Theme.spaceXS, verticalSpacing: Theme.spaceXS) {
                     ForEach(0..<3, id: \.self) { r in
                         GridRow {
                             ForEach(0..<3, id: \.self) { c in
@@ -629,7 +629,7 @@ struct TitleSheet: View {
     // MARK: Helpers
 
     private func row<C: View>(_ label: String, @ViewBuilder _ content: () -> C) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.spaceS) {
             Text(label).frame(width: 120, alignment: .trailing).foregroundStyle(Theme.textDim)
             content()
             Spacer(minLength: 0)
@@ -725,7 +725,7 @@ struct TickerEditorPanel: View {
     @State private var tab = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             Picker("", selection: $tab) {
                 Text(L10n.t("titled.tab.text")).tag(0)
                 Text(L10n.t("tickered.tab.style")).tag(1)
@@ -734,7 +734,7 @@ struct TickerEditorPanel: View {
             }
             .pickerStyle(.segmented).labelsHidden()
             ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     switch tab {
                     case 0: textTab
                     case 1: styleTab
@@ -752,7 +752,7 @@ struct TickerEditorPanel: View {
             TextEditor(text: $config.text)
                 .font(Theme.fontM)
                 .frame(height: 110)
-                .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(0.4)))
+                .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(Theme.alphaLine)))
                 .disabled(config.textFilePath != nil || !(config.feedURL ?? "").isEmpty)
             HStack {
                 Button(L10n.t("ticker.from_file")) {
@@ -884,7 +884,7 @@ struct TickerEditorPanel: View {
                 slider(L10n.t("titled.animation_duration"), Binding(get: { config.animationDuration ?? 0.5 }, set: { config.animationDuration = $0 }),
                        0.1...5, step: 0.1)
             }
-            Text(L10n.t("ticker.hint")).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t("ticker.hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -904,7 +904,7 @@ struct TickerEditorPanel: View {
     }
 
     private func row<C: View>(_ label: String, @ViewBuilder _ content: () -> C) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.spaceS) {
             Text(label).frame(width: 120, alignment: .trailing).foregroundStyle(Theme.textDim)
             content()
             Spacer(minLength: 0)

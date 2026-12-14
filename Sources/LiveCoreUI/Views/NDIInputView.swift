@@ -17,10 +17,10 @@ struct NDIInputSheet: View {
     @State private var finder = NDIFinder()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("antenna.radiowaves.left.and.right", editing == nil ? L10n.t("ndi.add_title") : L10n.t("ndi.edit_title"))
             if !NDIRuntime.isAvailable {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     Text(L10n.t("ndi.no_runtime")).foregroundStyle(Theme.warning)
                     Link(L10n.t("ndi.download"), destination: NDIRuntime.downloadURL)
                 }
@@ -28,7 +28,7 @@ struct NDIInputSheet: View {
                 Form {
                     Section {
                         if sources.isEmpty {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Theme.spaceS) {
                                 ProgressView().controlSize(.small)
                                 Text(L10n.t("ndi.searching")).foregroundStyle(Theme.textDim)
                             }
@@ -76,7 +76,7 @@ struct NDIInputSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 480, height: 460)
         .onAppear(perform: load)
         .onDisappear { finder.stop() }

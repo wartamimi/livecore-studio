@@ -28,16 +28,16 @@ struct HelpView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 220)
         } detail: {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     let id = selection ?? "start"
-                    Text(title(id)).font(.title2.bold())
+                    Text(title(id)).font(Theme.fontTitle.bold())
                     ForEach(Array(body(id).components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
                         paragraph(line)
                     }
-                    Divider().padding(.top, 8)
+                    Divider().padding(.top, Theme.spaceS)
                     Text(L10n.t("help.footer")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 }
-                .padding(24)
+                .padding(Theme.spaceXL)
                 .frame(maxWidth: 720, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .textSelection(.enabled)
@@ -52,9 +52,9 @@ struct HelpView: View {
         if t.isEmpty {
             Spacer().frame(height: 2)
         } else if t.hasPrefix("## ") {
-            Text(String(t.dropFirst(3))).font(.headline).padding(.top, 6)
+            Text(String(t.dropFirst(3))).font(Theme.fontHeadline).padding(.top, Theme.spaceS)
         } else if t.hasPrefix("• ") {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.spaceS) {
                 Text("•")
                 Text(String(t.dropFirst(2))).fixedSize(horizontal: false, vertical: true)
             }
@@ -78,7 +78,7 @@ struct AboutView: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.spaceM) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable().frame(width: 96, height: 96)
             Text(L10n.t("app.name")).font(.system(size: 22, weight: .heavy))

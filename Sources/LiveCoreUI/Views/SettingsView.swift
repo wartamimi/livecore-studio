@@ -48,20 +48,20 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Theme.spaceS) {
             // List on the left (full names, never cut off like tabs were); 0.73.0: side list and content as panels.
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.spaceS) {
                 ScrollView {
-                    VStack(spacing: 3) {
+                    VStack(spacing: Theme.spaceXS) {
                         ForEach(Self.groups, id: \.title) { g in
                             Text(g.title.uppercased()).font(Theme.fontXS.weight(.bold)).foregroundStyle(Theme.textDim)
-                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6).padding(.leading, 4)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, Theme.spaceS).padding(.leading, Theme.spaceXS)
                             ForEach(g.sections, id: \.tag) { s in
                                 SidebarRow(title: s.title, icon: s.icon, selected: tab == s.tag) { tab = s.tag }
                             }
                         }
                     }
-                    .padding(8)
+                    .padding(Theme.spaceS)
                 }
                 .frame(width: 190)
                 .panel()
@@ -89,7 +89,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading) { ForEach(errors, id: \.self) { Text($0).foregroundStyle(Theme.warning) } }
                     .padding(.horizontal)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.spaceS) {
                 Spacer()
                 Button(L10n.t("settings.cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                     .buttonStyle(StudioButtonStyle()).frame(width: 110)
@@ -97,7 +97,7 @@ struct SettingsView: View {
                     .buttonStyle(StudioButtonStyle(color: Theme.accent, active: true)).frame(width: 130)
             }
         }
-        .padding(10)
+        .padding(Theme.spaceS)
         .frame(width: 880, height: 630)
         .background(Backdrop())
         .foregroundStyle(Theme.text)
@@ -135,15 +135,15 @@ struct SettingsView: View {
                         TextField("", value: $customHeight, format: .number.grouping(.never)).frame(width: 70).multilineTextAlignment(.trailing)
                         Text("px").foregroundStyle(Theme.textDim)
                     }
-                    HStack(spacing: 6) {
-                        Text(L10n.t("canvas.quick")).font(.caption).foregroundStyle(Theme.textDim)
+                    HStack(spacing: Theme.spaceS) {
+                        Text(L10n.t("canvas.quick")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                         Spacer()
                         ForEach(Self.quickSizes, id: \.name) { q in
                             Button(q.name) { customWidth = q.width; customHeight = q.height }.controlSize(.small)
                         }
                     }
                     Text(L10n.f("canvas.custom_help", OutputFormat.minSide, OutputFormat.maxSide))
-                        .font(.caption).foregroundStyle(Theme.textDim)
+                        .font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 } else {
                     Picker(L10n.t("canvas.quality"), selection: $canvasLines) {
                         ForEach(OutputFormat.lineChoices, id: \.self) { l in
@@ -167,18 +167,18 @@ struct SettingsView: View {
                     Text("4:3").tag("4:3")
                     Text("1:1").tag("1:1")
                 }
-                Text(L10n.t("canvas.guides_help")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("canvas.guides_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             Section {
-                HStack(alignment: .center, spacing: 14) {
+                HStack(alignment: .center, spacing: Theme.spaceM) {
                     canvasPreview
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.spaceXS) {
                         Text(draft.output.label).font(.system(size: Theme.sizeM, weight: .semibold).monospacedDigit())
-                        Text(L10n.t("canvas.help_\(canvasMode.rawValue)")).font(.caption).foregroundStyle(Theme.textDim)
+                        Text(L10n.t("canvas.help_\(canvasMode.rawValue)")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if outputLocked { Text(L10n.t("settings.locked")).font(.caption).foregroundStyle(Theme.warning) }
+                if outputLocked { Text(L10n.t("settings.locked")).font(Theme.fontXS).foregroundStyle(Theme.warning) }
             }
         }
         .formStyle(.grouped)
@@ -199,7 +199,7 @@ struct SettingsView: View {
         let a = max(draft.output.size.aspect, 0.1)
         let w = min(96, 64 * a)
         return RoundedRectangle(cornerRadius: Theme.radiusS)
-            .fill(Theme.accent.opacity(0.18))
+            .fill(Theme.accent.opacity(Theme.alphaSoft))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.accent, lineWidth: 1.5))
             .overlay(Image(systemName: "person.fill").font(.system(size: 16)).foregroundStyle(Theme.accent.opacity(0.7)))
             .frame(width: w, height: w / a)
@@ -256,7 +256,7 @@ struct SettingsView: View {
             }
             Toggle(L10n.t("settings.hardware"), isOn: $draft.video.preferHardware)
             Text("Streaming and recording use H.264 + AAC-LC \(draft.audio.sampleRate / 1000) kHz stereo. Most platforms recommend a 2 s keyframe interval.")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
     }
@@ -278,7 +278,7 @@ struct SettingsView: View {
                     }
                 }
                 Text(L10n.f("stream.quality_now", draft.streamVideo.bitrateKbps, draft.streamAudioKbps))
-                    .font(.caption).foregroundStyle(Theme.textDim)
+                    .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             Section(L10n.t("stream.primary")) {
                 HStack {
@@ -292,8 +292,8 @@ struct SettingsView: View {
                 OutputBusPicker(selection: $draft.stream.primaryAudioBus)
                 SecureField(L10n.t("stream.key"), text: $keyField,
                             prompt: Text(model.hasStreamKey ? "•••••••• (\(L10n.t("stream.key_saved")))" : ""))
-                Text(L10n.t("stream.srt_hint")).font(.caption).foregroundStyle(Theme.textDim)
-                Text(L10n.t("stream.backup_hint")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("stream.srt_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                Text(L10n.t("stream.backup_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 if model.hasStreamKey {
                     Button(L10n.t("stream.delete_key"), role: .destructive) { model.saveStreamKey("") }
                 }
@@ -330,12 +330,12 @@ struct SettingsView: View {
                 }
             }
             Text(L10n.t("stream.multi_note"))
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Text("Stream keys are stored in the macOS Keychain, never in settings files or logs. Leave a key field empty to keep the saved key.")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Toggle(L10n.t("settings.reconnect"), isOn: $draft.stream.autoReconnect)
             Text("Reconnect: \(Int(draft.stream.reconnect.initialDelay)) s, doubling to \(Int(draft.stream.reconnect.maxDelay)) s, max \(draft.stream.reconnect.maxAttempts) attempts.")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
         .disabled(model.isStreamingActive)
@@ -347,7 +347,7 @@ struct SettingsView: View {
             Toggle(L10n.t("recprofile.multitrack"), isOn: Binding(get: { draft.recording.multitrackAudio == true },
                                                                    set: { draft.recording.multitrackAudio = $0 ? true : nil }))
                 .help(L10n.t("recprofile.multitrack_help"))
-            Text(L10n.t("bus.note")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("bus.note")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
         .disabled(model.isRecording)
@@ -356,7 +356,7 @@ struct SettingsView: View {
     /// MultiCorder: its own recording profile (one file per chosen input).
     private var multiCorderTab: some View {
         Form {
-            Text(L10n.t("multicorder.settings_help")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("multicorder.settings_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             RecordingProfileForm(settings: Binding(get: { draft.multiCorderRecording }, set: { draft.multiCorder = $0 }),
                                  output: draft.output, files: max(model.multiCorder.inputs.count, 1))
@@ -377,9 +377,9 @@ struct SettingsView: View {
                 Text("\(Int(model.syncOffsetMs))").monospacedDigit().frame(width: 40)
             }
             Text("Positive values delay audio relative to video. Measure with a clap/slate test (docs/TEST_PLAN.md, T-07).")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Text("Mixer: 48 kHz, 32-bit float, stereo. Input devices at other rates are converted by Core Audio.")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Section(L10n.t("audio.master_section")) {
                 Toggle(L10n.t("audio.limiter"), isOn: $model.limiterEnabled)
                 LabeledContent(L10n.t("audio.limiter_ceiling")) {
@@ -423,9 +423,9 @@ struct SettingsView: View {
                     do { try KeychainStore.setMode(m); message = "Moved all secrets." }
                     catch { message = error.localizedDescription; mode = KeychainStore.mode }
                 }
-                if !message.isEmpty { Text(message).font(.caption) }
+                if !message.isEmpty { Text(message).font(Theme.fontXS) }
                 Text("All secrets are one item, read once per launch. LiveCore Studio is not signed with an Apple Developer ID, so every new build looks like a new app to macOS: with plain Keychain it asks for the password once after each update (click Always Allow). \"Never ask\" and \"Local file\" stop the prompts, but any app running as your macOS user could read the keys.")
-                    .font(.caption).foregroundStyle(Theme.textDim)
+                    .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             .formStyle(.grouped)
         }
@@ -438,8 +438,8 @@ struct SettingsView: View {
                 ForEach(L10n.languages, id: \.code) { Text($0.name).tag($0.code) }
             }
             .pickerStyle(.radioGroup)
-            Text(L10n.t("settings.language_restart")).font(.caption).foregroundStyle(Theme.warning)
-            Text(L10n.t("settings.language_partial")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("settings.language_restart")).font(Theme.fontXS).foregroundStyle(Theme.warning)
+            Text(L10n.t("settings.language_partial")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
     }
@@ -472,11 +472,11 @@ struct MIDISettingsView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             Text(model.midiSources.isEmpty ? L10n.t("midi.no_devices") : L10n.f("midi.devices", model.midiSources.joined(separator: ", ")))
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             if !model.lastMIDI.isEmpty {
-                Text(L10n.f("midi.last", model.lastMIDI)).font(.caption.monospacedDigit()).foregroundStyle(Theme.textDim)
+                Text(L10n.f("midi.last", model.lastMIDI)).font(Theme.fontXS.monospacedDigit()).foregroundStyle(Theme.textDim)
             }
             List {
                 ForEach(ControlAction.catalog, id: \.self) { a in
@@ -499,9 +499,9 @@ struct MIDISettingsView: View {
                     }
                 }
             }
-            Text(L10n.t("midi.hint")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("midi.hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
-        .padding(8)
+        .padding(Theme.spaceS)
         .onDisappear { model.midiLearning = nil }
     }
 }

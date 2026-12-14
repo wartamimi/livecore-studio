@@ -36,7 +36,7 @@ struct InputPanelView: View {
     @State private var labeling: InputID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 SectionHeader(title: L10n.t("inputs.title"))
                 Spacer()
@@ -61,7 +61,7 @@ struct InputPanelView: View {
                     let groups = model.inputGroups
                     let byID = Dictionary(uniqueKeysWithValues: model.inputs.map { ($0.id, $0) })
                     let headers = groups.count > 1 || groups.first?.tag != nil
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         ForEach(groups, id: \.key) { g in
                             if headers { groupHeader(g) }
                             if !headers || !collapsedGroups.contains(g.key) {
@@ -69,7 +69,7 @@ struct InputPanelView: View {
                                 let full = infos.filter { !model.minimizedInputs.contains($0.id) }
                                 let mini = infos.filter { model.minimizedInputs.contains($0.id) }
                                 if !full.isEmpty {
-                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
+                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                                         ForEach(full) { info in
                                             InputTile(info: info, onClose: { closing = info.id })
                                                 .contextMenu { contextMenu(info) }
@@ -77,7 +77,7 @@ struct InputPanelView: View {
                                     }
                                 }
                                 if !mini.isEmpty {
-                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 4)], spacing: 4) {
+                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.spaceXS)], spacing: Theme.spaceXS) {
                                         ForEach(mini) { info in
                                             MiniInputTile(info: info).contextMenu { contextMenu(info) }
                                         }
@@ -92,7 +92,7 @@ struct InputPanelView: View {
                 }
             }
         }
-        .padding(8)
+        .padding(Theme.spaceS)
         .panel()
         .dialog(item: $editingTitle, model) { id in TitleSheet(editing: id) }
         .dialog(item: $properties, model) { id in InputPropertiesSheet(input: id) }
@@ -137,7 +137,7 @@ struct InputPanelView: View {
     /// Colour filter (vMix-style): all inputs, or one colour group only.
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 5) {
+            HStack(spacing: Theme.spaceXS) {
                 filterChip(nil, label: L10n.f("groups.all", model.inputs.count))
                 let used = model.usedColorTags
                 ForEach(used.map { $0.tag }, id: \.self) { tag in
@@ -151,11 +151,11 @@ struct InputPanelView: View {
     private func filterChip(_ tag: InputColorTag?, label: String) -> some View {
         let on = model.inputFilter == tag
         return Button { model.inputFilter = tag } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 Circle().fill(tag?.color ?? Theme.labelAll).frame(width: 8, height: 8)
                 Text(label).font(.system(size: Theme.sizeXS, weight: on ? .bold : .regular)).lineLimit(1)
             }
-            .padding(.horizontal, 7).padding(.vertical, 3)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
             .background(on ? (tag?.color ?? Theme.labelAll).opacity(0.35) : Theme.panelRaised)
             .clipShape(Capsule())
             .overlay(Capsule().stroke(on ? (tag?.color ?? Theme.labelAll) : Theme.border, lineWidth: 1))
@@ -165,7 +165,7 @@ struct InputPanelView: View {
 
     private func groupHeader(_ g: InputGroup) -> some View {
         let collapsed = collapsedGroups.contains(g.key)
-        return HStack(spacing: 6) {
+        return HStack(spacing: Theme.spaceS) {
             Image(systemName: collapsed ? "chevron.right" : "chevron.down").font(.system(size: Theme.sizeXS, weight: .bold)).frame(width: 10)
             RoundedRectangle(cornerRadius: Theme.radiusS).fill(g.tag?.color ?? Theme.labelAll).frame(width: 14, height: 8)
             Text(model.groupName(g.tag)).font(.system(size: Theme.sizeS, weight: .semibold))
@@ -353,7 +353,7 @@ struct OverlayNumbers: View {
     let input: InputID
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Theme.spaceXS) {
             ForEach(model.overlays, id: \.index) { ch in
                 let mine = ch.source == input
                 let program = mine && ch.isOn
@@ -384,7 +384,7 @@ struct InputTile: View {
     private var isPreview: Bool { model.switcher.preview == info.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             // 0.73.2: picture with rounded corners, tally number badge, hover actions on a dark
             // strip along the bottom so they never cover the badge.
             ZStack {
@@ -394,10 +394,10 @@ struct InputTile: View {
             .aspectRatio(16 / 9, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS, style: .continuous))
             .overlay(alignment: .topLeading) {
-                TallyBadge(number: info.number, color: isProgram ? Theme.program : (isPreview ? Theme.preview : nil)).padding(4)
+                TallyBadge(number: info.number, color: isProgram ? Theme.program : (isPreview ? Theme.preview : nil)).padding(Theme.spaceXS)
             }
             .overlay(alignment: .bottom) { if hovering { hoverActions } }
-            HStack(spacing: 5) {
+            HStack(spacing: Theme.spaceXS) {
                 Circle().fill(statusColor).frame(width: 7, height: 7).help(info.status.label)
                 // Input type icon before the name (0.55.0).
                 Image(systemName: info.kind.symbol).font(Theme.fontXS).foregroundStyle(Theme.textDim)
@@ -424,7 +424,7 @@ struct InputTile: View {
                 Text(info.status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(2)
             }
         }
-        .padding(5)
+        .padding(Theme.spaceXS)
         .padding(.top, model.inputTags[info.id] == nil ? 0 : 2)
         .overlay(alignment: .top) {
             if let t = model.inputTags[info.id] { Rectangle().fill(t.color).frame(height: 4) }
@@ -439,7 +439,7 @@ struct InputTile: View {
     }
 
     private var hoverActions: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.spaceS) {
             if info.kind == .browser {
                 tileButton("hand.point.up.left.fill", L10n.t("browser.interact")) { model.editBrowserPage(info.id) }
             }
@@ -452,7 +452,7 @@ struct InputTile: View {
             tileButton("minus.circle.fill", L10n.t("groups.minimize")) { model.toggleMinimized(info.id) }
             if !info.locked { tileButton("xmark.circle.fill", L10n.t("inputs.close"), action: onClose) }
         }
-        .padding(.horizontal, 5).padding(.vertical, 4)
+        .padding(.horizontal, Theme.spaceXS).padding(.vertical, Theme.spaceXS)
         .background(LinearGradient(colors: [Color.clear, Color.black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS, style: .continuous))
     }
@@ -554,10 +554,10 @@ struct ColorLabelSheet: View {
     @State private var name = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.t("groups.add_label_title")).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceM) {
+            Text(L10n.t("groups.add_label_title")).font(Theme.fontHeadline)
             Text(L10n.t("groups.label_color")).font(Theme.fontS).foregroundStyle(Theme.textDim)
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.spaceS) {
                 ForEach(InputColorTag.allCases, id: \.self) { t in
                     Circle().fill(t.color).frame(width: 22, height: 22)
                         .overlay(Circle().stroke(Color.white, lineWidth: tag == t ? 2 : 0))
@@ -578,7 +578,7 @@ struct ColorLabelSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 340)
         .onAppear {
             tag = model.inputTags[input] ?? InputColorTag.allCases.first { t in !model.inputTags.values.contains(t) } ?? .blue
@@ -597,7 +597,7 @@ struct MiniInputTile: View {
     private var isPreview: Bool { model.switcher.preview == info.id }
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Theme.spaceXS) {
             Rectangle().fill(model.inputTags[info.id]?.color ?? Color.clear).frame(width: 4)
             Text("\(info.number)")
                 .font(.system(size: Theme.sizeXS, weight: .heavy))
@@ -615,7 +615,7 @@ struct MiniInputTile: View {
             .buttonStyle(.plain)
             .help(L10n.t("groups.expand"))
         }
-        .padding(.trailing, 5)
+        .padding(.trailing, Theme.spaceXS)
         .frame(height: 24)
         .background(Theme.panelRaised)
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -648,7 +648,7 @@ struct CaptureSheet: View {
     @State private var error: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle(only == .display ? "display" : "macwindow", L10n.t(only == .display ? "capture.add_display" : only == .window ? "capture.add_window" : "capture.title"))
             if let error {
                 Text(error).foregroundStyle(Theme.warning).font(Theme.fontS).fixedSize(horizontal: false, vertical: true)
@@ -700,7 +700,7 @@ struct CaptureSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 480)
         .onAppear {
             if let id = editing, let c = model.captureSource(id)?.config {
@@ -759,7 +759,7 @@ struct BrowserSheet: View {
     @State private var error: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("globe", L10n.t("browser.title"))
             HStack {
                 TextField("https://…", text: $config.url)
@@ -791,7 +791,7 @@ struct BrowserSheet: View {
             TextEditor(text: Binding(get: { config.css ?? "" }, set: { config.css = $0.isEmpty ? nil : $0 }))
                 .font(.system(size: Theme.sizeS, design: .monospaced))
                 .frame(height: 70)
-                .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(0.4)))
+                .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.textDim.opacity(Theme.alphaLine)))
             Text(L10n.t("browser.note")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             if let error { Text(error).foregroundStyle(Theme.warning).font(Theme.fontS) }
@@ -808,7 +808,7 @@ struct BrowserSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 480)
         .onAppear {
             if let id = editing, let b = model.browserSource(id)?.config {
@@ -831,7 +831,7 @@ struct TimerSheet: View {
     @State private var target = Date().addingTimeInterval(3600)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("timer", L10n.t("timer.title"))
             Picker(L10n.t("timer.mode"), selection: $config.mode) {
                 Text(L10n.t("timer.mode.countdown")).tag(TimerConfig.Mode.countdown)
@@ -847,7 +847,7 @@ struct TimerSheet: View {
                             Stepper("\(minutes) min", value: $minutes, in: 0...599)
                             Stepper("\(seconds) s", value: $seconds, in: 0...59)
                         }
-                        HStack(spacing: 6) {
+                        HStack(spacing: Theme.spaceS) {
                             ForEach([1, 3, 5, 10, 15, 30, 60], id: \.self) { m in
                                 Button("\(m)′") { minutes = m; seconds = 0 }.controlSize(.small)
                             }
@@ -893,8 +893,8 @@ struct TimerSheet: View {
                         SoftSlider(value: $style.plateOpacity, in: 0...1)
                         Text("\(Int(style.plateOpacity * 100)) %").monospacedDigit().frame(width: 44)
                     }
-                    HStack(spacing: 6) {
-                        Text(L10n.t("timer.presets")).font(.caption).foregroundStyle(Theme.textDim)
+                    HStack(spacing: Theme.spaceS) {
+                        Text(L10n.t("timer.presets")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                         ForEach(Self.presets, id: \.0) { p in
                             Button(L10n.t("timer.preset.\(p.0)")) { let o = style; style = p.1; style.showTenths = o.showTenths; style.twelveHour = o.twelveHour; style.showDate = o.showDate }
                                 .controlSize(.small)
@@ -921,7 +921,7 @@ struct TimerSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 520)
         .onAppear {
             if let id = editing, let t = model.timerSource(id) {
@@ -962,13 +962,13 @@ struct SlideControls: View {
     let source: PresentationSource
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.spaceS) {
             Button { source.first() } label: { Image(systemName: "backward.end.fill") }
                 .help(L10n.t("presentation.first"))
             Button { source.previous() } label: { Image(systemName: "chevron.left") }
                 .help(L10n.t("presentation.previous"))
             if source.prefersLive {
-                Text("LIVE").font(.system(size: Theme.sizeXS, weight: .heavy)).padding(.horizontal, 3)
+                Text("LIVE").font(.system(size: Theme.sizeXS, weight: .heavy)).padding(.horizontal, Theme.spaceXS)
                     .background(Theme.program).foregroundStyle(Color.white).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                     .help(L10n.t("presentation.live_help"))
             }
@@ -1003,8 +1003,8 @@ struct ChromaKeySheet: View {
     @State private var picking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("\(L10n.t("key.title")) — \(model.inputs.first { $0.id == input }?.name ?? "")").font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text("\(L10n.t("key.title")) — \(model.inputs.first { $0.id == input }?.name ?? "")").font(Theme.fontHeadline)
             Toggle(L10n.t("key.enable"), isOn: $key.enabled)
             HStack {
                 Text(L10n.t("key.color"))
@@ -1016,7 +1016,7 @@ struct ChromaKeySheet: View {
                     .help(L10n.t("key.eyedropper_help"))
             }
             if picking, let still {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.spaceXS) {
                     Image(decorative: still.image, scale: 1)
                         .resizable()
                         .aspectRatio(CGFloat(still.width) / CGFloat(still.height), contentMode: .fit)
@@ -1049,7 +1049,7 @@ struct ChromaKeySheet: View {
                 Button(L10n.t("common.ok")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(minWidth: 380, idealWidth: 420, maxWidth: 600)
         .onAppear { key = model.chromaKey(input); loaded = true }
         .onChange(of: key) { k in if loaded { model.setChromaKey(k, for: input) } }
@@ -1081,8 +1081,8 @@ struct InputAISheet: View {
     @State private var loaded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.t("ai.menu")).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceM) {
+            Text(L10n.t("ai.menu")).font(Theme.fontHeadline)
             if model.aiAvailable {
                 Toggle(L10n.t("ai.remove_bg"), isOn: $ai.removeBackground)
                 Toggle(L10n.t("ai.auto_frame"), isOn: $ai.autoFrame)
@@ -1097,7 +1097,7 @@ struct InputAISheet: View {
             }
             HStack { Spacer(); Button(L10n.t("common.close")) { dismiss() }.keyboardShortcut(.defaultAction) }
         }
-        .padding(20)
+        .padding(Theme.spaceL)
         .frame(minWidth: 360, idealWidth: 380, maxWidth: 560)
         .onAppear { ai = model.inputAI(input); loaded = true }
         .onChange(of: ai) { v in if loaded { model.setInputAI(input, v) } }

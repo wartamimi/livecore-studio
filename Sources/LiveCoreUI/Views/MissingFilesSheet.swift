@@ -43,14 +43,14 @@ struct MissingFilesSheet: View {
                 }
                 .keyboardShortcut(.defaultAction)
             }
-            .padding(12)
+            .padding(Theme.spaceM)
         }
         .frame(width: 640, height: 420)
     }
 
     private func row(_ path: String) -> some View {
         let found = moves[path]
-        return HStack(spacing: 10) {
+        return HStack(spacing: Theme.spaceS) {
             Image(systemName: found == nil ? "xmark.circle.fill" : "checkmark.circle.fill")
                 .foregroundStyle(found == nil ? Theme.program : Theme.preview)
             VStack(alignment: .leading, spacing: 2) {

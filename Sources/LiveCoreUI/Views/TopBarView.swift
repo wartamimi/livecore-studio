@@ -37,7 +37,7 @@ struct TopBarView: View {
                 .buttonStyle(StudioButtonStyle())
                 .frame(width: 36)
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceS)
         .panel()
     }
 }
@@ -168,7 +168,7 @@ struct PerformanceReadouts: View {
         switch model.streamStats.state {
         case .live: return Theme.program
         case .connecting, .reconnecting, .stopping: return Theme.warning
-        case .failed: return Theme.warning.opacity(0.6)
+        case .failed: return Theme.warning.opacity(Theme.alphaDim)
         case .idle: return Theme.panelRaised
         }
     }
@@ -189,9 +189,9 @@ struct FullscreenSettingsView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("fullscreen.big"))
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                 GridRow {
                     Text("")
                     Text(L10n.t("fullscreen.col_display")).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.textDim)
@@ -257,7 +257,7 @@ struct FullscreenButton: View {
             Label(L10n.t("fullscreen.button"), systemImage: output.isActive ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 .labelStyle(AdaptiveLabelStyle(iconOnly: compact))
                 .font(.system(size: Theme.sizeS, weight: .bold))
-                .padding(.horizontal, compact ? 5 : 8).padding(.vertical, 4)
+                .padding(.horizontal, compact ? 5 : 8).padding(.vertical, Theme.spaceXS)
                 .background(output.isActive ? Theme.program : Theme.panelRaised)
                 .clipShape(Capsule())
         }
@@ -279,7 +279,7 @@ struct FullscreenButton: View {
 struct AdaptiveLabelStyle: LabelStyle {
     let iconOnly: Bool
     func makeBody(configuration: Configuration) -> some View {
-        if iconOnly { configuration.icon } else { HStack(spacing: 4) { configuration.icon; configuration.title } }
+        if iconOnly { configuration.icon } else { HStack(spacing: Theme.spaceXS) { configuration.icon; configuration.title } }
     }
 }
 
@@ -295,7 +295,7 @@ struct StatusPill: View {
             .font(.system(size: Theme.sizeS, weight: .bold))
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, 8).padding(.vertical, 4)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
             .background(color)
             .clipShape(Capsule())
             .animation(Theme.motion, value: color)
@@ -319,7 +319,7 @@ struct AIAssistantButton: View {
             ZStack {
                 Capsule().fill(Self.gradient).blur(radius: hover ? 8 : 4).opacity(hover ? 0.75 : 0.35)
                 Capsule().fill(Self.gradient)
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.spaceXS) {
                     Image(systemName: "sparkles")
                         .rotationEffect(.degrees(hover ? -12 : 0))
                         .scaleEffect(hover ? 1.2 : 1)

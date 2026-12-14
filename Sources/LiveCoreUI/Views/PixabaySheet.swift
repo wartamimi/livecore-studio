@@ -37,7 +37,7 @@ struct PixabaySheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("photo.on.rectangle.angled", L10n.t("pixabay.title"))
             keyRow
             HStack {
@@ -57,34 +57,34 @@ struct PixabaySheet: View {
             }
             ZStack {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                         ForEach(hits) { h in tile(h) }
                     }
                     .padding(2)
                     if hits.count < total && !hits.isEmpty {
-                        Button(L10n.t("pixabay.more")) { search(reset: false) }.disabled(searching).padding(.vertical, 6)
+                        Button(L10n.t("pixabay.more")) { search(reset: false) }.disabled(searching).padding(.vertical, Theme.spaceS)
                     }
                 }
                 if searching && hits.isEmpty { ProgressView() }
                 if !searching && hits.isEmpty {
                     Text(hasKey ? L10n.t("pixabay.empty") : L10n.t("pixabay.need_key"))
-                        .font(.caption).foregroundStyle(Theme.textDim).multilineTextAlignment(.center).padding()
+                        .font(Theme.fontXS).foregroundStyle(Theme.textDim).multilineTextAlignment(.center).padding()
                 }
             }
             .frame(minHeight: 320)
-            if let error { Text(error).font(.caption).foregroundStyle(Theme.warning) }
+            if let error { Text(error).font(Theme.fontXS).foregroundStyle(Theme.warning) }
             HStack {
                 // Pixabay asks apps to show where the media comes from.
-                Link(L10n.t("pixabay.attribution"), destination: URL(string: "https://pixabay.com/")!).font(.caption)
+                Link(L10n.t("pixabay.attribution"), destination: URL(string: "https://pixabay.com/")!).font(Theme.fontXS)
                 Spacer()
-                if adding { ProgressView().controlSize(.small); Text(progress).font(.caption) }
+                if adding { ProgressView().controlSize(.small); Text(progress).font(Theme.fontXS) }
                 Button(L10n.t("settings.cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button(selected.count > 1 ? L10n.f("pixabay.add_n", String(selected.count)) : L10n.t("pixabay.add")) { addSelected() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(selected.isEmpty || adding)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 780, height: 600)
     }
 
@@ -100,13 +100,13 @@ struct PixabaySheet: View {
                         hasKey = true; editingKey = false; apiKey = ""; error = nil
                     } catch { self.error = error.localizedDescription }
                 }
-                Link(L10n.t("pixabay.get_key"), destination: Pixabay.apiDocs).font(.caption)
+                Link(L10n.t("pixabay.get_key"), destination: Pixabay.apiDocs).font(Theme.fontXS)
             }
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 Image(systemName: "key.fill").foregroundStyle(Theme.textDim)
-                Text(L10n.t("pixabay.key_saved")).font(.caption).foregroundStyle(Theme.textDim)
-                Button(L10n.t("pixabay.change_key")) { editingKey = true }.buttonStyle(.link).font(.caption)
+                Text(L10n.t("pixabay.key_saved")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                Button(L10n.t("pixabay.change_key")) { editingKey = true }.buttonStyle(.link).font(Theme.fontXS)
             }
         }
     }
@@ -123,14 +123,14 @@ struct PixabaySheet: View {
                 if h.isVideo {
                     Text(h.duration.map { TimerMath.duration(Double($0)) } ?? "▶")
                         .font(.system(size: Theme.sizeXS, weight: .bold).monospacedDigit())
-                        .padding(.horizontal, 4).background(.black.opacity(0.7)).foregroundStyle(.white).padding(4)
+                        .padding(.horizontal, Theme.spaceXS).background(.black.opacity(0.7)).foregroundStyle(.white).padding(Theme.spaceXS)
                 }
             }
             Text(h.tags).font(Theme.fontXS).lineLimit(1)
             Text("\(h.width)×\(h.height) · \(h.user)").font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
         }
-        .padding(4)
-        .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(isOn ? Theme.preview.opacity(0.25) : Color.clear))
+        .padding(Theme.spaceXS)
+        .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(isOn ? Theme.preview.opacity(Theme.alphaSelected) : Color.clear))
         .overlay(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).stroke(isOn ? Theme.preview : Theme.border, lineWidth: isOn ? 2 : 1))
         .contentShape(Rectangle())
         .onTapGesture {

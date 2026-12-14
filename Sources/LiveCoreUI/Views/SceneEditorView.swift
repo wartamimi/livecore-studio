@@ -26,9 +26,9 @@ struct SceneEditorSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("\(L10n.t("scene.title")) — \(name(input))").font(.headline)
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text("\(L10n.t("scene.title")) — \(name(input))").font(Theme.fontHeadline)
+            HStack(alignment: .top, spacing: Theme.spaceM) {
                 canvas.frame(width: canvasBox.width, height: canvasBox.height)
                 inspector.frame(width: 280)
             }
@@ -39,7 +39,7 @@ struct SceneEditorSheet: View {
                 Button(L10n.t("common.ok")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .onAppear {
             layers = model.layers(of: input)
             selected = layers.count > 1 ? layers.count - 1 : 0
@@ -143,7 +143,7 @@ struct SceneEditorSheet: View {
     // MARK: Inspector
 
     private var inspector: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 Text(L10n.t("scene.layers")).font(.system(size: Theme.sizeS, weight: .bold))
                 Spacer()
@@ -207,8 +207,8 @@ struct SceneEditorSheet: View {
 
     @ViewBuilder
     private func geometryEditor(_ l: Layer) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
+            HStack(spacing: Theme.spaceXS) {
                 numberField("X", \.x, l); numberField("Y", \.y, l)
                 numberField("W", \.width, l); numberField("H", \.height, l)
             }
@@ -291,7 +291,7 @@ struct SceneEditorSheet: View {
     private func styleEditor(_ l: Layer) -> some View {
         let st = l.style ?? LayerStyle()
         DisclosureGroup(L10n.t("scene.style")) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.spaceXS) {
                 Picker(L10n.t("scene.shape"), selection: styleBinding(\.shape)) {
                     Text(L10n.t("scene.shape.rectangle")).tag(LayerStyle.Shape.rectangle)
                     Text(L10n.t("scene.shape.ellipse")).tag(LayerStyle.Shape.ellipse)
@@ -322,7 +322,7 @@ struct SceneEditorSheet: View {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.spaceXS) {
             Text(title).frame(width: 70, alignment: .leading)
             SoftSlider(value: value, in: range)
             Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 34, alignment: .trailing)

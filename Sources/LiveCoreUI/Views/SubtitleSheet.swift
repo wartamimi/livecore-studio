@@ -19,7 +19,7 @@ struct SubtitleSheet: View {
                                     ("ms-MY", "Bahasa Melayu"), ("ar-SA", "العربية")]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("captions.bubble", L10n.t("transcription.title"))
             Form {
                 // Model: Apple speech recognition (on this Mac / Apple servers) or ElevenLabs (0.50.4).
@@ -50,11 +50,12 @@ struct SubtitleSheet: View {
                     TranscriptionAdvancedView(adv: $style.advanced, provider: style.provider)
                 }
             }
+            .formStyle(.grouped)
             .frame(maxHeight: showAdvanced ? 560 : .infinity)
             if let s = model.subtitleSource(input) {
-                Text(statusLine(s)).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+                Text(statusLine(s)).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
             }
-            Text(noteText).font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            Text(noteText).font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(L10n.t("transcript.open")) { model.transcriptInput = input; openWindow(id: "transcript") }
                 Spacer()
@@ -74,7 +75,7 @@ struct SubtitleSheet: View {
                 }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 460)
         .onAppear {
             if let s = model.subtitleSource(input) { style = s.style }
@@ -107,7 +108,7 @@ struct SubtitleSheet: View {
 
         var body: some View {
             Group {
-                Text("Display").font(.caption.bold())
+                Text("Display").font(Theme.fontXS.bold())
                 if provider == .elevenLabs {
                     Toggle("Show words while speaking (partial text)", isOn: $adv.showPartial)
                 }
@@ -115,7 +116,7 @@ struct SubtitleSheet: View {
                         : String(format: "Clear captions after %.0f s of silence", adv.clearAfter),
                         value: $adv.clearAfter, in: 0...30, step: 1)
                 Toggle("UPPERCASE text", isOn: $adv.uppercase)
-                Text("Custom vocabulary (names, places; one per line)").font(.caption.bold())
+                Text("Custom vocabulary (names, places; one per line)").font(Theme.fontXS.bold())
                 TextEditor(text: Binding(get: { adv.vocabulary.joined(separator: "\n") },
                                          set: { adv.vocabulary = $0.components(separatedBy: "\n") }))
                     .font(Theme.fontM).frame(height: 60)
@@ -127,7 +128,7 @@ struct SubtitleSheet: View {
                         Text("Confirmation (yes/no)").tag(TranscriptionAdvanced.TaskHint.confirmation)
                     }
                     Toggle("Automatic punctuation", isOn: $adv.applePunctuation)
-                    Text("Apple uses the vocabulary as preferred words (free).").font(.caption).foregroundStyle(Theme.textDim)
+                    Text("Apple uses the vocabulary as preferred words (free).").font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 } else {
                     Toggle("Send vocabulary as keyterms (max 50, ElevenLabs charges +20%)", isOn: $adv.elevenKeyterms)
                     Picker("Sentence end", selection: $adv.commitStrategy) {
@@ -143,7 +144,7 @@ struct SubtitleSheet: View {
                     TextField("Other languages expected (codes, e.g. en, ar)",
                               text: Binding(get: { adv.secondaryLanguages.joined(separator: ", ") },
                                             set: { adv.secondaryLanguages = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } }))
-                    Text("Unchecked values use ElevenLabs' defaults. Changes reconnect the transcription.").font(.caption).foregroundStyle(Theme.textDim)
+                    Text("Unchecked values use ElevenLabs' defaults. Changes reconnect the transcription.").font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 }
             }
         }

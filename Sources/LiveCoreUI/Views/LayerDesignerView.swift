@@ -137,13 +137,13 @@ struct LayerDesignerCanvas: View {
                 .overlay(alignment: .topLeading) {
                     // 0.62.0: the icons come first and never shrink; the name is cut to the box
                     // width, and the label moves clear of the corner handle while selected.
-                    HStack(spacing: 3) {
+                    HStack(spacing: Theme.spaceXS) {
                         if l.isLocked { Image(systemName: "lock.fill").fixedSize() }
                         if l.isHidden { Image(systemName: "eye.slash").fixedSize() }
                         Text("\(i + 1) \(name(l.source))").lineLimit(1).truncationMode(.tail)
                     }
                     .font(.system(size: Theme.sizeXS, weight: .bold))
-                    .padding(.horizontal, 3).padding(.vertical, 1)
+                    .padding(.horizontal, Theme.spaceXS).padding(.vertical, 1)
                     .background(Color.black.opacity(0.65))
                     .frame(maxWidth: max(f.width - (sel ? 22 : 4), 18), alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -157,7 +157,7 @@ struct LayerDesignerCanvas: View {
                 .gesture(moveGesture(i, canvas))
                 .popover(isPresented: Binding(get: { state.optionsFor == i }, set: { if !$0 { state.optionsFor = nil } }),
                          arrowEdge: .trailing) {
-                    LayerOptionsPopover(state: state, index: i).environmentObject(model).padding(10).frame(width: 240)
+                    LayerOptionsPopover(state: state, index: i).environmentObject(model).padding(Theme.spaceS).frame(width: 240)
                 }
             if sel && !l.isLocked && !l.isHidden {
                 ForEach(LayerEditing.Handle.allCases, id: \.self) { h in handle(h, i, f, canvas) }
@@ -249,7 +249,7 @@ struct LayerDesignerBar: View {
     @State private var showStyle = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.spaceS) {
             layerMenu
             if let l = state.selectedLayer {
                 iconToggle(l.isHidden ? "eye.slash.fill" : "eye.fill", on: !l.isHidden, help: L10n.t("designer.visible")) {
@@ -272,7 +272,7 @@ struct LayerDesignerBar: View {
                 .help(L10n.t("designer.style"))
                 .disabled(state.selectedLayer == nil)
                 .popover(isPresented: $showStyle, arrowEdge: .bottom) {
-                    LayerStylePopover(state: state).environmentObject(model).padding(12).frame(width: 280)
+                    LayerStylePopover(state: state).environmentObject(model).padding(Theme.spaceM).frame(width: 280)
                 }
             iconToggle("square.3.layers.3d.down.right", on: state.layers.first?.flatten == true,
                        help: L10n.t("designer.flatten")) {
@@ -291,14 +291,14 @@ struct LayerDesignerBar: View {
                 .buttonStyle(.borderless).help(L10n.t("designer.close"))
         }
         .font(Theme.fontS)
-        .padding(.horizontal, 4).padding(.top, 3)
+        .padding(.horizontal, Theme.spaceXS).padding(.top, Theme.spaceXS)
     }
 
     private func iconToggle(_ icon: String, on: Bool, help: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .frame(width: 22, height: 18)
-                .background(on ? Theme.accent.opacity(0.45) : Color.clear)
+                .background(on ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
         }
         .buttonStyle(.borderless)
@@ -407,7 +407,7 @@ private struct LayerStylePopover: View {
 
     var body: some View {
         let st = state.selectedLayer?.style ?? LayerStyle()
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("designer.style"))
             Picker(L10n.t("scene.shape"), selection: binding(\.shape)) {
                 Text(L10n.t("scene.shape.rectangle")).tag(LayerStyle.Shape.rectangle)
@@ -439,7 +439,7 @@ private struct LayerStylePopover: View {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.spaceXS) {
             Text(title).frame(width: 70, alignment: .leading)
             SoftSlider(value: value, in: range)
             Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 34, alignment: .trailing)
@@ -483,7 +483,7 @@ private struct LayerOptionsPopover: View {
         VStack(alignment: .leading, spacing: 2) {
             if let l {
                 Text("\(index + 1)  \(model.inputs.first { $0.id == l.source }?.name ?? "?")")
-                    .font(.headline).lineLimit(1).truncationMode(.tail).padding(.bottom, 4)
+                    .font(Theme.fontHeadline).lineLimit(1).truncationMode(.tail).padding(.bottom, Theme.spaceXS)
                 item(L10n.t("designer.opt_properties"), "slider.horizontal.3") { model.propertiesRequest = l.source }
                 Divider()
                 item(L10n.t("designer.opt_fill"), "arrow.up.left.and.arrow.down.right") { state.update(model, index) { $0.rect = .full } }
@@ -538,7 +538,7 @@ private struct LayerOptionsPopover: View {
             Label(title, systemImage: icon).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .padding(.vertical, 3)
+        .padding(.vertical, Theme.spaceXS)
     }
 }
 #endif

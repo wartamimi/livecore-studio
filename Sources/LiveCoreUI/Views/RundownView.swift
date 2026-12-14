@@ -21,7 +21,7 @@ struct RundownView: View {
                 list
                 if editing, let id = selected, let i = segments.firstIndex(where: { $0.id == id }) {
                     Divider()
-                    ScrollView { editor(i).padding(12) }.frame(width: 340)
+                    ScrollView { editor(i).padding(Theme.spaceM) }.frame(width: 340)
                 }
             }
             Divider()
@@ -34,7 +34,7 @@ struct RundownView: View {
 
     private var toolbar: some View {
         HStack {
-            Text(L10n.t("rundown.title")).font(.headline)
+            Text(L10n.t("rundown.title")).font(Theme.fontHeadline)
             Spacer()
             Menu(L10n.t("rundown.templates")) {
                 Button(L10n.t("rundown.tpl.wedding")) { replace(with: Rundown.template("wedding")) }
@@ -46,18 +46,18 @@ struct RundownView: View {
             Button { addSegment() } label: { Label(L10n.t("rundown.add"), systemImage: "plus") }
             Toggle(L10n.t("rundown.edit"), isOn: $editing).toggleStyle(.button)
         }
-        .padding(10)
+        .padding(Theme.spaceS)
     }
 
     private var footer: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             Button { model.previousSegment() } label: { Image(systemName: "backward.fill") }
                 .disabled((model.rundownIndex ?? 0) == 0)
             Button { model.nextSegment() } label: {
                 Label(model.rundownIndex == nil ? L10n.t("rundown.start") : L10n.t("rundown.next"), systemImage: "forward.fill")
                     .frame(minWidth: 120)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(StudioButtonStyle(color: Theme.accent, active: true)).fixedSize()
             .keyboardShortcut(.return, modifiers: [.command])
             .disabled((model.rundownIndex ?? -1) + 1 >= segments.count)
             if model.rundownIndex != nil {
@@ -68,14 +68,14 @@ struct RundownView: View {
             }
             .keyboardShortcut("h", modifiers: [.command, .shift])
             .help(L10n.t("package.highlight_help"))
-            if let p = model.packageProgress { Text(p).font(.caption).foregroundStyle(Theme.textDim).lineLimit(1) }
+            if let p = model.packageProgress { Text(p).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1) }
             Spacer()
             if let i = model.rundownIndex, segments.indices.contains(i) {
-                Text(L10n.f("rundown.now", segments[i].title)).font(.callout.bold()).lineLimit(1)
+                Text(L10n.f("rundown.now", segments[i].title)).font(Theme.fontM.bold()).lineLimit(1)
                 Text(clock(i)).font(.system(.title3, design: .monospaced)).foregroundStyle(remainingColor(i))
             }
         }
-        .padding(10)
+        .padding(Theme.spaceS)
     }
 
     // MARK: List
@@ -83,22 +83,21 @@ struct RundownView: View {
     private var list: some View {
         List(selection: $selected) {
             ForEach(Array(segments.enumerated()), id: \.element.id) { i, s in
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.spaceS) {
                     Text("\(i + 1)").font(.system(.body, design: .monospaced)).frame(width: 24)
                         .foregroundStyle(Theme.textDim)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(s.title).font(.body.weight(model.rundownIndex == i ? .bold : .regular))
-                        Text(summary(s)).font(.caption).foregroundStyle(Theme.textDim).lineLimit(1)
-                        if !s.notes.isEmpty { Text(s.notes).font(.caption).italic().lineLimit(2) }
+                        Text(s.title).font(Theme.fontM.weight(model.rundownIndex == i ? .bold : .regular))
+                        Text(summary(s)).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
+                        if !s.notes.isEmpty { Text(s.notes).font(Theme.fontXS).italic().lineLimit(2) }
                     }
                     Spacer()
-                    if s.minutes > 0 { Text(L10n.f("rundown.minutes", fmt(s.minutes))).font(.caption).foregroundStyle(Theme.textDim) }
+                    if s.minutes > 0 { Text(L10n.f("rundown.minutes", fmt(s.minutes))).font(Theme.fontXS).foregroundStyle(Theme.textDim) }
                     Button(L10n.t("rundown.go")) { model.goToSegment(i) }
-                        .buttonStyle(.bordered)
-                        .tint(model.rundownIndex == i ? .red : nil)
+                        .buttonStyle(StudioButtonStyle(color: Theme.program, active: model.rundownIndex == i)).fixedSize()
                 }
-                .padding(.vertical, 3)
-                .listRowBackground(model.rundownIndex == i ? Theme.program.opacity(0.18) : Color.clear)
+                .padding(.vertical, Theme.spaceXS)
+                .listRowBackground(model.rundownIndex == i ? Theme.program.opacity(Theme.alphaSoft) : Color.clear)
                 .tag(s.id)
             }
             .onMove { from, to in
@@ -185,8 +184,8 @@ struct RundownView: View {
 
     @ViewBuilder
     private func editor(_ i: Int) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            TextField(L10n.t("rundown.segment_title"), text: seg(i, \.title)).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            TextField(L10n.t("rundown.segment_title"), text: seg(i, \.title)).font(Theme.fontHeadline)
             GroupBox(L10n.t("rundown.program")) {
                 VStack(alignment: .leading) {
                     Picker(L10n.t("rundown.input"), selection: seg(i, \.input)) {
@@ -197,7 +196,7 @@ struct RundownView: View {
                         Text("CUT").tag(RundownSegment.Transition.cut)
                         Text("AUTO").tag(RundownSegment.Transition.auto)
                     }.pickerStyle(.segmented)
-                }.padding(4)
+                }.padding(Theme.spaceXS)
             }
             GroupBox(L10n.t("rundown.title_overlay")) {
                 VStack(alignment: .leading) {
@@ -207,7 +206,7 @@ struct RundownView: View {
                     }
                     Stepper(L10n.f("rundown.overlay_channel", "\(model.rundown.segments[i].overlayIndex)"),
                             value: seg(i, \.overlayIndex), in: 1...4)
-                }.padding(4)
+                }.padding(Theme.spaceXS)
             }
             GroupBox(L10n.t("rundown.music")) {
                 VStack(alignment: .leading) {
@@ -222,10 +221,10 @@ struct RundownView: View {
                             ForEach(model.musicInputs, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
                         }
                         if model.musicInputs.isEmpty {
-                            Text(L10n.t("rundown.no_music")).font(.caption).foregroundStyle(Theme.textDim)
+                            Text(L10n.t("rundown.no_music")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                         }
                     }
-                }.padding(4)
+                }.padding(Theme.spaceXS)
             }
             GroupBox(L10n.t("rundown.timing")) {
                 VStack(alignment: .leading) {
@@ -236,9 +235,9 @@ struct RundownView: View {
                     }
                     Toggle(L10n.t("rundown.auto_next"), isOn: seg(i, \.autoNext))
                         .disabled(model.rundown.segments[i].minutes <= 0)
-                }.padding(4)
+                }.padding(Theme.spaceXS)
             }
-            Text(L10n.t("rundown.notes")).font(.caption)
+            Text(L10n.t("rundown.notes")).font(Theme.fontXS)
             TextEditor(text: seg(i, \.notes)).frame(height: 60).border(Theme.border)
             HStack {
                 Button(L10n.t("rundown.go_now")) { model.goToSegment(i) }

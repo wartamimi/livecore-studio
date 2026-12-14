@@ -84,19 +84,19 @@ struct FlagSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("flag", "Flags of the world")
             TextField("Search country or code (e.g. Indonesia, ID)", text: $query).textFieldStyle(.roundedBorder)
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                     ForEach(flags) { f in
-                        VStack(spacing: 3) {
+                        VStack(spacing: Theme.spaceXS) {
                             if let img = FlagLibrary.thumbnail(f.code) {
                                 Image(nsImage: img).resizable().aspectRatio(contentMode: .fit).frame(height: 52)
                             }
                             Text(f.name).font(Theme.fontXS).lineLimit(1)
                         }
-                        .padding(4)
+                        .padding(Theme.spaceXS)
                         .frame(maxWidth: .infinity)
                         .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(selected == f ? Color.accentColor.opacity(0.35) : Color.clear))
                         .contentShape(Rectangle())
@@ -114,14 +114,14 @@ struct FlagSheet: View {
                 LabeledContent("Shading") { SoftSlider(value: $wave.shading, in: 0...1) }
             }
             Text("Public-domain flags (Wikipedia), original proportions. Animation and mask can be changed later in Properties › Colour, Orientation & Mask.")
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             HStack {
                 Spacer()
                 Button(L10n.t("settings.cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Add") { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 600)
     }
 

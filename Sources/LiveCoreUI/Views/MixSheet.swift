@@ -17,12 +17,12 @@ struct MixSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             DialogHeader(icon: "rectangle.split.2x1", title: name, subtitle: L10n.t("mix.subtitle"), close: { dismiss() })
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: Theme.spaceM) {
+                HStack(spacing: Theme.spaceS) {
                     monitor(L10n.t("monitor.preview"), state.preview, Theme.preview)
                     monitor(L10n.t("monitor.program"), input, Theme.program)
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.spaceS) {
                     Button(L10n.t("transition.cut")) { model.mixCut(input) }
                         .buttonStyle(StudioButtonStyle(color: Theme.program, active: true)).frame(width: 90)
                     Button(L10n.t("mix.fade")) { model.mixFade(input) }
@@ -33,13 +33,13 @@ struct MixSheet: View {
                 }
                 SectionHeader(title: L10n.t("inputs.title"))
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 6)], spacing: 6) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                         ForEach(model.mixableInputs) { i in inputButton(i) }
                     }
                 }
                 .frame(minHeight: 90, maxHeight: 200)
                 SectionHeader(title: L10n.t("mix.send_to"))
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     ForEach(1...OutputRouting.count, id: \.self) { n in
                         let on = model.outputRouting.slot(n).source == .input(input)
                         Button(L10n.f("mix.output_n", n)) { model.setOutputSource(n, on ? .program : .input(input)) }
@@ -51,14 +51,14 @@ struct MixSheet: View {
                         .help(L10n.t("mix.iso_help"))
                 }
             }
-            .padding(14)
+            .padding(Theme.spaceM)
         }
         .frame(width: 620)
         .onAppear { duration = model.engine?.mixDuration(input) ?? 0.5 }
     }
 
     private func monitor(_ label: String, _ id: InputID?, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             Text(label).font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(color)
             ZStack {
                 Color.black

@@ -29,7 +29,7 @@ enum Theme {
     /// Panel corner radius (Appearance › Corners).
     static var corner: CGFloat { palette.corner }
     /// Corner of raised items inside a panel (tiles, mixer strips, buttons).
-    static var cardCorner: CGFloat { palette.corner > 4 ? 6 : 2 }
+    static var cardCorner: CGFloat { palette.corner > 4 ? radiusM : 2 }
     /// Shared corner radii (0.78.0): small items (chips, badges), controls, large cards.
     static let radiusS: CGFloat = 4
     static let radiusM: CGFloat = 8
@@ -45,6 +45,21 @@ enum Theme {
     static let fontS = Font.system(size: sizeS)
     static let fontM = Font.system(size: sizeM)
     static let fontL = Font.system(size: sizeL)
+    /// Dialog titles and section headings (0.82.0): one bold heading and one large title size.
+    static let sizeXL: CGFloat = 17
+    static let fontHeadline = Font.system(size: sizeM, weight: .bold)
+    static let fontTitle = Font.system(size: sizeXL, weight: .semibold)
+    /// Spacing on a 4 pt grid (0.82.0). 1–2 pt stay literal for hairlines and badges.
+    static let spaceXS: CGFloat = 4
+    static let spaceS: CGFloat = 8
+    static let spaceM: CGFloat = 12
+    static let spaceL: CGFloat = 16
+    static let spaceXL: CGFloat = 24
+    /// Tint strengths for theme colours (0.82.0): soft backgrounds, selected items, strokes, inactive.
+    static let alphaSoft = 0.15
+    static let alphaSelected = 0.3
+    static let alphaLine = 0.4
+    static let alphaDim = 0.5
     /// AI Assistant accent (button and chat window share it).
     static let aiGradient = LinearGradient(colors: [Color(red: 0.55, green: 0.36, blue: 1), Color(red: 0.2, green: 0.6, blue: 1),
                                                     Color(red: 1, green: 0.45, blue: 0.6)],
@@ -213,7 +228,7 @@ private struct StudioButtonBody: View {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .foregroundStyle(Theme.text)
-            .padding(.vertical, 8).padding(.horizontal, 12)
+            .padding(.vertical, Theme.spaceS).padding(.horizontal, Theme.spaceM)
             .frame(maxWidth: .infinity)
             .background(fill)
             .clipShape(shape)
@@ -225,20 +240,29 @@ private struct StudioButtonBody: View {
             .onHover { hovering = $0 }
     }
 }
+/// Icon or chip button that only dips when pressed (AI Assistant chips and send button).
+struct ChipStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
 /// One warning look everywhere (0.81.0): amber icon and text on a light amber card.
 struct WarningNote<Trailing: View>: View {
     let text: String
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Theme.spaceS) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
             Text(text).font(Theme.fontS).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             trailing
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(Theme.warning.opacity(0.12)))
+        .padding(Theme.spaceS)
+        .background(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).fill(Theme.warning.opacity(Theme.alphaSoft)))
     }
 }
 
@@ -253,12 +277,12 @@ struct EmptyState<Actions: View>: View {
     @ViewBuilder var actions: Actions
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Theme.spaceS) {
             Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(Theme.textDim)
             Text(text).font(Theme.fontM).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             actions
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

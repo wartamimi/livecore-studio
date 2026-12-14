@@ -86,13 +86,13 @@ struct InputPropertiesSheet: View {
             }
             HStack(spacing: 0) {
                 if tabs.count > 1 && s.width >= 700 {
-                    VStack(spacing: 3) {
+                    VStack(spacing: Theme.spaceXS) {
                         ForEach(tabs) { t in
                             SidebarRow(title: L10n.t("props.tab.\(t.rawValue)"), icon: t.icon, selected: current == t) { tab = t }
                         }
                         Spacer()
                     }
-                    .padding(8)
+                    .padding(Theme.spaceS)
                     .frame(width: 180)
                     .background(Theme.panel)
                     .overlay(alignment: .trailing) { Rectangle().fill(Theme.border).frame(width: 1) }
@@ -150,7 +150,7 @@ private struct InputLivePreview: View {
         .frame(maxHeight: 200)
         .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).strokeBorder(Theme.border))
-        .padding(10)
+        .padding(Theme.spaceS)
         .frame(maxWidth: .infinity)
         .background(Theme.panel)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }

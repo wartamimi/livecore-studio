@@ -53,9 +53,9 @@ struct PluginChainSheet: View {
 
     var body: some View {
         let _ = m.tick
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
-                Text(L10n.t("plugins.title")).font(.headline)
+                Text(L10n.t("plugins.title")).font(Theme.fontHeadline)
                 Text(title).foregroundStyle(Theme.textDim)
                 Spacer()
                 if m.chain.latencySamples > 0 {
@@ -70,7 +70,7 @@ struct PluginChainSheet: View {
             if m.slots.isEmpty {
                 Text(L10n.t("plugins.empty")).foregroundStyle(Theme.textDim).frame(maxWidth: .infinity, minHeight: 60)
             } else {
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.spaceXS) {
                     ForEach(Array(m.slots.enumerated()), id: \.element.id) { i, slot in row(i, slot) }
                 }
             }
@@ -92,7 +92,7 @@ struct PluginChainSheet: View {
             }
             if showFailures {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: Theme.spaceXS) {
                         ForEach(m.host.catalog.failures, id: \.self) { f in
                             Text("\(URL(fileURLWithPath: f.path).lastPathComponent): \(f.reason)").font(Theme.fontXS)
                                 .foregroundStyle(Theme.textDim).textSelection(.enabled)
@@ -119,14 +119,14 @@ struct PluginChainSheet: View {
 
     /// Where macOS looks for plug-ins, with buttons that open each folder in Finder.
     private var folderNote: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             Button { showFolders.toggle() } label: {
                 Label(L10n.t("plugins.folders"), systemImage: showFolders ? "chevron.down" : "chevron.right")
             }
             .buttonStyle(.borderless).font(Theme.fontS)
             if showFolders {
                 ForEach(PluginFolders.all, id: \.path) { f in
-                    HStack(spacing: 6) {
+                    HStack(spacing: Theme.spaceS) {
                         Text(f.kind).font(.system(size: Theme.sizeXS, weight: .semibold)).frame(width: 34, alignment: .leading)
                         Text(f.path).font(.system(size: Theme.sizeXS, design: .monospaced)).textSelection(.enabled)
                             .lineLimit(1).truncationMode(.middle)
@@ -143,14 +143,14 @@ struct PluginChainSheet: View {
 
     @ViewBuilder private func row(_ i: Int, _ slot: PluginSlot) -> some View {
         let status = slot.statusText
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.spaceS) {
             Text("\(i + 1)").font(.system(size: Theme.sizeS).monospacedDigit()).foregroundStyle(Theme.textDim).frame(width: 14)
             Toggle("", isOn: Binding(get: { !slot.bypassed.value }, set: { m.chain.setBypassed(slot.id, !$0) }))
-                .toggleStyle(.switch).controlSize(.mini).labelsHidden()
+                .toggleStyle(.switch).controlSize(.small).labelsHidden()
                 .help(L10n.t("plugins.bypass_help"))
                 .disabled(!slot.isLoaded || slot.fault != .none)
             VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.spaceXS) {
                     Text(slot.name).font(.system(size: Theme.sizeM, weight: .semibold)).lineLimit(1)
                     badge(slot.descriptor.format.label)
                     if slot.isLoaded { badge(slot.outOfProcess ? L10n.t("plugins.isolated") : L10n.t("plugins.in_app")) }
@@ -180,13 +180,13 @@ struct PluginChainSheet: View {
                 .help(L10n.t("plugins.remove"))
         }
         .buttonStyle(.borderless)
-        .padding(6)
+        .padding(Theme.spaceS)
         .background(Theme.panelRaised)
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
     }
 
     private func badge(_ s: String) -> some View {
-        Text(s).font(.system(size: Theme.sizeXS, weight: .bold)).padding(.horizontal, 4).padding(.vertical, 1)
+        Text(s).font(.system(size: Theme.sizeXS, weight: .bold)).padding(.horizontal, Theme.spaceXS).padding(.vertical, 1)
             .background(Theme.panelHover).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
     }
 
@@ -320,14 +320,14 @@ struct GenericPluginEditor: View {
     @State private var params: [PluginParameter] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(slot.name).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(slot.name).font(Theme.fontHeadline)
             Text(L10n.t("plugins.generic")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             if params.isEmpty {
                 Text(L10n.t("plugins.no_params")).foregroundStyle(Theme.textDim)
             }
             ScrollView {
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.spaceXS) {
                     ForEach($params) { $p in
                         HStack {
                             Text(p.name).font(Theme.fontS).frame(width: 140, alignment: .leading).lineLimit(1)
@@ -340,7 +340,7 @@ struct GenericPluginEditor: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Theme.spaceM)
         .frame(minWidth: 420, minHeight: 300)
         .onAppear { params = slot.parameters() }
     }

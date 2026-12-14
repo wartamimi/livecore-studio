@@ -17,14 +17,14 @@ struct RemoteSettingsView: View {
     var body: some View {
         Form {
             Toggle(L10n.t("remote.enable"), isOn: Binding(get: { model.remoteEnabled }, set: { model.setRemoteEnabled($0) }))
-            Text(L10n.t("remote.about")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("remote.about")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             HStack {
                 TextField(L10n.t("remote.port"), text: $portField).frame(width: 160)
                 Button(L10n.t("settings.apply")) { model.setRemotePort(Int(portField) ?? model.remotePort); portField = "\(model.remotePort)" }
                     .disabled(Int(portField) == model.remotePort)
             }
             if let err = model.remoteError {
-                Text(err).font(.caption).foregroundStyle(Theme.warning)
+                Text(err).font(Theme.fontXS).foregroundStyle(Theme.warning)
             }
             if model.remoteEnabled {
                 HStack {
@@ -39,8 +39,8 @@ struct RemoteSettingsView: View {
                     Button(L10n.t("remote.new_pin")) { model.newRemotePIN() }
                         .help(L10n.t("remote.new_pin.help"))
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.t("remote.open")).font(.caption).foregroundStyle(Theme.textDim)
+                VStack(alignment: .leading, spacing: Theme.spaceXS) {
+                    Text(L10n.t("remote.open")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     if model.remoteURLs.isEmpty {
                         Text(L10n.t("remote.no_network")).foregroundStyle(Theme.warning)
                     }
@@ -54,21 +54,22 @@ struct RemoteSettingsView: View {
                 }
                 if let url = model.remoteURLs.first {
                     DisclosureGroup(L10n.t("remote.qr"), isExpanded: $showQR) {
-                        HStack(alignment: .top, spacing: 12) {
+                        HStack(alignment: .top, spacing: Theme.spaceM) {
                             if let img = Self.qr("\(url)/#pin=\(model.remotePIN)") {
                                 Image(nsImage: img).interpolation(.none).resizable().frame(width: 150, height: 150)
                             }
-                            Text(L10n.t("remote.qr.help")).font(.caption).foregroundStyle(Theme.textDim)
+                            Text(L10n.t("remote.qr.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                         }
-                        .padding(.top, 4)
+                        .padding(.top, Theme.spaceXS)
                     }
                 }
-                Text(L10n.f("remote.clients", model.remoteClients)).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.f("remote.clients", model.remoteClients)).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 RemoteOnlineSection(tunnel: model.remoteTunnel, port: model.remotePort, pin: model.remotePIN)
             }
-            Text(L10n.t("remote.security")).font(.caption).foregroundStyle(Theme.warning)
+            Text(L10n.t("remote.security")).font(Theme.fontXS).foregroundStyle(Theme.warning)
         }
-        .padding(8)
+        .formStyle(.grouped)
+        .padding(Theme.spaceS)
         .onAppear { portField = "\(model.remotePort)" }
         .onDisappear { showPIN = false; showQR = false }
     }
@@ -99,19 +100,19 @@ struct RemoteOnlineSection: View {
     @State private var confirm = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             Divider()
             Text(L10n.t("remote.online")).font(.system(size: Theme.sizeM, weight: .semibold))
             Text(L10n.t("remote.online_about"))
-                .font(.caption).foregroundStyle(Theme.textDim)
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             if !tunnel.isInstalled {
                 Text(L10n.t("remote.online_install"))
-                    .font(.caption).foregroundStyle(Theme.warning).textSelection(.enabled)
+                    .font(Theme.fontXS).foregroundStyle(Theme.warning).textSelection(.enabled)
             }
             HStack {
                 if tunnel.running {
                     Button(L10n.t("remote.online_stop"), role: .destructive) { tunnel.stop() }
-                    if tunnel.url == nil { ProgressView().controlSize(.small); Text(L10n.t("remote.online_starting")).font(.caption) }
+                    if tunnel.url == nil { ProgressView().controlSize(.small); Text(L10n.t("remote.online_starting")).font(Theme.fontXS) }
                 } else {
                     Button(L10n.t("remote.online_start")) { confirm = true }
                     .disabled(!tunnel.isInstalled)
@@ -128,7 +129,7 @@ struct RemoteOnlineSection: View {
                     Image(nsImage: img).interpolation(.none).resizable().frame(width: 130, height: 130)
                 }
             }
-            if let e = tunnel.error { Text(e).font(.caption).foregroundStyle(Theme.warning) }
+            if let e = tunnel.error { Text(e).font(Theme.fontXS).foregroundStyle(Theme.warning) }
         }
         .alert(L10n.t("remote.online_confirm_title"), isPresented: $confirm) {
             Button(L10n.t("remote.online_start")) { tunnel.start(port: port) }

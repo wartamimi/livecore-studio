@@ -15,7 +15,7 @@ struct SRTInputSheet: View {
     @State private var addresses: [String] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("dot.radiowaves.up.forward", editing == nil ? L10n.t("srtin.add_title") : L10n.t("srtin.edit_title"))
             Form {
                 Section {
@@ -57,7 +57,7 @@ struct SRTInputSheet: View {
                     Section(L10n.t("capturecard.status")) {
                         TimelineView(.periodic(from: .now, by: 1)) { _ in
                             let s = src.signal
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: Theme.spaceXS) {
                                 Text(src.status.label).foregroundStyle(Theme.textDim).lineLimit(2)
                                 if !s.peer.isEmpty {
                                     Text(L10n.f("srtin.peer", s.peer, s.streamID.isEmpty ? "—" : s.streamID))
@@ -93,7 +93,7 @@ struct SRTInputSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 520, height: 580)
         .onAppear {
             if let id = editing, let src = model.srtSource(id) { c = src.config }
@@ -128,10 +128,10 @@ struct DeckLinkInputSheet: View {
     private var available: Bool { DeckLinkRuntime.isAvailable }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("rectangle.connected.to.line.below", editing == nil ? L10n.t("decklink.add_title") : L10n.t("decklink.edit_title"))
             if !available {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     Text(L10n.t("decklink.no_driver")).foregroundStyle(Theme.warning)
                     Link(L10n.t("decklink.download"), destination: DeckLinkRuntime.downloadURL)
                 }
@@ -158,7 +158,7 @@ struct DeckLinkInputSheet: View {
                         Section(L10n.t("capturecard.status")) {
                             TimelineView(.periodic(from: .now, by: 1)) { _ in
                                 let s = src.signal
-                                VStack(alignment: .leading, spacing: 3) {
+                                VStack(alignment: .leading, spacing: Theme.spaceXS) {
                                     Text(src.status.label).lineLimit(2)
                                     if s.width > 0 {
                                         Text(L10n.f("decklink.signal", s.width, s.height, s.fps, s.rgb ? "RGB 4:4:4" : "YUV 4:2:2"))
@@ -188,7 +188,7 @@ struct DeckLinkInputSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 500, height: 440)
         .onAppear(perform: load)
     }
