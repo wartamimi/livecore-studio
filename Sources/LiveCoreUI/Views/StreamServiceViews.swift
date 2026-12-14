@@ -20,7 +20,7 @@ struct StreamServiceRow: View {
         HStack {
             Menu {
                 ForEach(StreamService.all) { s in Button(s.name) { apply(s) } }
-                Divider()
+                Separator()
                 Button(L10n.t("stream.service_custom")) { server = ""; backup = "" }
             } label: {
                 Label(service?.name ?? L10n.t("stream.service_custom"), systemImage: "dot.radiowaves.left.and.right")

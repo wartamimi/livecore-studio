@@ -67,11 +67,11 @@ struct AddInputMenuItems: View {
             Button { model.addColorBars() } label: { Label(L10n.t("inputs.colorbars"), systemImage: "chart.bar.fill") }
         }
         Menu {
-            Button("Black") { model.addColor(.black, name: "Black") }
-            Button("White") { model.addColor(.white, name: "White") }
-            Button("Blue") { model.addColor(NSColor(calibratedRed: 0.05, green: 0.2, blue: 0.55, alpha: 1), name: "Blue") }
-            Button("Green screen") { model.addColor(NSColor(calibratedRed: 0, green: 0.7, blue: 0.25, alpha: 1), name: "Green") }
-            Divider()
+            Button(L10n.t("color.black")) { model.addColor(.black, name: "Black") }
+            Button(L10n.t("color.white")) { model.addColor(.white, name: "White") }
+            Button(L10n.t("color.blue")) { model.addColor(NSColor(calibratedRed: 0.05, green: 0.2, blue: 0.55, alpha: 1), name: "Blue") }
+            Button(L10n.t("color.green_screen")) { model.addColor(NSColor(calibratedRed: 0, green: 0.7, blue: 0.25, alpha: 1), name: "Green") }
+            Separator()
             Button(L10n.t("color.custom")) { model.propertiesRequest = model.addColor(.systemOrange, name: L10n.t("inputs.color")) }
         } label: { Label(L10n.t("inputs.color"), systemImage: "paintpalette") }
     }

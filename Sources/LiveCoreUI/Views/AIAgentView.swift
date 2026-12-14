@@ -32,13 +32,13 @@ struct AIAgentWindow: View {
                     .background(Theme.panelRaised)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
-            Divider()
+            Separator()
             conversation
             chips
             inputBar
         }
         .background(Backdrop())
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: showSettings)
+        .animation(Theme.motionSpring, value: showSettings)
         .onAppear {
             session.openWindow = { id in openWindow(id: id) }
             loadProvider()
@@ -107,7 +107,7 @@ struct AIAgentWindow: View {
                     } else {
                         ForEach(live, id: \.self) { m in Button(m) { modelID = m } }
                     }
-                    Divider()
+                    Separator()
                     Button(L10n.t("ai.refresh_models")) { session.refreshModels() }
                 }
                 .fixedSize()
@@ -168,8 +168,8 @@ struct AIAgentWindow: View {
                     }
                 }
                 .padding(Theme.spaceM)
-                .animation(.spring(response: 0.4, dampingFraction: 0.75), value: session.lines.count)
-                .animation(.easeInOut(duration: 0.2), value: session.busy)
+                .animation(Theme.motionSpring, value: session.lines.count)
+                .animation(Theme.motion, value: session.busy)
             }
             .onChange(of: session.lines.count) { _ in scrollDown(proxy) }
             .onChange(of: session.busy) { _ in scrollDown(proxy) }
@@ -193,7 +193,7 @@ struct AIAgentWindow: View {
     }
 
     private func scrollDown(_ proxy: ScrollViewProxy) {
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(Theme.motion) {
             if session.busy { proxy.scrollTo("thinking", anchor: .bottom) }
             else if let last = session.lines.last { proxy.scrollTo(last.id, anchor: .bottom) }
         }
@@ -203,10 +203,10 @@ struct AIAgentWindow: View {
         VStack(spacing: Theme.spaceS) {
             ZStack {
                 Circle().fill(Self.gradient).frame(width: 64, height: 64).blur(radius: 14).opacity(0.7)
-                Image(systemName: "wand.and.stars").font(.system(size: 30, weight: .semibold)).foregroundStyle(Self.gradient)
+                Image(systemName: "wand.and.stars").font(.system(size: Theme.iconM, weight: .semibold)).foregroundStyle(Self.gradient)
             }
             .padding(.top, Theme.spaceL)
-            Text(L10n.t("ai.welcome")).font(.system(size: 16, weight: .bold))
+            Text(L10n.t("ai.welcome")).font(Theme.fontTitle)
             Text(L10n.t("ai.welcome_sub")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
@@ -341,7 +341,7 @@ struct AIAgentWindow: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous)
             .stroke(inputFocused ? AnyShapeStyle(Self.gradient) : AnyShapeStyle(Theme.border), lineWidth: inputFocused ? 1.5 : 1))
         .padding(.horizontal, Theme.spaceM).padding(.bottom, Theme.spaceM)
-        .animation(.easeInOut(duration: 0.15), value: inputFocused)
+        .animation(Theme.motion, value: inputFocused)
     }
 
     private var canSend: Bool { !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

@@ -52,7 +52,7 @@ public struct ShowAutomationWindow: View {
                         Button {
                             let id = p.id
                             model.autoDirector.pairs.removeAll { $0.id == id }
-                        } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                        } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
                     }
                 }
                 Button { addPair() } label: { Label(L10n.t("director.add_pair"), systemImage: "plus") }
@@ -108,7 +108,7 @@ public struct ShowAutomationWindow: View {
                         Button {
                             let id = t.id
                             model.nameTags.tags.removeAll { $0.id == id }
-                        } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                        } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
                     }
                 }
                 Button { model.nameTags.tags.append(.init()) } label: { Label(L10n.t("nametag.add"), systemImage: "plus") }
@@ -126,9 +126,9 @@ public struct ShowAutomationWindow: View {
 
     private func scoreButtons(_ value: Int, _ minus: ScoreCommand, _ plus: ScoreCommand) -> some View {
         HStack {
-            Button { model.score(minus) } label: { Image(systemName: "minus") }
+            Button { model.score(minus) } label: { Image(systemName: "minus") }.help(L10n.t("score.minus"))
             Text("\(value)").font(Theme.fontL.monospacedDigit()).frame(minWidth: 36)
-            Button { model.score(plus) } label: { Image(systemName: "plus") }
+            Button { model.score(plus) } label: { Image(systemName: "plus") }.help(L10n.t("score.plus"))
         }
     }
 

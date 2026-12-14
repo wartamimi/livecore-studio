@@ -194,7 +194,7 @@ struct InputPanelView: View {
             Button(L10n.t("groups.add_label")) { labeling = info.id }
             Button((model.inputTags[info.id] == nil ? "✓ " : "") + L10n.t("groups.no_label")) { model.setColorTag(nil, for: info.id) }
         }
-        Divider()
+        Separator()
         Group { editItems(info) }.disabled(info.locked)
     }
 
@@ -310,7 +310,7 @@ struct InputPanelView: View {
                 }
             }
         }
-        Divider()
+        Separator()
         Button(L10n.t("inputs.rename")) { renameText = info.name; renaming = info.id }
         Button(L10n.t("inputs.remove"), role: .destructive) { closing = info.id }
     }
@@ -435,7 +435,7 @@ struct InputTile: View {
         .onHover { hovering = $0 }
         .onTapGesture(count: 2) { model.cutDirect(info.id) }
         .onTapGesture { model.preview(info.id) }
-        .help("Click: Preview · Double-click: Cut to Program")
+        .help(L10n.t("input.click_help"))
     }
 
     private var hoverActions: some View {
@@ -623,7 +623,7 @@ struct MiniInputTile: View {
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { model.cutDirect(info.id) }
         .onTapGesture { model.preview(info.id) }
-        .help("Click: Preview · Double-click: Cut to Program")
+        .help(L10n.t("input.click_help"))
     }
 }
 
@@ -1044,7 +1044,7 @@ struct ChromaKeySheet: View {
             slider(L10n.t("key.spill"), $key.spill, 0.001...0.5)
             Text(L10n.t("key.hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
             HStack {
-                Button("Reset") { key = ChromaKey(enabled: key.enabled) }
+                Button(L10n.t("adjust.reset")) { key = ChromaKey(enabled: key.enabled) }
                 Spacer()
                 Button(L10n.t("common.ok")) { dismiss() }.keyboardShortcut(.defaultAction)
             }

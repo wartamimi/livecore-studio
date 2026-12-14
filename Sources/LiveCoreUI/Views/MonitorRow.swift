@@ -49,7 +49,7 @@ struct MonitorView: View {
         VStack(spacing: 0) {
             HStack {
                 Circle().fill(color).frame(width: 7, height: 7)
-                Text(title.uppercased()).font(.system(size: Theme.sizeM, weight: .heavy)).tracking(0.6).foregroundStyle(color)
+                Text(title.uppercased()).font(.system(size: Theme.sizeM, weight: .heavy)).tracking(Theme.trackingCaps).foregroundStyle(color)
                 Text(inputName).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                 Spacer()
                 if let designer { DesignerToggle(state: designer) }
@@ -99,7 +99,7 @@ private struct ProgramContextMenu: ViewModifier {
             content.contextMenu {
                 Button { model.saveSnapshot() } label: { Label(L10n.t("program.screenshot"), systemImage: "camera") }
                 Button { model.grabStill() } label: { Label(L10n.t("program.grab_still"), systemImage: "photo.badge.plus") }
-                Divider()
+                Separator()
                 // Fullscreen on a chosen display (0.63.0).
                 Menu {
                     let displays = model.fullscreenDisplays
@@ -108,7 +108,7 @@ private struct ProgramContextMenu: ViewModifier {
                         Button(d.isMain ? L10n.f("program.fullscreen_main", d.name) : d.name) { model.fullscreenProgram(on: d) }
                     }
                     if model.isFullscreenActive {
-                        Divider()
+                        Separator()
                         Button(L10n.t("program.fullscreen_close")) { model.toggleFullscreen() }
                     }
                 } label: { Label(L10n.t("program.fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") }
@@ -165,7 +165,7 @@ private struct SnapshotConfirmation: View {
             guard let at else { return }
             flash = 0.7
             withAnimation(.easeOut(duration: 0.35)) { flash = 0 }
-            withAnimation(.easeOut(duration: 0.2)) { shownAt = at }
+            withAnimation(Theme.motion) { shownAt = at }
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                 if shownAt == at { withAnimation(.easeIn(duration: 0.3)) { shownAt = nil } }
             }
@@ -293,7 +293,7 @@ struct ProgramTransportBar: View {
     private func toggle(_ label: String, on: Bool, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: Theme.sizeXS, weight: .heavy))
+                .font(.system(size: Theme.sizeXS, weight: .bold))
                 .frame(minWidth: 26, minHeight: 22)
                 .padding(.horizontal, Theme.spaceS)
                 .background(on ? Theme.accent : Theme.panelRaised)
@@ -334,7 +334,7 @@ struct TransitionControls: View {
                     Text(k.displayName).tag("kind:\(k.rawValue)")
                 }
                 if !model.customTransitions.isEmpty {
-                    Divider()
+                    Separator()
                     ForEach(model.customTransitions) { t in Text(t.isBuiltIn ? t.name : "\(t.name) ✎").tag(t.id) }
                 }
             }
@@ -360,7 +360,7 @@ struct TransitionControls: View {
                 .help(model.shortcuts.combo(for: .auto).map { "Shortcut: \($0.display)" } ?? "AUTO")
             // Manual T-bar
             TBarControl()
-            Divider()
+            Separator()
             ReplaySection()
             Spacer(minLength: 0)
         }

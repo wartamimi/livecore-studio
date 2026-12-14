@@ -66,6 +66,14 @@ enum Theme {
                                            startPoint: .topLeading, endPoint: .bottomTrailing)
     /// One short ease for state changes (tally, selection, hover, docks), so the UI moves the same way everywhere.
     static let motion = Animation.easeOut(duration: 0.18)
+    /// The one spring (0.83.0) for things that appear, get chosen or are pressed.
+    static let motionSpring = Animation.spring(response: 0.3, dampingFraction: 0.75)
+    /// Icon sizes (0.83.0) for headers, empty states and error screens.
+    static let iconS: CGFloat = 20
+    static let iconM: CGFloat = 28
+    static let iconL: CGFloat = 40
+    /// Letter spacing of upper-case labels (0.83.0).
+    static let trackingCaps: CGFloat = 0.8
 }
 
 /// Settings › Appearance (0.62.0), kept in user preferences (not in projects).
@@ -194,7 +202,7 @@ struct SectionHeader: View {
         Text(title.uppercased())
             .font(.system(size: Theme.sizeXS, weight: .bold))
             .foregroundStyle(Theme.textDim)
-            .tracking(1.1)
+            .tracking(Theme.trackingCaps)
     }
 }
 
@@ -234,8 +242,8 @@ private struct StudioButtonBody: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(edge, lineWidth: active ? 2 : 1))
             .scaleEffect(pressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: pressed)
-            .animation(.easeOut(duration: 0.12), value: hovering)
+            .animation(Theme.motion, value: pressed)
+            .animation(Theme.motion, value: hovering)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
     }
@@ -245,7 +253,7 @@ struct ChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(Theme.motionSpring, value: configuration.isPressed)
     }
 }
 
@@ -270,6 +278,11 @@ extension WarningNote where Trailing == EmptyView {
     init(text: String) { self.init(text: text) { EmptyView() } }
 }
 
+/// Divider line in the theme's border colour (0.83.0); keeps the orientation of its stack.
+struct Separator: View {
+    var body: some View { Divider().overlay(Theme.border) }
+}
+
 /// Empty panel (0.78.0): an icon, one line on what goes here and the action that fills it.
 struct EmptyState<Actions: View>: View {
     let symbol: String
@@ -278,7 +291,7 @@ struct EmptyState<Actions: View>: View {
 
     var body: some View {
         VStack(spacing: Theme.spaceS) {
-            Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(Theme.textDim)
+            Image(systemName: symbol).font(.system(size: Theme.iconM, weight: .light)).foregroundStyle(Theme.textDim)
             Text(text).font(Theme.fontM).foregroundStyle(Theme.textDim).multilineTextAlignment(.center)
             actions
         }

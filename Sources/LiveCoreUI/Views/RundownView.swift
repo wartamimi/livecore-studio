@@ -16,15 +16,15 @@ struct RundownView: View {
     var body: some View {
         VStack(spacing: 0) {
             toolbar
-            Divider()
+            Separator()
             HStack(spacing: 0) {
                 list
                 if editing, let id = selected, let i = segments.firstIndex(where: { $0.id == id }) {
-                    Divider()
+                    Separator()
                     ScrollView { editor(i).padding(Theme.spaceM) }.frame(width: 340)
                 }
             }
-            Divider()
+            Separator()
             footer
         }
         .frame(minWidth: editing ? 820 : 480, minHeight: 420)
@@ -51,7 +51,7 @@ struct RundownView: View {
 
     private var footer: some View {
         HStack(spacing: Theme.spaceS) {
-            Button { model.previousSegment() } label: { Image(systemName: "backward.fill") }
+            Button { model.previousSegment() } label: { Image(systemName: "backward.fill") }.help(L10n.t("common.previous"))
                 .disabled((model.rundownIndex ?? 0) == 0)
             Button { model.nextSegment() } label: {
                 Label(model.rundownIndex == nil ? L10n.t("rundown.start") : L10n.t("rundown.next"), systemImage: "forward.fill")

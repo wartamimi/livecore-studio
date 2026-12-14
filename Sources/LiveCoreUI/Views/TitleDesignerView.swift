@@ -67,10 +67,10 @@ struct TitleSheet: View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 gallery
-                Divider()
+                Separator()
                 editor
             }
-            Divider()
+            Separator()
             HStack {
                 Button(L10n.t("titled.reset")) {
                     if isTicker {
@@ -86,7 +86,7 @@ struct TitleSheet: View {
                 Menu {
                     Button(L10n.t("mytpl.save")) { savingName = isTicker ? (ticker.labelText.isEmpty ? L10n.t("titlecat.ticker") : ticker.labelText) : title }
                     Button(L10n.t("mytpl.export")) { exportTemplate() }
-                    Divider()
+                    Separator()
                     Button(L10n.t("mytpl.import")) { importTemplate() }
                     Button(L10n.t("mytpl.show_folder")) {
                         try? FileManager.default.createDirectory(at: TitleTemplateLibrary.folder, withIntermediateDirectories: true)
@@ -465,7 +465,7 @@ struct TitleSheet: View {
                 slider(L10n.t("titled.animation_duration"), $design.animationDuration, 0.1...5, step: 0.1)
             }
             .disabled(design.useOverlayAnimation)
-            Divider()
+            Separator()
             row(L10n.t("titled.text_animation")) {
                 Picker("", selection: Binding(get: { design.textAnimation }, set: { design.textAnimation = $0 })) {
                     ForEach(TextAnimation.allCases, id: \.self) { Text(L10n.t("textanim." + $0.rawValue)).tag($0) }
@@ -507,7 +507,7 @@ struct TitleSheet: View {
                 row("") { Toggle(L10n.t("titled3d.bevel"), isOn: t3.bevel) }
                 slider(L10n.t("titled3d.tilt_x"), t3.tiltX, -35...35)
                 slider(L10n.t("titled3d.tilt_y"), t3.tiltY, -35...35)
-                Divider()
+                Separator()
                 row(L10n.t("titled3d.motion")) {
                     Picker("", selection: t3.motion) {
                         ForEach(Motion3D.allCases, id: \.self) { Text(L10n.t("motion3d." + $0.rawValue)).tag($0) }
@@ -528,7 +528,7 @@ struct TitleSheet: View {
             row(L10n.t("titled.font")) {
                 Picker("", selection: $design.fontFamily) {
                     Text(L10n.t("titled.system_font")).tag(String?.none)
-                    Divider()
+                    Separator()
                     ForEach(families, id: \.self) { Text($0).tag(String?.some($0)) }
                 }
                 .labelsHidden().frame(width: 240)
@@ -615,7 +615,7 @@ struct TitleSheet: View {
         Group {
             slider(L10n.t("titled.outline"), $design.outlineWidth, 0...20, step: 0.5)
             row("") { ColorPicker(L10n.t("titled.outline_color"), selection: color(\.outlineColor), supportsOpacity: true) }
-            Divider()
+            Separator()
             row("") { Toggle(L10n.t("titled.shadow"), isOn: $design.shadow) }
             Group {
                 slider(L10n.t("titled.shadow_blur"), $design.shadowBlur, 0...60)
@@ -763,7 +763,7 @@ struct TickerEditorPanel: View {
                 }
                 if let f = config.textFilePath {
                     Text((f as NSString).lastPathComponent).lineLimit(1).truncationMode(.middle)
-                    Button { config.textFilePath = nil } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.borderless)
+                    Button { config.textFilePath = nil } label: { Image(systemName: "xmark.circle.fill") }.help(L10n.t("common.clear")).buttonStyle(.borderless)
                 }
                 Spacer()
             }
@@ -790,7 +790,7 @@ struct TickerEditorPanel: View {
             row(L10n.t("titled.font")) {
                 Picker("", selection: $config.fontFamily) {
                     Text(L10n.t("titled.system_font")).tag(String?.none)
-                    Divider()
+                    Separator()
                     ForEach(families, id: \.self) { Text($0).tag(String?.some($0)) }
                 }
                 .labelsHidden().frame(width: 240)
@@ -834,7 +834,7 @@ struct TickerEditorPanel: View {
                 slider(L10n.t("tickered.band_y"), Binding(get: { config.bandY ?? 0.9 }, set: { config.bandY = $0 }),
                        0...max(1 - config.bandHeight, 0.01), step: 0.005, percent: true)
             }
-            Divider()
+            Separator()
             row(L10n.t("tickered.label")) {
                 TextField(L10n.t("tickered.label_hint"), text: Binding(get: { config.label ?? "" }, set: { config.label = $0 })).frame(width: 160)
             }
@@ -860,7 +860,7 @@ struct TickerEditorPanel: View {
                 .pickerStyle(.segmented).labelsHidden().frame(width: 300)
             }
             slider(L10n.t("ticker.speed"), $config.speed, TickerConfig.speedRange)
-            Divider()
+            Separator()
             row("") {
                 Toggle(L10n.t("titled.use_overlay_animation"), isOn: Binding(get: { config.animation == nil },
                                                                              set: { config.animation = $0 ? nil : .slideFromBottom }))
@@ -872,7 +872,7 @@ struct TickerEditorPanel: View {
                 slider(L10n.t("titled.animation_duration"), Binding(get: { config.animationDuration ?? 0.5 }, set: { config.animationDuration = $0 }),
                        0.1...5, step: 0.1)
             }
-            Divider()
+            Separator()
             row("") { Toggle(L10n.t("tickered.look3d"), isOn: flag(\.look3D)) }
             row(L10n.t("titled3d.motion")) {
                 Picker("", selection: Binding(get: { config.motion3D ?? .off }, set: { config.motion3D = $0 == .off ? nil : $0 })) {

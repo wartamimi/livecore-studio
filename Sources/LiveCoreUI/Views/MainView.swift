@@ -42,8 +42,8 @@ struct MainView: View {
         Group {
             if let err = model.startupError {
                 VStack(spacing: Theme.spaceM) {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 40)).foregroundStyle(Theme.warning)
-                    Text("LiveCore Studio could not start").font(Theme.fontTitle)
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: Theme.iconL)).foregroundStyle(Theme.warning)
+                    Text(L10n.t("app.start_failed")).font(Theme.fontTitle)
                     Text(err).foregroundStyle(Theme.textDim)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -239,7 +239,7 @@ struct DockBar: View {
                     VStack(spacing: Theme.spaceS) {
                         Image(systemName: "chevron.right.2").font(.system(size: Theme.sizeXS, weight: .bold))
                         Text(title.uppercased())
-                            .font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
+                            .font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(Theme.trackingCaps)
                             .fixedSize()
                             .rotationEffect(.degrees(90))
                             .frame(width: 14, height: 120)
@@ -251,7 +251,7 @@ struct DockBar: View {
                 } else {
                     HStack(spacing: Theme.spaceS) {
                         Image(systemName: "chevron.down.2").font(.system(size: Theme.sizeXS, weight: .bold))
-                        Text(title.uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(0.8)
+                        Text(title.uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).tracking(Theme.trackingCaps)
                         Spacer()
                     }
                     .padding(.horizontal, Theme.spaceS)

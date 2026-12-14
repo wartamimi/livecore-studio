@@ -169,8 +169,8 @@ struct SceneEditorSheet: View {
             }
             .frame(height: 110)
             HStack {
-                Button { move(by: 1) } label: { Image(systemName: "arrow.up") }.disabled(selected == 0 || selected >= layers.count - 1)
-                Button { move(by: -1) } label: { Image(systemName: "arrow.down") }.disabled(selected <= 1)
+                Button { move(by: 1) } label: { Image(systemName: "arrow.up") }.help(L10n.t("common.move_up")).disabled(selected == 0 || selected >= layers.count - 1)
+                Button { move(by: -1) } label: { Image(systemName: "arrow.down") }.help(L10n.t("common.move_down")).disabled(selected <= 1)
                 Spacer()
                 Button { duplicateSelected() } label: { Image(systemName: "plus.square.on.square") }
                     .help(L10n.t("scene.duplicate")).disabled(selected == 0 && isScene)
@@ -178,7 +178,7 @@ struct SceneEditorSheet: View {
                     .help(L10n.t("scene.distribute_h")).disabled(layers.count - (isScene ? 1 : 0) < 2)
                 Button { distribute(horizontal: false) } label: { Image(systemName: "distribute.vertical.center") }
                     .help(L10n.t("scene.distribute_v")).disabled(layers.count - (isScene ? 1 : 0) < 2)
-                Button(role: .destructive) { removeSelected() } label: { Image(systemName: "trash") }.disabled(selected == 0)
+                Button(role: .destructive) { removeSelected() } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).disabled(selected == 0)
             }
             if layers.indices.contains(selected) {
                 let l = layers[selected]
@@ -225,10 +225,10 @@ struct SceneEditorSheet: View {
             }
             HStack(spacing: 2) {
                 Text(L10n.t("scene.nudge")).foregroundStyle(Theme.textDim)
-                Button { nudge(-0.01, 0) } label: { Image(systemName: "arrow.left") }
-                Button { nudge(0.01, 0) } label: { Image(systemName: "arrow.right") }
-                Button { nudge(0, -0.01) } label: { Image(systemName: "arrow.up") }
-                Button { nudge(0, 0.01) } label: { Image(systemName: "arrow.down") }
+                Button { nudge(-0.01, 0) } label: { Image(systemName: "arrow.left") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0.01, 0) } label: { Image(systemName: "arrow.right") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0, -0.01) } label: { Image(systemName: "arrow.up") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0, 0.01) } label: { Image(systemName: "arrow.down") }.help(L10n.t("scene.nudge"))
             }
         }
         .buttonStyle(.borderless)

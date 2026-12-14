@@ -47,7 +47,7 @@ struct SplashView: View {
                     HStack(spacing: Theme.spaceS) {
                         Circle().fill(Color.red)
                             .frame(width: 9, height: 9)
-                            .shadow(color: .red, radius: pulse ? 6 : 1)
+                            .shadow(color: Theme.program, radius: pulse ? 6 : 1)
                             .opacity(phase >= 4 ? 1 : 0)
                         Text("STUDIO")
                             .font(.system(size: Theme.sizeM, weight: .semibold))

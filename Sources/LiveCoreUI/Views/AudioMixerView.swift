@@ -42,10 +42,10 @@ struct AudioMixerView: View {
                 }
                 Menu {
                     ForEach(model.audioDevices) { d in Button(d.name) { model.addAudioInput(d) } }
-                    Divider()
+                    Separator()
                     Button(L10n.t("tone.add")) { model.addTone() }
                     Button(L10n.t("radio.menu")) { showRadio = true }
-                    Divider()
+                    Separator()
                     Button(L10n.t("aux.add")) { auxCount = min(auxCount + 1, 4); hideAux = false }
                         .disabled(auxCount >= 4)
                     Button(L10n.t("aux.remove")) { auxCount = max(auxCount - 1, 0) }
@@ -71,12 +71,12 @@ struct AudioMixerView: View {
                     }
                 }
                 if !hideAux && auxCount > 0 {
-                    Divider()
+                    Separator()
                     ForEach(model.auxBuses.prefix(auxCount)) { bus in
                         AuxStripView(bus: bus)
                     }
                 }
-                Divider()
+                Separator()
                 MasterStripView()
             }
         }
@@ -167,15 +167,15 @@ struct ChannelStripView: View {
                 }
                 .contextMenu {
                     Button(L10n.t("audio.properties")) { showDSP = true }
-                    Divider()
+                    Separator()
                     Button(L10n.f("aux.mix_minus", "A")) { model.makeMixMinus(bus: 0, excluding: vm.id) }
                     Button(L10n.f("aux.mix_minus", "B")) { model.makeMixMinus(bus: 1, excluding: vm.id) }
-                    Divider()
+                    Separator()
                     Toggle(L10n.t("duck.trigger"), isOn: $vm.duckTrigger)
                     Toggle(L10n.t("duck.target"), isOn: $vm.duckTarget)
                     Toggle(L10n.t("automix.enable"), isOn: $vm.autoMix)
                     if let m = model.musicPlayer(vm.id) {
-                        Divider()
+                        Separator()
                         Button(L10n.t("music.add_tracks")) { model.addTracks(toMusic: vm.id) }
                         Toggle(L10n.t("music.loop"), isOn: Binding(get: { m.loopPlaylist }, set: { m.loopPlaylist = $0; model.objectWillChange.send() }))
                         Toggle(L10n.t("music.shuffle"), isOn: Binding(get: { m.shuffle }, set: { m.shuffle = $0; model.objectWillChange.send() }))
@@ -192,7 +192,7 @@ struct ChannelStripView: View {
                             }
                         }
                     }
-                    Divider()
+                    Separator()
                     Button(L10n.t("audio.close"), role: .destructive) { confirmClose = true }.disabled(vm.locked)
                 }
     }
@@ -215,7 +215,7 @@ struct ChannelStripView: View {
         } else {
             Menu {
                 Button(L10n.t("afv.off")) { model.setAFV(vm.id, input: nil) }
-                Divider()
+                Separator()
                 ForEach(model.inputs) { info in
                     Button((link == info.id ? "✓ " : "") + info.name) { model.setAFV(vm.id, input: info.id) }
                 }
@@ -270,9 +270,9 @@ struct MusicTransport: View {
                 }
             }
             HStack(spacing: Theme.spaceS) {
-                Button { player.previous() } label: { Image(systemName: "backward.fill") }
+                Button { player.previous() } label: { Image(systemName: "backward.fill") }.help(L10n.t("common.previous"))
                 Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
-                Button { player.next() } label: { Image(systemName: "forward.fill") }
+                Button { player.next() } label: { Image(systemName: "forward.fill") }.help(L10n.t("common.next"))
             }
             .buttonStyle(.borderless).font(Theme.fontXS)
         }
@@ -561,7 +561,7 @@ struct AuxStripView: View {
 
     var body: some View {
         VStack(spacing: Theme.spaceXS) {
-            Text(bus.name).font(.system(size: Theme.sizeXS, weight: .heavy))
+            Text(bus.name).font(.system(size: Theme.sizeXS, weight: .bold))
             HStack(spacing: Theme.spaceXS) {
                 StereoMeter(source: .aux(bus.index))
                 VerticalFader(value: $bus.fader)
@@ -575,7 +575,7 @@ struct AuxStripView: View {
                 .buttonStyle(.plain)
             Menu {
                 Button(L10n.t("aux.no_output")) { model.setAuxDevice(bus.index, uid: "") }
-                Divider()
+                Separator()
                 ForEach(model.outputDevices, id: \.uid) { d in
                     Button(d.name) { model.setAuxDevice(bus.index, uid: d.uid) }
                 }
@@ -601,7 +601,7 @@ struct MasterStripView: View {
 
     var body: some View {
         VStack(spacing: Theme.spaceXS) {
-            Text(L10n.t("audio.master")).font(.system(size: Theme.sizeXS, weight: .heavy))
+            Text(L10n.t("audio.master")).font(.system(size: Theme.sizeXS, weight: .bold))
             HStack(spacing: Theme.spaceXS) {
                 StereoMeter(source: .master)
                 VerticalFader(value: $model.masterFader)
@@ -664,7 +664,7 @@ struct StereoMeterBars: View {
                 Text(peak > MeterView.floor ? String(format: "%.0f", peak) : "-∞")
                     .font(.system(size: Theme.sizeXS, weight: .semibold).monospacedDigit())
                     .foregroundStyle(peak > -6 ? Theme.meterRed : Theme.textDim)
-                    .help("Peak hold (dBFS)")
+                    .help(L10n.t("audio.peak_hold"))
                 HStack(spacing: 2) {
                     MeterScale()
                     MeterView(levelDB: level.l, holdDB: level.holdL)
@@ -764,7 +764,7 @@ struct VerticalFader: View {
             .simultaneousGesture(TapGesture(count: 2).onEnded { value = 0.75 }) // unity
         }
         .frame(width: 26)
-        .help("Double-click: 0 dB")
+        .help(L10n.t("audio.fader_reset"))
     }
 }
 /// Frequency and level of a test tone channel (in its audio properties).

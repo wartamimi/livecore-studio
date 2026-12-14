@@ -195,7 +195,7 @@ struct ExternalSettingsView: View {
                                                       set: { model.setOutputSource(i, $0) })) {
                             Text(L10n.t("monitor.program")).tag(OutputSource.program)
                             Text(L10n.t("monitor.preview")).tag(OutputSource.preview)
-                            Divider()
+                            Separator()
                             ForEach(model.inputs) { inp in Text("\(inp.number) \(inp.name)").tag(OutputSource.input(inp.id)) }
                         }
                         .labelsHidden()
@@ -277,7 +277,7 @@ struct NotRecordingBadge: View {
         // 4 updates a second are enough for a 2 s blink (was 10, 0.48.0).
         TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
             Text(L10n.t("record.not_recording"))
-                .font(.system(size: Theme.sizeM, weight: .heavy)).tracking(1)
+                .font(.system(size: Theme.sizeM, weight: .heavy)).tracking(Theme.trackingCaps)
                 .foregroundStyle(.white)
                 .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
                 .background(Theme.program)

@@ -201,7 +201,7 @@ struct SettingsView: View {
         return RoundedRectangle(cornerRadius: Theme.radiusS)
             .fill(Theme.accent.opacity(Theme.alphaSoft))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Theme.accent, lineWidth: 1.5))
-            .overlay(Image(systemName: "person.fill").font(.system(size: 16)).foregroundStyle(Theme.accent.opacity(0.7)))
+            .overlay(Image(systemName: "person.fill").font(.system(size: Theme.iconS)).foregroundStyle(Theme.accent.opacity(0.7)))
             .frame(width: w, height: w / a)
             .frame(width: 100, height: 70)
     }
@@ -255,7 +255,7 @@ struct SettingsView: View {
                 Text("48 kHz").tag(48000)
             }
             Toggle(L10n.t("settings.hardware"), isOn: $draft.video.preferHardware)
-            Text("Streaming and recording use H.264 + AAC-LC \(draft.audio.sampleRate / 1000) kHz stereo. Most platforms recommend a 2 s keyframe interval.")
+            Text(L10n.f("settings.codec_note", Int(draft.audio.sampleRate / 1000)))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
@@ -331,10 +331,10 @@ struct SettingsView: View {
             }
             Text(L10n.t("stream.multi_note"))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
-            Text("Stream keys are stored in the macOS Keychain, never in settings files or logs. Leave a key field empty to keep the saved key.")
+            Text(L10n.t("settings.keys_note"))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Toggle(L10n.t("settings.reconnect"), isOn: $draft.stream.autoReconnect)
-            Text("Reconnect: \(Int(draft.stream.reconnect.initialDelay)) s, doubling to \(Int(draft.stream.reconnect.maxDelay)) s, max \(draft.stream.reconnect.maxAttempts) attempts.")
+            Text(L10n.f("settings.reconnect_note", Int(draft.stream.reconnect.initialDelay), Int(draft.stream.reconnect.maxDelay), Int(draft.stream.reconnect.maxAttempts)))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .formStyle(.grouped)
@@ -369,16 +369,16 @@ struct SettingsView: View {
     private var audioTab: some View {
         Form {
             Picker(L10n.t("audio.monitor_device"), selection: Binding(get: { model.monitorDeviceUID }, set: { model.setMonitorDevice(uid: $0) })) {
-                Text("System default").tag("")
+                Text(L10n.t("common.system_default")).tag("")
                 ForEach(model.outputDevices, id: \.uid) { d in Text(d.name).tag(d.uid) }
             }
             LabeledContent(L10n.t("audio.sync")) {
                 SoftSlider(value: $model.syncOffsetMs, in: -500...500, step: 10)
                 Text("\(Int(model.syncOffsetMs))").monospacedDigit().frame(width: 40)
             }
-            Text("Positive values delay audio relative to video. Measure with a clap/slate test (docs/TEST_PLAN.md, T-07).")
+            Text(L10n.t("audio.sync_note"))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
-            Text("Mixer: 48 kHz, 32-bit float, stereo. Input devices at other rates are converted by Core Audio.")
+            Text(L10n.t("audio.mixer_note"))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             Section(L10n.t("audio.master_section")) {
                 Toggle(L10n.t("audio.limiter"), isOn: $model.limiterEnabled)
@@ -415,16 +415,16 @@ struct SettingsView: View {
         @State private var message = ""
         var body: some View {
             Form {
-                Picker("Store stream keys, PIN and API keys in", selection: $mode) {
+                Picker(L10n.t("security.store_in"), selection: $mode) {
                     ForEach(KeychainStore.Mode.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.radioGroup)
                 .onChange(of: mode) { m in
-                    do { try KeychainStore.setMode(m); message = "Moved all secrets." }
+                    do { try KeychainStore.setMode(m); message = L10n.t("security.moved") }
                     catch { message = error.localizedDescription; mode = KeychainStore.mode }
                 }
                 if !message.isEmpty { Text(message).font(Theme.fontXS) }
-                Text("All secrets are one item, read once per launch. LiveCore Studio is not signed with an Apple Developer ID, so every new build looks like a new app to macOS: with plain Keychain it asks for the password once after each update (click Always Allow). \"Never ask\" and \"Local file\" stop the prompts, but any app running as your macOS user could read the keys.")
+                Text(L10n.t("security.note"))
                     .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             .formStyle(.grouped)
@@ -492,7 +492,7 @@ struct MIDISettingsView: View {
                             Button(L10n.t("midi.learn")) { model.midiLearning = a }
                             Button {
                                 model.midiMap.clear(a)
-                            } label: { Image(systemName: "xmark.circle") }
+                            } label: { Image(systemName: "xmark.circle") }.help(L10n.t("common.clear"))
                             .buttonStyle(.borderless)
                             .disabled(model.midiMap.trigger(for: a) == nil)
                         }

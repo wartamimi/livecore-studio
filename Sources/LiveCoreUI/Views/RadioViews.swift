@@ -19,7 +19,7 @@ struct RadioSearchSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
-                Image(systemName: "antenna.radiowaves.left.and.right").font(.system(size: 20))
+                Image(systemName: "antenna.radiowaves.left.and.right").font(.system(size: Theme.iconS))
                 Text(L10n.t("radio.title")).font(Theme.fontTitle.bold())
                 Spacer()
             }

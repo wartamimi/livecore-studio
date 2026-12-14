@@ -11,7 +11,7 @@ import LiveCoreEngine
 struct ExperimentalTag: View {
     var body: some View {
         Text(L10n.t("common.experimental"))
-            .font(.system(size: Theme.sizeXS, weight: .heavy)).tracking(0.5)
+            .font(.system(size: Theme.sizeXS, weight: .heavy)).tracking(Theme.trackingCaps)
             .padding(.horizontal, Theme.spaceXS).padding(.vertical, 1)
             .background(Theme.warning.opacity(Theme.alphaSelected))
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -41,7 +41,7 @@ struct PreflightSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spaceM) {
             HStack {
-                Image(systemName: "checklist").font(.system(size: 20))
+                Image(systemName: "checklist").font(.system(size: Theme.iconS))
                 Text(L10n.t("preflight.title")).font(Theme.fontTitle.bold())
                 Spacer()
                 if !items.isEmpty && !running { summary }
@@ -58,7 +58,7 @@ struct PreflightSheet: View {
                 .toggleStyle(.checkbox)
                 .font(Theme.fontM)
             }
-            Divider()
+            Separator()
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.spaceS) {
                     if running {
@@ -156,7 +156,7 @@ struct OutputsPanelSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
-                Image(systemName: "square.stack.3d.up").font(.system(size: 18))
+                Image(systemName: "square.stack.3d.up").font(.system(size: Theme.iconS))
                 Text(L10n.t("outputs.title")).font(Theme.fontTitle.bold())
                 Spacer()
                 Button(L10n.t("common.close")) { dismiss() }.keyboardShortcut(.cancelAction)
@@ -183,7 +183,7 @@ struct OutputsPanelSheet: View {
         VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack(spacing: Theme.spaceS) {
                 Circle().fill(on ? Theme.program : Theme.panelRaised).frame(width: 10, height: 10)
-                Text(title).font(.system(size: Theme.sizeM, weight: .heavy))
+                Text(title).font(.system(size: Theme.sizeM, weight: .bold))
                 Text(status).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                 Spacer()
                 Button(action, action: run).disabled(disabled)
@@ -222,7 +222,7 @@ struct TemplatesSheet: View {
                 ForEach(ProjectTemplate.allCases, id: \.self) { t in
                     Button { dismiss(); DispatchQueue.main.async { model.newFromTemplate(t) } } label: {
                         VStack(alignment: .leading, spacing: Theme.spaceS) {
-                            Image(systemName: icon(t)).font(.system(size: 28))
+                            Image(systemName: icon(t)).font(.system(size: Theme.iconM))
                             Text(L10n.t("template.\(t.rawValue)")).font(.system(size: Theme.sizeL, weight: .bold))
                             Text(L10n.t("template.\(t.rawValue)_help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -255,7 +255,7 @@ struct TemplatesSheet: View {
             }
             Text(L10n.f("template.devices", model.videoDevices.filter(\.isConnected).count, model.audioDevices.filter(\.isConnected).count))
                 .font(Theme.fontS).foregroundStyle(Theme.textDim)
-            Divider()
+            Separator()
             HStack {
                 Toggle(L10n.t("template.show_at_launch"), isOn: $showAtLaunch).toggleStyle(.checkbox).font(Theme.fontS)
                 Spacer()
@@ -358,7 +358,7 @@ struct LoudnessPanel: View {
                 Spacer()
                 Button(L10n.t("lufs.reset")) { model.resetLoudness() }
             }
-            Divider()
+            Separator()
             SectionHeader(title: L10n.t("duck.title"))
             let d = model.ducking
             Toggle(L10n.t("duck.enabled"), isOn: Binding(get: { d.enabled }, set: { var n = model.ducking; n.enabled = $0; model.ducking = n }))
@@ -434,7 +434,7 @@ struct DataSourceSheet: View {
             if loading { ProgressView().controlSize(.small) }
             if let error { Text(error).font(Theme.fontS).foregroundStyle(Theme.warning) }
             if let t = table {
-                Divider()
+                Separator()
                 HStack {
                     columnPicker(L10n.t("data.title_column"), $titleColumn, t)
                     columnPicker(L10n.t("data.subtitle_column"), $subtitleColumn, t)
@@ -453,7 +453,7 @@ struct DataSourceSheet: View {
                 }
                 .frame(height: 200)
             }
-            Divider()
+            Separator()
             HStack {
                 if model.dataSource(input) != nil {
                     Button(L10n.t("data.disconnect"), role: .destructive) { model.setDataSource(nil, for: input); dismiss() }
@@ -580,7 +580,7 @@ struct PTZSheet: View {
                     Button(L10n.t("ptz.remove"), role: .destructive) { model.setPTZ(nil, for: input); dismiss() }
                 }
             }
-            Divider()
+            Separator()
             HStack(alignment: .top, spacing: Theme.spaceXL) {
                 // Arrow pad: hold to move, release to stop.
                 VStack(spacing: Theme.spaceXS) {

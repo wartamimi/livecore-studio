@@ -122,8 +122,8 @@ struct QRCodeSheet: View {
                 Button { design.items.remove(at: index); design.selected = max(0, index - 1) } label: { Image(systemName: "minus") }
                     .disabled(design.items.count < 2).help(L10n.t("qr.item_remove"))
                 Spacer()
-                Button { move(-1) } label: { Image(systemName: "chevron.up") }.disabled(index == 0)
-                Button { move(1) } label: { Image(systemName: "chevron.down") }.disabled(index >= design.items.count - 1)
+                Button { move(-1) } label: { Image(systemName: "chevron.up") }.help(L10n.t("common.move_up")).disabled(index == 0)
+                Button { move(1) } label: { Image(systemName: "chevron.down") }.help(L10n.t("common.move_down")).disabled(index >= design.items.count - 1)
             }
             .buttonStyle(.borderless)
         }
@@ -205,7 +205,7 @@ struct QRCodeSheet: View {
                 }
                 note(L10n.t("qr.image_help"))
             }
-            Divider().gridCellColumns(2)
+            Separator().gridCellColumns(2)
             row(L10n.t("qr.card_title")) { TextField(L10n.t("qr.card_title_hint"), text: item.title) }
             row(L10n.t("qr.caption")) { editor(item.caption, height: 54) }
         }

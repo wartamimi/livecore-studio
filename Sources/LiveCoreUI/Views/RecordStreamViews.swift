@@ -38,7 +38,7 @@ struct ReplaySection: View {
                     if let r = model.replaySource, r.hasClip {
                         Button { r.isPlaying ? r.pause() : r.play() } label: { Image(systemName: r.isPlaying ? "pause.fill" : "play.fill") }
                             .buttonStyle(.borderless)
-                        Button { r.cue() } label: { Image(systemName: "backward.end.fill") }
+                        Button { r.cue() } label: { Image(systemName: "backward.end.fill") }.help(L10n.t("common.to_start"))
                             .buttonStyle(.borderless)
                     }
                 }
@@ -232,7 +232,7 @@ struct MultiCorderDetails: View {
                         Picker("", selection: Binding(get: { model.multiCorder.ownBus(i.id) },
                                                       set: { model.multiCorder.setBus($0, for: i.id) })) {
                             Text(L10n.f("multicorder.bus_profile", busName(p.bus))).tag(OutputBus?.none)
-                            Divider()
+                            Separator()
                             ForEach(OutputBus.allCases, id: \.self) { b in Text(busName(b)).tag(OutputBus?.some(b)) }
                         }
                         .labelsHidden().controlSize(.small).frame(width: 130)

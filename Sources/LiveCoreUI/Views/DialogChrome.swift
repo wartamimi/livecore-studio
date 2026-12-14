@@ -138,8 +138,8 @@ struct SidebarRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: hovering)
-        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: selected)
+        .animation(Theme.motion, value: hovering)
+        .animation(Theme.motionSpring, value: selected)
     }
 }
 #endif

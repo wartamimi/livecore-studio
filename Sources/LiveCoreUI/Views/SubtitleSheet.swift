@@ -108,43 +108,43 @@ struct SubtitleSheet: View {
 
         var body: some View {
             Group {
-                Text("Display").font(Theme.fontXS.bold())
+                Text(L10n.t("subs.display")).font(Theme.fontXS.bold())
                 if provider == .elevenLabs {
-                    Toggle("Show words while speaking (partial text)", isOn: $adv.showPartial)
+                    Toggle(L10n.t("subs.partial"), isOn: $adv.showPartial)
                 }
                 Stepper(adv.clearAfter == 0 ? "Clear captions after silence: never"
                         : String(format: "Clear captions after %.0f s of silence", adv.clearAfter),
                         value: $adv.clearAfter, in: 0...30, step: 1)
-                Toggle("UPPERCASE text", isOn: $adv.uppercase)
-                Text("Custom vocabulary (names, places; one per line)").font(Theme.fontXS.bold())
+                Toggle(L10n.t("subs.uppercase"), isOn: $adv.uppercase)
+                Text(L10n.t("subs.vocab")).font(Theme.fontXS.bold())
                 TextEditor(text: Binding(get: { adv.vocabulary.joined(separator: "\n") },
                                          set: { adv.vocabulary = $0.components(separatedBy: "\n") }))
                     .font(Theme.fontM).frame(height: 60)
                 if provider == .apple {
-                    Picker("Speech type", selection: $adv.appleTaskHint) {
-                        Text("Unspecified").tag(TranscriptionAdvanced.TaskHint.unspecified)
-                        Text("Dictation (speeches, talk)").tag(TranscriptionAdvanced.TaskHint.dictation)
-                        Text("Search (short phrases)").tag(TranscriptionAdvanced.TaskHint.search)
-                        Text("Confirmation (yes/no)").tag(TranscriptionAdvanced.TaskHint.confirmation)
+                    Picker(L10n.t("subs.task"), selection: $adv.appleTaskHint) {
+                        Text(L10n.t("subs.task.unspecified")).tag(TranscriptionAdvanced.TaskHint.unspecified)
+                        Text(L10n.t("subs.task.dictation")).tag(TranscriptionAdvanced.TaskHint.dictation)
+                        Text(L10n.t("subs.task.search")).tag(TranscriptionAdvanced.TaskHint.search)
+                        Text(L10n.t("subs.task.confirmation")).tag(TranscriptionAdvanced.TaskHint.confirmation)
                     }
-                    Toggle("Automatic punctuation", isOn: $adv.applePunctuation)
-                    Text("Apple uses the vocabulary as preferred words (free).").font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                    Toggle(L10n.t("subs.punctuation"), isOn: $adv.applePunctuation)
+                    Text(L10n.t("subs.vocab_apple")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 } else {
-                    Toggle("Send vocabulary as keyterms (max 50, ElevenLabs charges +20%)", isOn: $adv.elevenKeyterms)
-                    Picker("Sentence end", selection: $adv.commitStrategy) {
-                        Text("Silence detection (VAD)").tag(TranscriptionAdvanced.CommitStrategy.vad)
-                        Text("Turn prediction").tag(TranscriptionAdvanced.CommitStrategy.turnPrediction)
+                    Toggle(L10n.t("subs.keyterms"), isOn: $adv.elevenKeyterms)
+                    Picker(L10n.t("subs.commit"), selection: $adv.commitStrategy) {
+                        Text(L10n.t("subs.commit.vad")).tag(TranscriptionAdvanced.CommitStrategy.vad)
+                        Text(L10n.t("subs.commit.turn")).tag(TranscriptionAdvanced.CommitStrategy.turnPrediction)
                     }
                     optionalSlider("Silence before sentence ends (s)", $adv.vadSilenceSecs, 0.2...5, 1.5, "%.1f")
                     optionalSlider("Voice sensitivity (lower = more sensitive)", $adv.vadThreshold, 0.05...0.95, 0.4, "%.2f")
                     optionalInt("Min speech length (ms)", $adv.minSpeechMs, 20...2000, 100)
                     optionalInt("Min silence length (ms)", $adv.minSilenceMs, 20...2000, 100)
-                    Toggle("Remove filler words (no verbatim)", isOn: $adv.noVerbatim)
-                    Toggle("Filter background noise / speech", isOn: $adv.filterBackground)
-                    TextField("Other languages expected (codes, e.g. en, ar)",
+                    Toggle(L10n.t("subs.no_verbatim"), isOn: $adv.noVerbatim)
+                    Toggle(L10n.t("subs.filter_bg"), isOn: $adv.filterBackground)
+                    TextField(L10n.t("subs.other_langs"),
                               text: Binding(get: { adv.secondaryLanguages.joined(separator: ", ") },
                                             set: { adv.secondaryLanguages = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } }))
-                    Text("Unchecked values use ElevenLabs' defaults. Changes reconnect the transcription.").font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("subs.eleven_note")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 }
             }
         }

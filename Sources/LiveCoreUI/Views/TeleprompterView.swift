@@ -100,20 +100,20 @@ private struct TeleprompterBody: View {
 
     private var controls: some View {
         HStack(spacing: Theme.spaceS) {
-            Button { p.perform(.restart) } label: { Image(systemName: "backward.end.fill") }
-            Button { p.perform(.back) } label: { Image(systemName: "gobackward.5") }
+            Button { p.perform(.restart) } label: { Image(systemName: "backward.end.fill") }.help(L10n.t("common.to_start"))
+            Button { p.perform(.back) } label: { Image(systemName: "gobackward.5") }.help(L10n.t("prompter.back5"))
             Button { p.perform(.toggle) } label: { Image(systemName: p.running ? "pause.fill" : "play.fill") }
                 .keyboardShortcut(.space, modifiers: [])
-            Button { p.perform(.forward) } label: { Image(systemName: "goforward.5") }
-            Divider().frame(height: 18)
-            Button { p.perform(.slower) } label: { Image(systemName: "tortoise.fill") }
+            Button { p.perform(.forward) } label: { Image(systemName: "goforward.5") }.help(L10n.t("prompter.forward5"))
+            Separator().frame(height: 18)
+            Button { p.perform(.slower) } label: { Image(systemName: "tortoise.fill") }.help(L10n.t("prompter.slower"))
             Text("\(Int(p.script.clampedWPM)) \(L10n.t("prompter.wpm"))").monospacedDigit().frame(minWidth: 90)
-            Button { p.perform(.faster) } label: { Image(systemName: "hare.fill") }
-            Divider().frame(height: 18)
-            Button { p.perform(.smaller) } label: { Image(systemName: "textformat.size.smaller") }
-            Button { p.perform(.bigger) } label: { Image(systemName: "textformat.size.larger") }
+            Button { p.perform(.faster) } label: { Image(systemName: "hare.fill") }.help(L10n.t("prompter.faster"))
+            Separator().frame(height: 18)
+            Button { p.perform(.smaller) } label: { Image(systemName: "textformat.size.smaller") }.help(L10n.t("prompter.smaller"))
+            Button { p.perform(.bigger) } label: { Image(systemName: "textformat.size.larger") }.help(L10n.t("prompter.bigger"))
             Toggle(L10n.t("prompter.mirror"), isOn: $p.script.mirror).toggleStyle(.button)
-            Divider().frame(height: 18)
+            Separator().frame(height: 18)
             Button(L10n.t("prompter.edit")) { p.running = false; editing = true }
             Text(String(format: "%.0f%%", p.position * 100)).monospacedDigit().foregroundStyle(Theme.textDim)
         }

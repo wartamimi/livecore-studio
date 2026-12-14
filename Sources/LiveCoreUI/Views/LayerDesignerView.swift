@@ -320,7 +320,7 @@ struct LayerDesignerBar: View {
                     Button(layerLabel(i, l)) { state.selected = i }
                 }
             }
-            Divider()
+            Separator()
             Menu(L10n.t("scene.add_layer")) {
                 ForEach(model.inputs.filter { $0.id != state.input }) { info in
                     Button("\(info.number) \(info.name)") { addLayer(info.id) }
@@ -345,11 +345,11 @@ struct LayerDesignerBar: View {
         Menu {
             Button(L10n.t("designer.template_save")) { saveTemplate() }.disabled(state.input == nil)
             if !model.layoutTemplates.isEmpty {
-                Divider()
+                Separator()
                 ForEach(model.layoutTemplates) { t in
                     Button(L10n.f("designer.template_apply", t.name)) { applyTemplate(t) }
                 }
-                Divider()
+                Separator()
                 Menu(L10n.t("designer.template_delete")) {
                     ForEach(model.layoutTemplates) { t in Button(t.name, role: .destructive) { model.deleteLayoutTemplate(t) } }
                 }
@@ -485,7 +485,7 @@ private struct LayerOptionsPopover: View {
                 Text("\(index + 1)  \(model.inputs.first { $0.id == l.source }?.name ?? "?")")
                     .font(Theme.fontHeadline).lineLimit(1).truncationMode(.tail).padding(.bottom, Theme.spaceXS)
                 item(L10n.t("designer.opt_properties"), "slider.horizontal.3") { model.propertiesRequest = l.source }
-                Divider()
+                Separator()
                 item(L10n.t("designer.opt_fill"), "arrow.up.left.and.arrow.down.right") { state.update(model, index) { $0.rect = .full } }
                 item(L10n.t("designer.opt_center"), "plus.viewfinder") {
                     state.update(model, index) { $0.rect = LayerEditing.align(LayerEditing.align($0.rect, .centerX), .centerY) }
@@ -501,7 +501,7 @@ private struct LayerOptionsPopover: View {
                         }
                     }
                 }
-                Divider()
+                Separator()
                 item(l.isHidden ? L10n.t("designer.opt_show") : L10n.t("designer.opt_hide"), l.isHidden ? "eye" : "eye.slash") {
                     state.update(model, index) { $0.hidden = $0.isHidden ? nil : true }
                 }

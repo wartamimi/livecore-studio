@@ -171,8 +171,8 @@ struct PluginChainSheet: View {
                     m.host.reload(slot, in: m.chain)
                 }
             }
-            Button { m.chain.move(slot.id, by: -1) } label: { Image(systemName: "chevron.up") }.disabled(i == 0)
-            Button { m.chain.move(slot.id, by: 1) } label: { Image(systemName: "chevron.down") }.disabled(i == m.slots.count - 1)
+            Button { m.chain.move(slot.id, by: -1) } label: { Image(systemName: "chevron.up") }.help(L10n.t("common.move_up")).disabled(i == 0)
+            Button { m.chain.move(slot.id, by: 1) } label: { Image(systemName: "chevron.down") }.help(L10n.t("common.move_down")).disabled(i == m.slots.count - 1)
             Button {
                 PluginEditorWindows.shared.close(slot)
                 m.host.remove(slot, from: m.chain)

@@ -63,11 +63,11 @@ struct ProjectFileMenu: View {
                 }
                 if model.recentProjects.isEmpty { Text(L10n.t("project.recent_none")) }
             }
-            Divider()
+            Separator()
             Button(L10n.t("project.save")) { model.saveProject() }
             Button(L10n.t("project.save_as")) { model.saveProjectAs() }
             Button(L10n.t("template.save_menu")) { model.saveAsTemplate() }
-            Divider()
+            Separator()
             Button(L10n.t("template.menu")) { model.showTemplates = true }
             Menu(L10n.t("template.my_menu")) {
                 ForEach(model.userTemplates, id: \.self) { u in
@@ -120,9 +120,9 @@ struct PerformanceReadouts: View {
                 .help(L10n.t("top.dropped_reset"))
             }
             if model.performance.thermalState == .serious || model.performance.thermalState == .critical {
-                Label("Thermal", systemImage: "thermometer.high").foregroundStyle(Theme.warning).font(.system(size: Theme.sizeS, weight: .bold))
+                Label(L10n.t("top.thermal"), systemImage: "thermometer.high").foregroundStyle(Theme.warning).font(.system(size: Theme.sizeS, weight: .bold))
             }
-            Divider().frame(height: 18)
+            Separator().frame(height: 18)
             // Narrow window: idle pills become icons (the full text is in the tooltip).
             StatusPill(text: streamText, color: streamColor, systemImage: "dot.radiowaves.left.and.right",
                        iconOnly: compact && !model.isStreamingActive)
@@ -238,7 +238,7 @@ private struct FullscreenRow: View {
                                           set: { model.setOutputSource(index, $0) })) {
                 Text(L10n.t("monitor.program")).tag(OutputSource.program)
                 Text(L10n.t("monitor.preview")).tag(OutputSource.preview)
-                Divider()
+                Separator()
                 ForEach(model.inputs) { inp in Text("\(inp.number) \(inp.name)").tag(OutputSource.input(inp.id)) }
             }
             .labelsHidden().frame(width: 170)
@@ -332,7 +332,7 @@ struct AIAssistantButton: View {
         }
         .buttonStyle(.plain)
         .help(L10n.t("ai.title") + " (⌥⌘J)")
-        .onHover { h in withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { hover = h } }
+        .onHover { h in withAnimation(Theme.motionSpring) { hover = h } }
     }
 }
 #endif

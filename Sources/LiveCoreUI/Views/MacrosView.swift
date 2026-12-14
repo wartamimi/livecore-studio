@@ -12,10 +12,10 @@ struct MacrosWindow: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            Separator()
             HStack(spacing: 0) {
                 list.frame(width: 250)
-                Divider()
+                Separator()
                 if let id = selection, let k = model.macroBook.macros.firstIndex(where: { $0.id == id }) {
                     MacroEditor(index: k).id(id)
                 } else {
@@ -68,7 +68,7 @@ struct MacrosWindow: View {
                     Button(L10n.t("macro.duplicate")) { model.duplicateMacro(m.id) }
                     Button(L10n.t("macro.move_up")) { model.moveMacro(m.id, by: -1) }.disabled(k == 0)
                     Button(L10n.t("macro.move_down")) { model.moveMacro(m.id, by: 1) }.disabled(k == model.macroBook.macros.count - 1)
-                    Divider()
+                    Separator()
                     Button(L10n.t("macro.delete"), role: .destructive) {
                         if selection == m.id { selection = nil }
                         model.deleteMacro(m.id)
@@ -145,7 +145,7 @@ private struct MacroEditor: View {
             [.streamStart, .streamStop, .recordStart, .recordStop, .snapshot, .highlight],
         ]
         ForEach(0..<groups.count, id: \.self) { g in
-            if g > 0 { Divider() }
+            if g > 0 { Separator() }
             ForEach(groups[g], id: \.self) { kind in Button(L10n.t("macro.step.\(kind.rawValue)")) { pick(kind) } }
         }
     }
@@ -225,7 +225,7 @@ private struct MacroEditor: View {
             }
             Menu {
                 Button(L10n.t("macro.cond.none")) { s.wrappedValue.condition = nil }
-                Divider()
+                Separator()
                 ForEach(MacroCondition.Kind.allCases, id: \.self) { c in
                     Button(L10n.t("macro.cond.\(c.rawValue)")) {
                         s.wrappedValue.condition = MacroCondition(c, input: c.needsInput ? (v.condition?.input ?? model.switcher.program ?? model.inputs.first?.id) : nil)
@@ -235,10 +235,10 @@ private struct MacroEditor: View {
                 .menuStyle(.borderlessButton).fixedSize().help(L10n.t("macro.cond.help"))
             if !v.isComplete { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).help(L10n.t("macro.incomplete")) }
             Spacer()
-            Button { move(k, -1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.borderless).disabled(k == 0)
-            Button { move(k, 1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.borderless)
+            Button { move(k, -1) } label: { Image(systemName: "chevron.up") }.help(L10n.t("common.move_up")).buttonStyle(.borderless).disabled(k == 0)
+            Button { move(k, 1) } label: { Image(systemName: "chevron.down") }.help(L10n.t("common.move_down")).buttonStyle(.borderless)
                 .disabled(k == macro.wrappedValue.steps.count - 1)
-            Button { macro.wrappedValue.steps.remove(at: k) } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+            Button { macro.wrappedValue.steps.remove(at: k) } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
         }
             if let c = v.condition {
                 HStack(spacing: Theme.spaceS) {
@@ -293,7 +293,7 @@ private struct MacroEditor: View {
                 }
             }
             Spacer()
-            Button { macro.wrappedValue.triggers.remove(at: k) } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+            Button { macro.wrappedValue.triggers.remove(at: k) } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
         }
     }
 }

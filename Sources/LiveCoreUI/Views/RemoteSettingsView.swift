@@ -101,7 +101,7 @@ struct RemoteOnlineSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spaceS) {
-            Divider()
+            Separator()
             Text(L10n.t("remote.online")).font(.system(size: Theme.sizeM, weight: .semibold))
             Text(L10n.t("remote.online_about"))
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)

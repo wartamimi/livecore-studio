@@ -34,7 +34,7 @@ struct HelpView: View {
                     ForEach(Array(body(id).components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
                         paragraph(line)
                     }
-                    Divider().padding(.top, Theme.spaceS)
+                    Separator().padding(.top, Theme.spaceS)
                     Text(L10n.t("help.footer")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 }
                 .padding(Theme.spaceXL)
@@ -87,7 +87,7 @@ struct AboutView: View {
                 .font(Theme.fontM)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Divider()
+            Separator()
             Text(L10n.t("about.made_by")).font(.system(size: Theme.sizeM, weight: .semibold))
             Text("© 2026 Munawar Tamimi").font(Theme.fontS).foregroundStyle(Theme.textDim)
         }
@@ -103,7 +103,7 @@ struct HelpCommands: View {
 
     var body: some View {
         Button(L10n.t("help.menu")) { openWindow(id: "help") }.keyboardShortcut("?", modifiers: [.command])
-        Divider()
+        Separator()
         Button(L10n.t("diagnostics.menu")) { model.exportDiagnostics() }
         Button(L10n.t("diagnostics.reveal_log")) { model.revealLogFolder() }
     }

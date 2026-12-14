@@ -116,7 +116,7 @@ struct PlaylistDockView: View {
                         .disabled(i == it.index || i == it.index + 1)
                     Button(L10n.t("playlist.move_up")) { move(s, i, i - 1) }.disabled(i == 0)
                     Button(L10n.t("playlist.move_down")) { move(s, i, i + 1) }.disabled(i == it.urls.count - 1)
-                    Divider()
+                    Separator()
                     Button(L10n.t("playlist.remove_item"), role: .destructive) { remove(s, i) }
                         .disabled(isLocked(s) || (it.urls.count == 1 && { if case .video = s { return true }; return false }()))
                 }
@@ -131,7 +131,7 @@ struct PlaylistDockView: View {
         HStack(spacing: Theme.spaceS) {
             switch s {
             case let .music(m):
-                Button { m.previous() } label: { Image(systemName: "backward.fill") }
+                Button { m.previous() } label: { Image(systemName: "backward.fill") }.help(L10n.t("common.previous"))
                 Button { playPickedOrToggle(s) } label: {
                     // Redrawn on its own so it follows the input tile's play/pause and auto play (0.55.0).
                     TimelineView(.periodic(from: .now, by: 0.25)) { _ in
@@ -139,7 +139,7 @@ struct PlaylistDockView: View {
                     }
                 }
                     .help(L10n.t("playlist.play_help"))
-                Button { m.next() } label: { Image(systemName: "forward.fill") }
+                Button { m.next() } label: { Image(systemName: "forward.fill") }.help(L10n.t("common.next"))
                 repeatButton(m.repeatMode) { m.repeatMode = m.repeatMode.cycled }
                 PlaylistModeButton(icon: "shuffle", on: m.shuffle, help: L10n.t("music.shuffle")) {
                     m.shuffle.toggle(); model.objectWillChange.send()
@@ -149,7 +149,7 @@ struct PlaylistDockView: View {
                 m3uMenu(s)
                 Button { model.addTracks(toMusic: m.channel.id) } label: { Image(systemName: "plus") }.help(L10n.t("music.add_tracks"))
             case let .video(id, v):
-                Button { v.previousClip() } label: { Image(systemName: "backward.fill") }
+                Button { v.previousClip() } label: { Image(systemName: "backward.fill") }.help(L10n.t("playlist.previous"))
                 Button { playPickedOrToggle(s) } label: {
                     // Redrawn on its own so it follows the input tile's play/pause and auto play (0.55.0).
                     TimelineView(.periodic(from: .now, by: 0.25)) { _ in
@@ -157,7 +157,7 @@ struct PlaylistDockView: View {
                     }
                 }
                     .help(L10n.t("playlist.play_help"))
-                Button { v.nextClip() } label: { Image(systemName: "forward.fill") }
+                Button { v.nextClip() } label: { Image(systemName: "forward.fill") }.help(L10n.t("playlist.next"))
                 repeatButton(v.repeatMode) { v.repeatMode = v.repeatMode.cycled }
                 if v.isPlaylist {
                     PlaylistModeButton(icon: "shuffle", on: v.shuffle, help: L10n.t("playlist.shuffle")) {

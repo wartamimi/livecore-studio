@@ -86,7 +86,7 @@ struct FlagSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("flag", "Flags of the world")
-            TextField("Search country or code (e.g. Indonesia, ID)", text: $query).textFieldStyle(.roundedBorder)
+            TextField(L10n.t("flag.search"), text: $query).textFieldStyle(.roundedBorder)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                     ForEach(flags) { f in
@@ -106,19 +106,19 @@ struct FlagSheet: View {
                 }
             }
             .frame(height: 330)
-            Toggle("Animate (waving flag)", isOn: $animate)
+            Toggle(L10n.t("flag.animate"), isOn: $animate)
             if animate {
-                LabeledContent("Wave height") { SoftSlider(value: $wave.amplitude, in: 0.01...0.12) }
-                LabeledContent("Waves") { SoftSlider(value: $wave.frequency, in: 0.5...3) }
-                LabeledContent("Speed") { SoftSlider(value: $wave.speed, in: 0.1...2) }
-                LabeledContent("Shading") { SoftSlider(value: $wave.shading, in: 0...1) }
+                LabeledContent(L10n.t("flag.wave_height")) { SoftSlider(value: $wave.amplitude, in: 0.01...0.12) }
+                LabeledContent(L10n.t("flag.waves")) { SoftSlider(value: $wave.frequency, in: 0.5...3) }
+                LabeledContent(L10n.t("ticker.speed")) { SoftSlider(value: $wave.speed, in: 0.1...2) }
+                LabeledContent(L10n.t("flag.shading")) { SoftSlider(value: $wave.shading, in: 0...1) }
             }
             Text("Public-domain flags (Wikipedia), original proportions. Animation and mask can be changed later in Properties › Colour, Orientation & Mask.")
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             HStack {
                 Spacer()
                 Button(L10n.t("settings.cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Add") { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
+                Button(L10n.t("common.add")) { add() }.keyboardShortcut(.defaultAction).disabled(selected == nil)
             }
         }
         .padding(Theme.spaceL)
@@ -137,8 +137,8 @@ struct MaskWaveSection: View {
     @Binding var adjust: InputAdjust
 
     var body: some View {
-        Section("Mask") {
-            Picker("Shape", selection: $adjust.mask.shape) {
+        Section(L10n.t("flag.mask")) {
+            Picker(L10n.t("scene.shape"), selection: $adjust.mask.shape) {
                 ForEach(InputMask.Shape.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             switch adjust.mask.shape {
@@ -149,28 +149,28 @@ struct MaskWaveSection: View {
                 slider("Height", $adjust.mask.height, 0.01...1.5)
                 if adjust.mask.shape == .rectangle { slider("Corner radius", $adjust.mask.radius, 0...0.5) }
                 slider("Soft edge", $adjust.mask.feather, 0...0.25)
-                Toggle("Invert", isOn: $adjust.mask.invert)
+                Toggle(L10n.t("flag.invert"), isOn: $adjust.mask.invert)
             case .imageLuma, .imageAlpha:
-                LabeledContent("Image") {
+                LabeledContent(L10n.t("flag.image")) {
                     Text((adjust.mask.imagePath as NSString?)?.lastPathComponent ?? "none").lineLimit(1)
-                    Button("Choose…") {
+                    Button(L10n.t("data.choose")) {
                         let p = NSOpenPanel()
                         p.allowedContentTypes = [.image]
                         if p.runModal() == .OK, let u = p.url { adjust.mask.imagePath = u.path }
                     }
                 }
-                Toggle("Invert", isOn: $adjust.mask.invert)
+                Toggle(L10n.t("flag.invert"), isOn: $adjust.mask.invert)
             case .none:
                 EmptyView()
             }
         }
-        Section("Wave (flag animation)") {
-            Toggle("Waving", isOn: $adjust.wave.enabled)
+        Section(L10n.t("flag.wave_section")) {
+            Toggle(L10n.t("flag.waving"), isOn: $adjust.wave.enabled)
             if adjust.wave.enabled {
-                slider("Wave height", $adjust.wave.amplitude, 0.01...0.12)
-                slider("Waves", $adjust.wave.frequency, 0.5...3)
-                slider("Speed", $adjust.wave.speed, 0.1...2)
-                slider("Shading", $adjust.wave.shading, 0...1)
+                slider(L10n.t("flag.wave_height"), $adjust.wave.amplitude, 0.01...0.12)
+                slider(L10n.t("flag.waves"), $adjust.wave.frequency, 0.5...3)
+                slider(L10n.t("ticker.speed"), $adjust.wave.speed, 0.1...2)
+                slider(L10n.t("flag.shading"), $adjust.wave.shading, 0...1)
             }
         }
     }
