@@ -28,17 +28,17 @@ struct AIAgentWindow: View {
             header
             if showSettings {
                 settings
-                    .padding(12)
+                    .padding(Theme.spaceM)
                     .background(Theme.panelRaised)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
-            Divider()
+            Separator()
             conversation
             chips
             inputBar
         }
         .background(Backdrop())
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: showSettings)
+        .animation(Theme.motionSpring, value: showSettings)
         .onAppear {
             session.openWindow = { id in openWindow(id: id) }
             loadProvider()
@@ -51,7 +51,7 @@ struct AIAgentWindow: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             ZStack {
                 Circle().fill(Self.gradient).frame(width: 30, height: 30)
                 Image(systemName: "sparkles").font(.system(size: Theme.sizeL, weight: .bold)).foregroundStyle(.white)
@@ -66,15 +66,15 @@ struct AIAgentWindow: View {
             Spacer(minLength: 8)
             if allowOutputs {
                 Label("Stream/Rec", systemImage: "dot.radiowaves.left.and.right")
-                    .font(.system(size: Theme.sizeXS, weight: .semibold)).padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(Theme.program.opacity(0.25))).foregroundStyle(Theme.program)
+                    .font(.system(size: Theme.sizeXS, weight: .semibold)).padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
+                    .background(Capsule().fill(Theme.program.opacity(Theme.alphaSelected))).foregroundStyle(Theme.program)
                     .help(L10n.t("ai.allow_outputs"))
             }
             iconButton("trash", help: L10n.t("ai.clear")) { withAnimation { session.clear() } }
                 .disabled(session.lines.isEmpty)
             iconButton(showSettings ? "gearshape.fill" : "gearshape", help: L10n.t("ai.settings")) { showSettings.toggle() }
         }
-        .padding(.horizontal, 12).padding(.vertical, 9)
+        .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
     }
 
     private func iconButton(_ name: String, help: String, action: @escaping () -> Void) -> some View {
@@ -90,7 +90,7 @@ struct AIAgentWindow: View {
     private var provider: AIProvider { AIProvider(rawValue: providerRaw) ?? .anthropic }
 
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             Picker(L10n.t("ai.provider"), selection: $providerRaw) {
                 ForEach(AIProvider.allCases, id: \.self) { Text($0.displayName).tag($0.rawValue) }
             }
@@ -107,13 +107,13 @@ struct AIAgentWindow: View {
                     } else {
                         ForEach(live, id: \.self) { m in Button(m) { modelID = m } }
                     }
-                    Divider()
+                    Separator()
                     Button(L10n.t("ai.refresh_models")) { session.refreshModels() }
                 }
                 .fixedSize()
             }
             if !session.modelsNote.isEmpty {
-                Text(session.modelsNote).font(.caption).foregroundStyle(Theme.textDim)
+                Text(session.modelsNote).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if provider.keychainAccount != nil {
@@ -128,7 +128,7 @@ struct AIAgentWindow: View {
                 TextField(L10n.t("ai.ollama_url"), text: $ollamaURL).textFieldStyle(.roundedBorder)
             }
             Toggle(L10n.t("ai.allow_outputs"), isOn: $allowOutputs)
-            Text(L10n.t(provider == .ollama ? "ai.note_local" : "ai.note")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t(provider == .ollama ? "ai.note_local" : "ai.note")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -154,7 +154,7 @@ struct AIAgentWindow: View {
     private var conversation: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+                LazyVStack(alignment: .leading, spacing: Theme.spaceS) {
                     if session.lines.isEmpty { emptyState }
                     ForEach(session.lines) { line in
                         bubble(line).id(line.id)
@@ -167,9 +167,9 @@ struct AIAgentWindow: View {
                         regenerateButton.transition(.scale.combined(with: .opacity))
                     }
                 }
-                .padding(12)
-                .animation(.spring(response: 0.4, dampingFraction: 0.75), value: session.lines.count)
-                .animation(.easeInOut(duration: 0.2), value: session.busy)
+                .padding(Theme.spaceM)
+                .animation(Theme.motionSpring, value: session.lines.count)
+                .animation(Theme.motion, value: session.busy)
             }
             .onChange(of: session.lines.count) { _ in scrollDown(proxy) }
             .onChange(of: session.busy) { _ in scrollDown(proxy) }
@@ -182,7 +182,7 @@ struct AIAgentWindow: View {
             Button { withAnimation { session.regenerate() } } label: {
                 Label(L10n.t("ai.regenerate"), systemImage: "arrow.clockwise")
                     .font(.system(size: Theme.sizeS, weight: .semibold))
-                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
                     .background(Capsule().strokeBorder(Self.gradient, lineWidth: 1.2))
             }
             .buttonStyle(.plain)
@@ -193,25 +193,25 @@ struct AIAgentWindow: View {
     }
 
     private func scrollDown(_ proxy: ScrollViewProxy) {
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(Theme.motion) {
             if session.busy { proxy.scrollTo("thinking", anchor: .bottom) }
             else if let last = session.lines.last { proxy.scrollTo(last.id, anchor: .bottom) }
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Theme.spaceS) {
             ZStack {
                 Circle().fill(Self.gradient).frame(width: 64, height: 64).blur(radius: 14).opacity(0.7)
-                Image(systemName: "wand.and.stars").font(.system(size: 30, weight: .semibold)).foregroundStyle(Self.gradient)
+                Image(systemName: "wand.and.stars").font(.system(size: Theme.iconM, weight: .semibold)).foregroundStyle(Self.gradient)
             }
-            .padding(.top, 18)
-            Text(L10n.t("ai.welcome")).font(.system(size: 16, weight: .bold))
-            Text(L10n.t("ai.welcome_sub")).font(.callout).foregroundStyle(Theme.textDim)
+            .padding(.top, Theme.spaceL)
+            Text(L10n.t("ai.welcome")).font(Theme.fontTitle)
+            Text(L10n.t("ai.welcome_sub")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 8)
+        .padding(.bottom, Theme.spaceS)
     }
 
     @ViewBuilder
@@ -221,31 +221,31 @@ struct AIAgentWindow: View {
             HStack {
                 Spacer(minLength: 60)
                 Text(line.text).font(Theme.fontM).foregroundStyle(.white).textSelection(.enabled)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
                     .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.accent))
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .assistant:
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: Theme.spaceS) {
                 ZStack {
                     Circle().fill(Self.gradient).frame(width: 24, height: 24)
                     Image(systemName: "sparkles").font(.system(size: Theme.sizeS, weight: .bold)).foregroundStyle(.white)
                 }
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     Text(line.text).font(Theme.fontM).textSelection(.enabled)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
                         .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
                         .fixedSize(horizontal: false, vertical: true)
                     // Ready answers: shown only under the newest answer, one tap sends it.
                     if !line.suggestions.isEmpty, line.id == session.lines.last(where: { $0.role == .assistant })?.id {
                         ForEach(Array(line.suggestions.enumerated()), id: \.offset) { k, sug in
                             Button { session.send(sug) } label: {
-                                HStack(spacing: 6) {
+                                HStack(spacing: Theme.spaceS) {
                                     Image(systemName: k == 0 ? "sparkles" : "arrow.turn.down.right").font(.system(size: Theme.sizeXS, weight: .bold))
                                     Text(sug).font(.system(size: Theme.sizeM, weight: .medium)).multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
-                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceS)
                                 .background(Capsule().fill(Theme.accent.opacity(k == 0 ? 0.22 : 0.1)))
                                 .overlay(Capsule().strokeBorder(Self.gradient, lineWidth: k == 0 ? 1.4 : 0.8))
                             }
@@ -258,7 +258,7 @@ struct AIAgentWindow: View {
                 Spacer(minLength: 40)
             }
         case .action:
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 Image(systemName: "bolt.fill").font(Theme.fontXS).foregroundStyle(.yellow)
                 Text(line.text).font(.system(size: Theme.sizeS, design: .monospaced)).lineLimit(3).textSelection(.enabled)
                 if let url = line.file {
@@ -272,12 +272,12 @@ struct AIAgentWindow: View {
                     .buttonStyle(.plain).foregroundStyle(Theme.accent)
                 }
             }
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(Theme.preview.opacity(0.15)))
-            .overlay(Capsule().stroke(Theme.preview.opacity(0.35), lineWidth: 1))
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
+            .background(Capsule().fill(Theme.preview.opacity(Theme.alphaSoft)))
+            .overlay(Capsule().stroke(Theme.preview.opacity(Theme.alphaLine), lineWidth: 1))
             .padding(.leading, 32)
         case .info:
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 Image(systemName: "gauge.with.dots.needle.33percent").font(Theme.fontXS)
                 Text(line.text).font(.system(size: Theme.sizeXS, design: .monospaced))
             }
@@ -298,23 +298,23 @@ struct AIAgentWindow: View {
 
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.spaceS) {
                 ForEach(suggestions, id: \.1) { icon, text in
                     Button { command = text; inputFocused = true } label: {
                         Label(text, systemImage: icon).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
                             .background(Capsule().fill(Theme.panelRaised))
                             .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
                     }
                     .buttonStyle(ChipStyle())
                 }
             }
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
         }
     }
 
     private var inputBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.spaceS) {
             TextField(L10n.t("ai.placeholder"), text: $command, axis: .vertical)
                 .textFieldStyle(.plain).font(Theme.fontM).lineLimit(1...4)
                 .focused($inputFocused)
@@ -336,12 +336,12 @@ struct AIAgentWindow: View {
                 .keyboardShortcut(.return, modifiers: [.command])
             }
         }
-        .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
+        .padding(.leading, Theme.spaceM).padding(.trailing, Theme.spaceS).padding(.vertical, Theme.spaceS)
         .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
         .overlay(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous)
             .stroke(inputFocused ? AnyShapeStyle(Self.gradient) : AnyShapeStyle(Theme.border), lineWidth: inputFocused ? 1.5 : 1))
-        .padding(.horizontal, 12).padding(.bottom, 12)
-        .animation(.easeInOut(duration: 0.15), value: inputFocused)
+        .padding(.horizontal, Theme.spaceM).padding(.bottom, Theme.spaceM)
+        .animation(Theme.motion, value: inputFocused)
     }
 
     private var canSend: Bool { !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -354,26 +354,19 @@ struct AIAgentWindow: View {
 }
 
 /// Buttons that pop a little when pressed.
-private struct ChipStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
-    }
-}
 
 /// Three dots bouncing while the model thinks.
 private struct ThinkingDots: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 5) {
+            HStack(spacing: Theme.spaceXS) {
                 ForEach(0..<3) { k in
                     Circle().fill(Theme.textDim).frame(width: 7, height: 7)
                         .offset(y: -4 * max(0, sin((t * 6) - Double(k) * 0.8)))
                 }
             }
-            .padding(.horizontal, 12).padding(.vertical, 10)
+            .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
             .background(RoundedRectangle(cornerRadius: Theme.radiusL, style: .continuous).fill(Theme.panelRaised))
             .padding(.leading, 32)
         }

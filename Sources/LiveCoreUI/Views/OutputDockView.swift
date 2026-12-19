@@ -29,13 +29,13 @@ struct OutputDockView: View {
             content(chipNames: geo.size.width >= 1200, compactStats: geo.size.width < 1150)
                 .frame(width: geo.size.width, height: geo.size.height)
         }
-        .padding(.horizontal, 8).padding(.vertical, 5)
+        .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
         .frame(height: 46)
         .panel()
     }
 
     private func content(chipNames: Bool, compactStats: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.spaceM) {
             // ADD INPUT in the bottom-left corner, then a divider like the output groups (0.55.0).
             group {
                 Menu { AddInputMenuItems() } label: {
@@ -48,7 +48,7 @@ struct OutputDockView: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .padding(.vertical, 6).padding(.horizontal, 12)
+                .padding(.vertical, Theme.spaceS).padding(.horizontal, Theme.spaceM)
                 .background(Theme.panelRaised)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).stroke(Theme.border, lineWidth: 1))
@@ -68,11 +68,11 @@ struct OutputDockView: View {
                 }
                 .disabled(model.recordLocked)
                 gear($showRecord, help: L10n.t("dock.record_settings")) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         RecordDetails()
                         Button(L10n.t("dock.more_settings")) { showRecord = false; openSettings(2) }
                     }
-                    .padding(12).frame(width: 340)
+                    .padding(Theme.spaceM).frame(width: 340)
                 }
             }
             group {
@@ -83,11 +83,11 @@ struct OutputDockView: View {
                 }
                 .disabled(model.recordLocked)
                 gear($showMultiCorder, help: L10n.t("multicorder.settings")) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         MultiCorderDetails()
                         Button(L10n.t("dock.more_settings")) { showMultiCorder = false; openSettings(8) }
                     }
-                    .padding(12).frame(width: 440)
+                    .padding(Theme.spaceM).frame(width: 440)
                 }
             }
             group {
@@ -102,18 +102,18 @@ struct OutputDockView: View {
                     .frame(width: 36)
                     .help(L10n.t("preflight.menu"))
                 gear($showStream, help: L10n.t("dock.stream_settings")) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         StreamDetails()
                         Button(L10n.t("dock.more_settings")) { showStream = false; openSettings(1) }
                     }
-                    .padding(12).frame(width: 360)
+                    .padding(Theme.spaceM).frame(width: 360)
                 }
             }
             // OUTPUTS (fullscreen / external) moved here from the top bar where PHOTO was (0.49.0);
             // Screenshot / Grab as Still are on the Program monitor's right-click menu.
             mainButton(L10n.t("outputs.button"), compact: compactStats, icon: "square.stack.3d.up", status: L10n.t("outputs.help"),
                        color: Theme.accent, active: false) { model.showOutputsPanel = true }
-                .padding(.leading, 4)
+                .padding(.leading, Theme.spaceXS)
             Spacer(minLength: 0)
             // Machine readings and stream / record status, bottom right (0.50.0).
             PerformanceReadouts(live: model.live, compact: compactStats)
@@ -133,8 +133,8 @@ struct OutputDockView: View {
 
     /// Button and ⚙ with room between them, then a divider before the next group.
     private func group<C: View>(@ViewBuilder _ content: () -> C) -> some View {
-        HStack(spacing: 8) { content() }
-            .padding(.trailing, 12)
+        HStack(spacing: Theme.spaceS) { content() }
+            .padding(.trailing, Theme.spaceM)
             .overlay(alignment: .trailing) { Rectangle().fill(Theme.border).frame(width: 1, height: 26) }
     }
 
@@ -185,9 +185,9 @@ struct ExternalSettingsView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("output.section"))
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                 ForEach(1...OutputRouting.count, id: \.self) { i in
                     GridRow {
                         Text(L10n.f("output.title", i)).font(.system(size: Theme.sizeS, weight: .bold))
@@ -195,7 +195,7 @@ struct ExternalSettingsView: View {
                                                       set: { model.setOutputSource(i, $0) })) {
                             Text(L10n.t("monitor.program")).tag(OutputSource.program)
                             Text(L10n.t("monitor.preview")).tag(OutputSource.preview)
-                            Divider()
+                            Separator()
                             ForEach(model.inputs) { inp in Text("\(inp.number) \(inp.name)").tag(OutputSource.input(inp.id)) }
                         }
                         .labelsHidden()
@@ -216,9 +216,7 @@ struct ExternalSettingsView: View {
                 }
             }
             if !model.externalActive {
-                Label(L10n.t("output.external_off_hint"), systemImage: "exclamationmark.triangle.fill")
-                    .font(Theme.fontS).foregroundStyle(Theme.warning)
-                    .fixedSize(horizontal: false, vertical: true)
+                WarningNote(text: L10n.t("output.external_off_hint"))
             }
             ndiSection
             Text(L10n.t("output.obs_hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
@@ -237,10 +235,7 @@ struct ExternalSettingsView: View {
                 Text(L10n.f("output.ndi_runtime", v)).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1)
             }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                Label(L10n.t("output.ndi_missing"), systemImage: "exclamationmark.triangle.fill")
-                    .font(Theme.fontS).foregroundStyle(Theme.warning)
-                    .fixedSize(horizontal: false, vertical: true)
+            WarningNote(text: L10n.t("output.ndi_missing")) {
                 Link(L10n.t("output.ndi_download"), destination: NDIRuntime.downloadURL).font(Theme.fontS)
             }
         }
@@ -282,9 +277,9 @@ struct NotRecordingBadge: View {
         // 4 updates a second are enough for a 2 s blink (was 10, 0.48.0).
         TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
             Text(L10n.t("record.not_recording"))
-                .font(.system(size: Theme.sizeM, weight: .heavy)).tracking(1)
+                .font(.system(size: Theme.sizeM, weight: .heavy)).tracking(Theme.trackingCaps)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 10).padding(.vertical, 3)
+                .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
                 .background(Theme.program)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                 .opacity(RecordReminder.visible(elapsed: ctx.date.timeIntervalSinceReferenceDate) ? 1 : 0.12)

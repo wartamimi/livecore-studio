@@ -17,7 +17,7 @@ struct AudioMixerView: View {
     @AppStorage("mixer.inputsFolded") private var inputsFolded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 SectionHeader(title: L10n.t("audio.title"))
                 Spacer()
@@ -42,10 +42,10 @@ struct AudioMixerView: View {
                 }
                 Menu {
                     ForEach(model.audioDevices) { d in Button(d.name) { model.addAudioInput(d) } }
-                    Divider()
+                    Separator()
                     Button(L10n.t("tone.add")) { model.addTone() }
                     Button(L10n.t("radio.menu")) { showRadio = true }
-                    Divider()
+                    Separator()
                     Button(L10n.t("aux.add")) { auxCount = min(auxCount + 1, 4); hideAux = false }
                         .disabled(auxCount >= 4)
                     Button(L10n.t("aux.remove")) { auxCount = max(auxCount - 1, 0) }
@@ -54,7 +54,7 @@ struct AudioMixerView: View {
                 .menuStyle(.borderlessButton).fixedSize()
                 .help(L10n.t("audio.add"))
             }
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: Theme.spaceS) {
                 if inputsFolded {
                     DockBar(title: L10n.f("mixer.inputs_folded", model.audioChannels.count), axis: .vertical) { inputsFolded = false }
                     Spacer(minLength: 0)
@@ -63,7 +63,7 @@ struct AudioMixerView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView(.horizontal) {
-                        HStack(alignment: .top, spacing: 6) {
+                        HStack(alignment: .top, spacing: Theme.spaceS) {
                             ForEach(model.audioChannels) { ch in
                                 ChannelStripView(vm: ch)
                             }
@@ -71,16 +71,16 @@ struct AudioMixerView: View {
                     }
                 }
                 if !hideAux && auxCount > 0 {
-                    Divider()
+                    Separator()
                     ForEach(model.auxBuses.prefix(auxCount)) { bus in
                         AuxStripView(bus: bus)
                     }
                 }
-                Divider()
+                Separator()
                 MasterStripView()
             }
         }
-        .padding(8)
+        .padding(Theme.spaceS)
         .panel()
         .dialog(isPresented: $showRadio, model) { RadioSearchSheet() }
     }
@@ -96,7 +96,7 @@ struct ChannelStripView: View {
     @AppStorage("mixer.auxCount") private var auxCount = 2
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Theme.spaceXS) {
             HStack(spacing: 2) {
                 if vm.isFileChannel { Image(systemName: "film").font(Theme.fontXS).help(L10n.t("audio.file")) }
                 if vm.isMusicChannel { Image(systemName: "music.note").font(Theme.fontXS).help(L10n.t("music.title")) }
@@ -120,13 +120,13 @@ struct ChannelStripView: View {
                 }
             }
             .frame(width: 84)
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 StereoMeter(source: .channel(vm.id))
                 VerticalFader(value: $vm.fader).disabled(vm.locked)
             }
             .frame(height: compact ? 90 : 120)
             Text(dbLabel).font(.system(size: Theme.sizeXS).monospacedDigit()).foregroundStyle(Theme.textDim)
-            HStack(spacing: 3) {
+            HStack(spacing: Theme.spaceXS) {
                 toggle(L10n.t("audio.mute"), $vm.muted, Theme.program)
                 toggle(L10n.t("audio.solo"), $vm.solo, Theme.warning)
                 toggle(L10n.t("audio.pgm"), $vm.toProgram, Theme.accent)
@@ -134,7 +134,7 @@ struct ChannelStripView: View {
             .disabled(vm.locked)
             if !compact { details.disabled(vm.locked) }
         }
-        .padding(4)
+        .padding(Theme.spaceXS)
         .card(stroke: hovering ? Color.white.opacity(0.2) : Theme.border)
         .onHover { hovering = $0 }
         .alert(L10n.f("audio.close_confirm", vm.name), isPresented: $confirmClose) {
@@ -149,7 +149,7 @@ struct ChannelStripView: View {
     @ViewBuilder private var details: some View {
             if let m = model.musicPlayer(vm.id) { MusicTransport(player: m) }
             if let r = model.radio(vm.id) { RadioTransport(radio: r) }
-            HStack(spacing: 3) {
+            HStack(spacing: Theme.spaceXS) {
                 let n = auxCount
                 if n > 0 { toggle("A", $vm.toBusA, Theme.preview).help(L10n.t("aux.send_a")) }
                 if n > 1 { toggle("B", $vm.toBusB, Theme.preview).help(L10n.t("aux.send_b")) }
@@ -167,15 +167,15 @@ struct ChannelStripView: View {
                 }
                 .contextMenu {
                     Button(L10n.t("audio.properties")) { showDSP = true }
-                    Divider()
+                    Separator()
                     Button(L10n.f("aux.mix_minus", "A")) { model.makeMixMinus(bus: 0, excluding: vm.id) }
                     Button(L10n.f("aux.mix_minus", "B")) { model.makeMixMinus(bus: 1, excluding: vm.id) }
-                    Divider()
+                    Separator()
                     Toggle(L10n.t("duck.trigger"), isOn: $vm.duckTrigger)
                     Toggle(L10n.t("duck.target"), isOn: $vm.duckTarget)
                     Toggle(L10n.t("automix.enable"), isOn: $vm.autoMix)
                     if let m = model.musicPlayer(vm.id) {
-                        Divider()
+                        Separator()
                         Button(L10n.t("music.add_tracks")) { model.addTracks(toMusic: vm.id) }
                         Toggle(L10n.t("music.loop"), isOn: Binding(get: { m.loopPlaylist }, set: { m.loopPlaylist = $0; model.objectWillChange.send() }))
                         Toggle(L10n.t("music.shuffle"), isOn: Binding(get: { m.shuffle }, set: { m.shuffle = $0; model.objectWillChange.send() }))
@@ -192,7 +192,7 @@ struct ChannelStripView: View {
                             }
                         }
                     }
-                    Divider()
+                    Separator()
                     Button(L10n.t("audio.close"), role: .destructive) { confirmClose = true }.disabled(vm.locked)
                 }
     }
@@ -215,7 +215,7 @@ struct ChannelStripView: View {
         } else {
             Menu {
                 Button(L10n.t("afv.off")) { model.setAFV(vm.id, input: nil) }
-                Divider()
+                Separator()
                 ForEach(model.inputs) { info in
                     Button((link == info.id ? "✓ " : "") + info.name) { model.setAFV(vm.id, input: info.id) }
                 }
@@ -269,10 +269,10 @@ struct MusicTransport: View {
                         .help("\(TimerMath.duration(player.position)) / \(TimerMath.duration(d))")
                 }
             }
-            HStack(spacing: 6) {
-                Button { player.previous() } label: { Image(systemName: "backward.fill") }
+            HStack(spacing: Theme.spaceS) {
+                Button { player.previous() } label: { Image(systemName: "backward.fill") }.help(L10n.t("common.previous"))
                 Button { player.togglePlay() } label: { Image(systemName: player.isPlaying ? "pause.fill" : "play.fill") }
-                Button { player.next() } label: { Image(systemName: "forward.fill") }
+                Button { player.next() } label: { Image(systemName: "forward.fill") }.help(L10n.t("common.next"))
             }
             .buttonStyle(.borderless).font(Theme.fontXS)
         }
@@ -336,7 +336,7 @@ struct AudioPropertiesSheet: View {
                         Picker("", selection: $page) { ForEach(Page.allCases) { Text($0.title).tag($0) } }
                             .labelsHidden().fixedSize()
                     }
-                    HStack(spacing: 3) {
+                    HStack(spacing: Theme.spaceXS) {
                         MeterView(levelDB: level?.l ?? -120, holdDB: level?.holdL ?? -120)
                         MeterView(levelDB: level?.r ?? -120, holdDB: level?.holdR ?? -120)
                     }
@@ -348,7 +348,7 @@ struct AudioPropertiesSheet: View {
                             VStack(spacing: 2) {
                                 ForEach(Page.allCases) { p in SidebarRow(title: p.title, icon: p.icon, selected: page == p) { page = p } }
                             }
-                            .padding(8)
+                            .padding(Theme.spaceS)
                         }
                         .frame(width: 180)
                         .background(Theme.panel)
@@ -363,7 +363,7 @@ struct AudioPropertiesSheet: View {
                         .buttonStyle(StudioButtonStyle(color: Theme.accent, active: true)).frame(width: 110)
                         .keyboardShortcut(.defaultAction)
                 }
-                .padding(.horizontal, 14).padding(.vertical, 10)
+                .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
                 .background(Theme.panel)
                 .overlay(alignment: .top) { Rectangle().fill(Theme.border).frame(height: 1) }
             }
@@ -401,6 +401,7 @@ struct AudioPropertiesSheet: View {
             Text(L10n.t("automix.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .formStyle(.grouped)
     }
 
     private var general: some View {
@@ -536,7 +537,7 @@ struct EQCurveView: View {
             let mid = size.height / 2
             var grid = Path()
             grid.move(to: CGPoint(x: 0, y: mid)); grid.addLine(to: CGPoint(x: size.width, y: mid))
-            ctx.stroke(grid, with: .color(Theme.textDim.opacity(0.4)), lineWidth: 0.5)
+            ctx.stroke(grid, with: .color(Theme.textDim.opacity(Theme.alphaLine)), lineWidth: 0.5)
             var path = Path()
             let n = 120
             for i in 0...n {
@@ -548,7 +549,7 @@ struct EQCurveView: View {
             }
             ctx.stroke(path, with: .color(Theme.accent), lineWidth: 1.5)
         }
-        .background(Theme.panelRaised.opacity(0.5))
+        .background(Theme.panelRaised.opacity(Theme.alphaDim))
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
     }
 }
@@ -559,9 +560,9 @@ struct AuxStripView: View {
     @ObservedObject var bus: AuxBusVM
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(bus.name).font(.system(size: Theme.sizeXS, weight: .heavy))
-            HStack(spacing: 4) {
+        VStack(spacing: Theme.spaceXS) {
+            Text(bus.name).font(.system(size: Theme.sizeXS, weight: .bold))
+            HStack(spacing: Theme.spaceXS) {
                 StereoMeter(source: .aux(bus.index))
                 VerticalFader(value: $bus.fader)
             }
@@ -574,7 +575,7 @@ struct AuxStripView: View {
                 .buttonStyle(.plain)
             Menu {
                 Button(L10n.t("aux.no_output")) { model.setAuxDevice(bus.index, uid: "") }
-                Divider()
+                Separator()
                 ForEach(model.outputDevices, id: \.uid) { d in
                     Button(d.name) { model.setAuxDevice(bus.index, uid: d.uid) }
                 }
@@ -584,7 +585,7 @@ struct AuxStripView: View {
             .menuStyle(.borderlessButton).fixedSize()
             .help(deviceName)
         }
-        .padding(4)
+        .padding(Theme.spaceXS)
         .frame(width: 70)
     }
 
@@ -599,9 +600,9 @@ struct MasterStripView: View {
     @State private var showFX = false
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(L10n.t("audio.master")).font(.system(size: Theme.sizeXS, weight: .heavy))
-            HStack(spacing: 4) {
+        VStack(spacing: Theme.spaceXS) {
+            Text(L10n.t("audio.master")).font(.system(size: Theme.sizeXS, weight: .bold))
+            HStack(spacing: Theme.spaceXS) {
                 StereoMeter(source: .master)
                 VerticalFader(value: $model.masterFader)
             }
@@ -617,7 +618,7 @@ struct MasterStripView: View {
             }
             .help(L10n.t("audio.monitor"))
         }
-        .padding(4)
+        .padding(Theme.spaceXS)
         .frame(width: 110)
         // Master inserts: right-click the master strip (the per-channel ones live in Audio Properties).
         .contextMenu { Button(L10n.t("plugins.master_menu")) { showFX = true } }
@@ -663,7 +664,7 @@ struct StereoMeterBars: View {
                 Text(peak > MeterView.floor ? String(format: "%.0f", peak) : "-∞")
                     .font(.system(size: Theme.sizeXS, weight: .semibold).monospacedDigit())
                     .foregroundStyle(peak > -6 ? Theme.meterRed : Theme.textDim)
-                    .help("Peak hold (dBFS)")
+                    .help(L10n.t("audio.peak_hold"))
                 HStack(spacing: 2) {
                     MeterScale()
                     MeterView(levelDB: level.l, holdDB: level.holdL)
@@ -692,7 +693,7 @@ struct MeterScale: View {
     }
 }
 
-/// Peak meter: green to -18 dBFS, yellow to -6, red above; peak-hold line.
+/// Peak meter in LED segments: green to -18 dBFS, yellow to -6, red above; peak-hold line.
 struct MeterView: View {
     let levelDB: Float
     let holdDB: Float
@@ -716,9 +717,14 @@ struct MeterView: View {
                     .offset(y: -h * Self.fraction(holdDB))
                     .opacity(holdDB > Self.floor ? 1 : 0)
             }
+            // 0.84.0: LED segments like a hardware desk (3 pt lamps, 1 pt gaps).
+            .mask {
+                VStack(spacing: 1) {
+                    ForEach(0..<max(Int(h / 4), 1), id: \.self) { _ in Rectangle() }
+                }
+            }
         }
         .frame(width: 8)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
     }
 
     static func fraction(_ db: Float) -> CGFloat {
@@ -763,7 +769,7 @@ struct VerticalFader: View {
             .simultaneousGesture(TapGesture(count: 2).onEnded { value = 0.75 }) // unity
         }
         .frame(width: 26)
-        .help("Double-click: 0 dB")
+        .help(L10n.t("audio.fader_reset"))
     }
 }
 /// Frequency and level of a test tone channel (in its audio properties).

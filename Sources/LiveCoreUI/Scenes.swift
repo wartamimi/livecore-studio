@@ -22,22 +22,22 @@ public enum LiveCoreScenes {
                     ForEach(model.recentProjects, id: \.self) { u in
                         Button(u.deletingPathExtension().lastPathComponent) { model.openRecent(u) }
                     }
-                    if !model.recentProjects.isEmpty { Divider() }
+                    if !model.recentProjects.isEmpty { Separator() }
                     Button(L10n.t("project.recent_clear")) { model.clearRecentProjects() }.disabled(model.recentProjects.isEmpty)
                 }
-                Divider()
+                Separator()
                 // 0.63.0: Save lives here (the system Save group did not show in every macOS version).
                 Button(L10n.t("project.save")) { model.saveProject() }.keyboardShortcut("s", modifiers: [.command])
                 Button(L10n.t("project.save_as")) { model.saveProjectAs() }.keyboardShortcut("s", modifiers: [.command, .shift])
                 Button(L10n.t("template.save_menu")) { model.saveAsTemplate() }.keyboardShortcut("t", modifiers: [.command, .option])
-                Divider()
+                Separator()
                 Button(L10n.t("template.menu")) { model.showTemplates = true }.keyboardShortcut("n", modifiers: [.command, .shift])
                 Menu(L10n.t("template.my_menu")) {
                     ForEach(model.userTemplates, id: \.self) { u in
                         Button(u.deletingPathExtension().lastPathComponent) { model.newFromUserTemplate(u) }
                     }
                     if model.userTemplates.isEmpty { Text(L10n.t("template.my_none")) }
-                    Divider()
+                    Separator()
                     Button(L10n.t("template.show_folder")) { model.revealUserTemplates() }
                     Button(L10n.t("template.refresh")) { model.refreshUserTemplates() }
                 }
@@ -52,15 +52,15 @@ public enum LiveCoreScenes {
             CommandMenu(L10n.t("menu.production")) {
                 Button(L10n.t("transition.cut")) { model.cut() }
                 Button(L10n.t("transition.auto")) { model.auto() }
-                Divider()
+                Separator()
                 Button(model.isStreamingActive ? L10n.t("stream.stop") : L10n.t("stream.start")) { model.requestToggleStream() }.disabled(model.streamLocked)
                 Button(model.isRecording ? L10n.t("record.stop") : L10n.t("record.start")) { model.requestToggleRecord() }.disabled(model.recordLocked)
-                Divider()
+                Separator()
                 Button(L10n.t("fullscreen.big")) { model.toggleFullscreen() }.keyboardShortcut("f", modifiers: [.command, .shift])
-                Divider()
+                Separator()
                 Button(L10n.t("preflight.menu")) { model.showPreflight = true }.keyboardShortcut("p", modifiers: [.command, .shift])
                 Button(L10n.t("outputs.menu")) { model.showOutputsPanel = true }.keyboardShortcut("o", modifiers: [.command, .shift])
-                Divider()
+                Separator()
                 Button(L10n.f("package.highlight_button", "\(model.highlightCount)")) { model.markHighlight() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])
             }
@@ -69,10 +69,10 @@ public enum LiveCoreScenes {
                 WindowCommand(title: L10n.t("macro.menu"), id: "macros", key: "k", modifiers: [.command, .option])
                 WindowCommand(title: L10n.t("automation.menu"), id: "automation", key: "a", modifiers: [.command, .option])
                 WindowCommand(title: L10n.t("prompter.menu"), id: "teleprompter", key: "p", modifiers: [.command, .option])
-                Divider()
+                Separator()
                 WindowCommand(title: L10n.t("highlights.menu"), id: "highlights", key: "j", modifiers: [.command, .shift])
                 Button(L10n.t("package.menu")) { model.makeClientPackage() }
-                Divider()
+                Separator()
                 WindowCommand(title: L10n.t("ai.menu"), id: "ai-assistant", key: "j", modifiers: [.command, .option])
             }
             CommandGroup(replacing: .appInfo) { AboutCommand() }
@@ -83,7 +83,7 @@ public enum LiveCoreScenes {
             }
             CommandGroup(before: .toolbar) {
                 WindowCommand(title: L10n.t("multiview.menu"), id: "multiview", key: "m", modifiers: [.command, .option])
-                Divider()
+                Separator()
             }
             CommandGroup(replacing: .help) { HelpCommands(model: model) }
         }

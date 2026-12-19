@@ -41,17 +41,17 @@ struct DialogHeader<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             IconChip(icon: icon, color: color)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
-                if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Theme.textDim).lineLimit(1) }
+                Text(title).font(Theme.fontHeadline).lineLimit(1).truncationMode(.tail)
+                if let subtitle { Text(subtitle).font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(1) }
             }
             Spacer(minLength: 8)
             trailing()
             Button(L10n.t("common.close"), action: close).keyboardShortcut(.cancelAction)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
         .background(Theme.panel)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
     }
@@ -73,7 +73,7 @@ struct IconChip: View {
             .font(.system(size: Theme.sizeL, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 30, height: 30)
-            .background(color.opacity(0.16))
+            .background(color.opacity(Theme.alphaSoft))
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
     }
 }
@@ -87,31 +87,16 @@ struct DialogTitle: View {
     init(_ icon: String, _ title: String) { self.icon = icon; self.title = title }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             IconChip(icon: icon)
-            Text(title).font(.headline).lineLimit(1)
+            Text(title).font(Theme.fontHeadline).lineLimit(1)
         }
         .padding(.bottom, 2)
     }
 }
 
-/// Small number badge in the tally colour (input tiles, Properties header).
-struct TallyBadge: View {
-    let number: Int
-    let color: Color?
-
-    var body: some View {
-        Text("\(number)")
-            .font(.system(size: Theme.sizeS, weight: .heavy).monospacedDigit())
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(color ?? Color.black.opacity(0.6))
-            .clipShape(Capsule())
-    }
-}
-
-/// One row of a side list (Settings, input Properties): icon in a small chip, the chosen row
-/// filled with the accent.
+/// One row of a side list (Settings, input Properties). 0.84.0: plain icon, the chosen row lit
+/// grey with an accent bar at its edge (no filled chips).
 struct SidebarRow: View {
     let title: String
     let icon: String
@@ -120,26 +105,26 @@ struct SidebarRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous)
         Button(action: action) {
-            HStack(spacing: 9) {
+            HStack(spacing: Theme.spaceS) {
                 Image(systemName: icon)
-                    .font(.system(size: Theme.sizeM, weight: .semibold))
-                    .frame(width: 24, height: 24)
-                    .background(Color.white.opacity(selected ? 0.22 : 0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
+                    .font(.system(size: Theme.sizeM))
+                    .foregroundStyle(selected ? Theme.text : Theme.textDim)
+                    .frame(width: 20)
                 Text(title).font(.system(size: Theme.sizeM, weight: selected ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 7).padding(.vertical, 5)
-            .foregroundStyle(selected ? Color.white : Theme.text)
-            .background(shape.fill(selected ? Theme.accent : (hovering ? Theme.panelHover : Color.clear)))
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, 6)
+            .foregroundStyle(selected ? Theme.text : Theme.textDim)
+            .background(selected || hovering ? Theme.panelHover : Color.clear)
+            .overlay(alignment: .leading) { if selected { Rectangle().fill(Theme.accent).frame(width: 2) } }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: hovering)
-        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: selected)
+        .animation(Theme.motion, value: hovering)
+        .animation(Theme.motion, value: selected)
     }
 }
 #endif

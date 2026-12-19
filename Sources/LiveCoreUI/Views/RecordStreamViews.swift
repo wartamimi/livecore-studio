@@ -12,25 +12,24 @@ struct ReplaySection: View {
     var body: some View { Live(model.live) { content } }
 
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 4) {
-                Text(L10n.t("replay.title").uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.textDim)
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
+            HStack(spacing: Theme.spaceXS) {
+                Text(L10n.t("replay.title")).font(.system(size: Theme.sizeS, weight: .semibold)).foregroundStyle(Theme.textDim)
                 Spacer(minLength: 0)
                 Toggle(L10n.t("replay.buffer"), isOn: Binding(get: { model.replayEnabled }, set: { model.setReplayEnabled($0) }))
-                    .toggleStyle(.switch).controlSize(.mini).labelsHidden()
+                    .toggleStyle(.switch).controlSize(.small).labelsHidden()
                     .help(L10n.t("replay.help"))
             }
             if model.replayEnabled {
-                HStack(spacing: 3) {
+                HStack(spacing: Theme.spaceXS) {
                     ForEach(ReplayIndex.lengths, id: \.self) { sec in
                         Button("\(Int(sec))s") { model.replayLast(sec) }
-                            .font(.system(size: Theme.sizeXS, weight: .bold))
-                            .buttonStyle(.bordered).controlSize(.small)
+                            .buttonStyle(StudioButtonStyle())
                             .disabled(model.replayAvailable < 1)
                             .help(L10n.f("replay.last", Int(sec)))
                     }
                 }
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.spaceXS) {
                     Picker("", selection: $model.replaySpeed) {
                         ForEach(ReplayIndex.speeds, id: \.self) { Text("\(Int($0 * 100))%").tag($0) }
                     }
@@ -39,7 +38,7 @@ struct ReplaySection: View {
                     if let r = model.replaySource, r.hasClip {
                         Button { r.isPlaying ? r.pause() : r.play() } label: { Image(systemName: r.isPlaying ? "pause.fill" : "play.fill") }
                             .buttonStyle(.borderless)
-                        Button { r.cue() } label: { Image(systemName: "backward.end.fill") }
+                        Button { r.cue() } label: { Image(systemName: "backward.end.fill") }.help(L10n.t("common.to_start"))
                             .buttonStyle(.borderless)
                     }
                 }
@@ -57,10 +56,10 @@ struct StreamDetails: View {
     var body: some View { Live(model.live) { content } }
 
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("stream.title"))
             ForEach(destinationRows, id: \.id) { row in
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     Circle().fill(color(row.stats)).frame(width: 7, height: 7)
                     Text(row.name).font(Theme.fontS).lineLimit(1)
                     Spacer()
@@ -76,7 +75,7 @@ struct StreamDetails: View {
         let s = model.streamStats
         switch s.state {
         case .live, .reconnecting, .connecting:
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 2) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: 2) {
                 GridRow { label(L10n.t("stream.bitrate")); value(String(format: "%.0f kbps", s.bitrateKbps)) }
                 GridRow { label(L10n.t("top.dropped")); value("\(s.droppedVideoFrames) net · \(s.encoderDropped) enc") }
                 GridRow { label(L10n.t("stream.queue")); value("\(s.queuedMs) ms") }
@@ -130,12 +129,12 @@ struct StreamDetails: View {
     }
 
     private func color(_ s: StreamingEngine.Stats?) -> Color {
-        guard let s else { return Theme.textDim.opacity(0.5) }
+        guard let s else { return Theme.textDim.opacity(Theme.alphaDim) }
         switch s.state {
         case .live: return Theme.program
         case .failed, .reconnecting: return Theme.warning
         case .connecting: return Theme.accent
-        default: return Theme.textDim.opacity(0.5)
+        default: return Theme.textDim.opacity(Theme.alphaDim)
         }
     }
 
@@ -163,7 +162,7 @@ struct RecordDetails: View {
     var body: some View { Live(model.live) { content } }
 
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("record.title"))
             Text(folderLabel).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1).truncationMode(.head)
             Picker(L10n.t("record.reminder"), selection: $reminder) {
@@ -211,16 +210,16 @@ struct MultiCorderDetails: View {
     var body: some View { Live(model.live) { content } }
 
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             SectionHeader(title: "MultiCorder")
             let p = model.settings.multiCorderRecording
             Text("\(p.videoCodec.label)\(p.videoCodec.usesBitrate ? " · \(p.bitrateKbps / 1000) Mbps" : "") · \(p.effectiveContainer.rawValue.uppercased()) · \(model.settings.output.size.width)×\(model.settings.output.size.height) \(model.settings.output.frameRate) fps")
                 .font(Theme.fontXS).foregroundStyle(Theme.textDim)
             ForEach(model.inputs) { i in
                 let on = model.multiCorder.contains(i.id)
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     Toggle(isOn: Binding(get: { on }, set: { _ in model.toggleISO(i.id) })) {
-                        HStack(spacing: 5) {
+                        HStack(spacing: Theme.spaceXS) {
                             if let t = model.inputTags[i.id] { Circle().fill(t.color).frame(width: 7, height: 7) }
                             Text("\(i.number)  \(i.name)").lineLimit(1)
                         }
@@ -233,7 +232,7 @@ struct MultiCorderDetails: View {
                         Picker("", selection: Binding(get: { model.multiCorder.ownBus(i.id) },
                                                       set: { model.multiCorder.setBus($0, for: i.id) })) {
                             Text(L10n.f("multicorder.bus_profile", busName(p.bus))).tag(OutputBus?.none)
-                            Divider()
+                            Separator()
                             ForEach(OutputBus.allCases, id: \.self) { b in Text(busName(b)).tag(OutputBus?.some(b)) }
                         }
                         .labelsHidden().controlSize(.small).frame(width: 130)
@@ -260,7 +259,7 @@ struct MultiCorderDetails: View {
 
     @ViewBuilder
     private func isoRow(_ i: ProductionEngine.InputInfo, _ s: RecordingEngine.Stats) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.spaceXS) {
             switch s.state {
             case .recording:
                 Circle().fill(Theme.program).frame(width: 6, height: 6)

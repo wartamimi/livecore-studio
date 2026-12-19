@@ -38,16 +38,16 @@ struct SplashView: View {
             VStack(spacing: 26) {
                 LiveCoreLogo(phase: phase, reduceMotion: reduceMotion)
                     .frame(width: 132, height: 132)
-                VStack(spacing: 6) {
+                VStack(spacing: Theme.spaceS) {
                     HStack(spacing: 0) {
                         Text("Live").foregroundStyle(LiveCoreLogo.orange)
                         Text("Core").foregroundStyle(.white)
                     }
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.spaceS) {
                         Circle().fill(Color.red)
                             .frame(width: 9, height: 9)
-                            .shadow(color: .red, radius: pulse ? 6 : 1)
+                            .shadow(color: Theme.program, radius: pulse ? 6 : 1)
                             .opacity(phase >= 4 ? 1 : 0)
                         Text("STUDIO")
                             .font(.system(size: Theme.sizeM, weight: .semibold))

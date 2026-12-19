@@ -20,17 +20,17 @@ struct VirtualSetSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("person.and.background.dotted", L10n.t(editing == nil ? "vset.add_title" : "vset.edit_title"))
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.spaceS), count: 4), spacing: Theme.spaceS) {
                     ForEach(VirtualSetTemplate.allCases, id: \.self) { t in tile(t) }
                 }
             }
             .frame(height: 300)
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: Theme.spaceL) {
                 preview
-                Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+                Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
                     ForEach(0..<design.template.spots.count, id: \.self) { i in
                         GridRow {
                             Text(L10n.f("vset.talent", i + 1))
@@ -83,7 +83,7 @@ struct VirtualSetSheet: View {
                 }
                 .font(Theme.fontM)
             }
-            HStack(spacing: 14) {
+            HStack(spacing: Theme.spaceM) {
                 Toggle(L10n.t("vset.desk_cut"), isOn: $design.deskCut)
                 Toggle(L10n.t("vset.auto_key"), isOn: $design.autoKey)
             }
@@ -100,14 +100,14 @@ struct VirtualSetSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 760)
         .onAppear(perform: load)
     }
 
     private func tile(_ t: VirtualSetTemplate) -> some View {
         Button { choose(t) } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: Theme.spaceXS) {
                 ZStack {
                     Color.black
                     if let img = thumbs[t] { Image(decorative: img, scale: 1).resizable().aspectRatio(contentMode: .fit) }
@@ -116,8 +116,8 @@ struct VirtualSetSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                 Text(L10n.t("vsettpl." + t.rawValue)).font(.system(size: Theme.sizeXS, weight: design.template == t ? .bold : .regular)).lineLimit(1)
             }
-            .padding(4)
-            .background(design.template == t ? Theme.accent.opacity(0.25) : Color.clear)
+            .padding(Theme.spaceXS)
+            .background(design.template == t ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous).stroke(design.template == t ? Theme.accent : Theme.border,
                                                               lineWidth: design.template == t ? 2 : 1))

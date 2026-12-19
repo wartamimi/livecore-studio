@@ -161,8 +161,8 @@ struct ShortcutSettingsView: View {
     @State private var confirmPreset: ShortcutPreset?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            HStack(spacing: Theme.spaceS) {
                 Menu {
                     ForEach(ShortcutPreset.allCases, id: \.self) { p in
                         Button(ShortcutStore.title(p)) { if map.isEmpty { map = p.map } else { confirmPreset = p } }
@@ -174,8 +174,8 @@ struct ShortcutSettingsView: View {
                 TextField(L10n.t("shortcut.search"), text: $search).textFieldStyle(.roundedBorder).frame(maxWidth: 200)
             }
             Text(map.isEmpty ? L10n.t("shortcut.empty_hint") : L10n.f("shortcut.count", map.bindings.count))
-                .font(.caption).foregroundStyle(Theme.textDim)
-            if !note.isEmpty { Text(note).font(.caption).foregroundStyle(Theme.warning) }
+                .font(Theme.fontXS).foregroundStyle(Theme.textDim)
+            if !note.isEmpty { Text(note).font(Theme.fontXS).foregroundStyle(Theme.warning) }
             List {
                 ForEach(ShortcutAction.Group.allCases, id: \.self) { g in
                     let rows = ShortcutAction.all.filter { $0.group == g && matches($0) }
@@ -210,8 +210,8 @@ struct ShortcutSettingsView: View {
                 Text(recording == a ? L10n.t("shortcut.press_key") : (map.combo(for: a)?.display ?? "—"))
                     .font(.system(size: Theme.sizeM, weight: .semibold, design: .monospaced))
                     .frame(minWidth: 110)
-                    .padding(.vertical, 3)
-                    .background(recording == a ? Theme.accent.opacity(0.35) : Theme.panelRaised)
+                    .padding(.vertical, Theme.spaceXS)
+                    .background(recording == a ? Theme.accent.opacity(Theme.alphaSelected) : Theme.panelRaised)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
             }
             .buttonStyle(.plain)

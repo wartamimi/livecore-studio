@@ -34,51 +34,51 @@ struct MultiviewView: View {
             Group {
                 switch layout {
                 case .standard:
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) { previewTile(large: true); programTile(large: true) }
+                    VStack(spacing: Theme.spaceXS) {
+                        HStack(spacing: Theme.spaceXS) { previewTile(large: true); programTile(large: true) }
                         ScrollView { inputGrid(columns: geo.size.width > 1400 ? 5 : (geo.size.width > 900 ? 4 : 3)) }
                     }
                 case .programBig:
-                    HStack(alignment: .top, spacing: 4) {
+                    HStack(alignment: .top, spacing: Theme.spaceXS) {
                         programTile(large: true).frame(width: geo.size.width * 0.66)
-                        VStack(spacing: 4) {
+                        VStack(spacing: Theme.spaceXS) {
                             previewTile(large: false)
                             ScrollView { inputGrid(columns: 2) }
                         }
                     }
                 case .programTop:
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) {
+                    VStack(spacing: Theme.spaceXS) {
+                        HStack(spacing: Theme.spaceXS) {
                             programTile(large: true)
                             previewTile(large: false).frame(width: geo.size.width * 0.28)
                         }
                         ScrollView(.horizontal) {
-                            LazyHStack(spacing: 4) {
+                            LazyHStack(spacing: Theme.spaceXS) {
                                 ForEach(model.inputs) { info in inputTile(info).frame(width: max(160, geo.size.width / 7)) }
                             }
                         }
                         .frame(height: max(100, geo.size.width / 7 * 9 / 16 + 8))
                     }
                 case .inputsLeft:
-                    HStack(alignment: .top, spacing: 4) {
+                    HStack(alignment: .top, spacing: Theme.spaceXS) {
                         ScrollView { inputGrid(columns: 2) }.frame(width: geo.size.width * 0.34)
-                        VStack(spacing: 4) { programTile(large: true); previewTile(large: true) }
+                        VStack(spacing: Theme.spaceXS) { programTile(large: true); previewTile(large: true) }
                     }
                 case .grid:
                     ScrollView {
                         let cols = geo.size.width > 1400 ? 4 : 3
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: cols), spacing: 4) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.spaceXS), count: cols), spacing: Theme.spaceXS) {
                             previewTile(large: false)
                             programTile(large: false)
                             ForEach(model.inputs) { info in inputTile(info) }
                         }
                     }
                 case .pvwPgm:
-                    HStack(spacing: 4) { previewTile(large: true); programTile(large: true) }
+                    HStack(spacing: Theme.spaceXS) { previewTile(large: true); programTile(large: true) }
                         .frame(maxHeight: .infinity)
                 }
             }
-            .padding(4)
+            .padding(Theme.spaceXS)
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
         .background(Color.black)
@@ -93,9 +93,9 @@ struct MultiviewView: View {
             } label: { Image(systemName: layout.icon) }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .padding(6)
+            .padding(Theme.spaceS)
             .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
-            .padding(8)
+            .padding(Theme.spaceS)
             .help(L10n.t("multiview.layout"))
         }
     }
@@ -121,7 +121,7 @@ struct MultiviewView: View {
     }
 
     private func inputGrid(columns: Int) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columns), spacing: 4) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.spaceXS), count: columns), spacing: Theme.spaceXS) {
             ForEach(model.inputs) { info in inputTile(info) }
         }
     }
@@ -153,21 +153,21 @@ struct MultiviewTile: View {
         PixelBufferView(feed: feed)
             .aspectRatio(aspect, contentMode: .fit)
             .overlay(alignment: .bottomLeading) {
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     Text(label).font(.system(size: large ? 14 : 11, weight: .bold)).lineLimit(1)
                     if !status.isHealthy && status != .starting {
                         Text(status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(1)
                     }
                 }
-                .padding(.horizontal, 6).padding(.vertical, 2)
+                .padding(.horizontal, Theme.spaceS).padding(.vertical, 2)
                 .background(tally ?? Color.black.opacity(0.65))
-                .padding(4)
+                .padding(Theme.spaceXS)
             }
             .overlay(alignment: .topTrailing) {
                 if onAir {
                     Text("ON AIR").font(.system(size: Theme.sizeS, weight: .heavy))
-                        .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(Theme.program).padding(4)
+                        .padding(.horizontal, Theme.spaceS).padding(.vertical, 1)
+                        .background(Theme.program).padding(Theme.spaceXS)
                 }
             }
             .overlay(Rectangle().stroke(tally ?? Color.white.opacity(0.15), lineWidth: tally == nil ? 1 : 3))

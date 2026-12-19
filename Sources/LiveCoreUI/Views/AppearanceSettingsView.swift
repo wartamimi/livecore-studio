@@ -11,27 +11,27 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.spaceL) {
                 section(L10n.t("appearance.theme")) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                         ForEach(AppearanceSettings.ThemeChoice.allCases, id: \.self) { t in themeCard(t) }
                     }
                 }
                 section(L10n.t("appearance.accent")) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.spaceM) {
                         ForEach(AppearanceSettings.AccentChoice.allCases, id: \.self) { c in accentDot(c) }
                     }
-                    .padding(.horizontal, 5).padding(.vertical, 5)
+                    .padding(.horizontal, Theme.spaceXS).padding(.vertical, Theme.spaceXS)
                 }
                 section(L10n.t("appearance.layout")) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                         ForEach(AppearanceSettings.DockLayout.allCases, id: \.self) { l in layoutCard(l) }
                     }
                 }
                 section(L10n.t("appearance.more")) {
                     Toggle(L10n.t("appearance.tally_safe"), isOn: Binding(get: { a.wrappedValue.tally == .colorSafe },
                                                                          set: { a.wrappedValue.tally = $0 ? .colorSafe : .classic }))
-                    Text(L10n.t("appearance.tally_safe_help")).font(.caption).foregroundStyle(Theme.textDim)
+                    Text(L10n.t("appearance.tally_safe_help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     Toggle(L10n.t("appearance.rounded"), isOn: a.roundedPanels)
                     Toggle(L10n.t("appearance.splash"), isOn: a.splash)
                 }
@@ -42,13 +42,13 @@ struct AppearanceSettingsView: View {
                 }
             }
             .padding(.top, 2)
-            .padding(.trailing, 6)
+            .padding(.trailing, Theme.spaceS)
         }
     }
 
     private func section<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(title).font(Theme.fontHeadline)
             c()
         }
     }
@@ -60,27 +60,27 @@ struct AppearanceSettingsView: View {
         let p = ThemePalette(probe)
         let on = model.appearance.theme == t
         return Button { a.wrappedValue.theme = t } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.spaceS) {
                 ZStack(alignment: .topLeading) {
                     p.background
-                    HStack(spacing: 3) {
+                    HStack(spacing: Theme.spaceXS) {
                         p.panel.frame(width: 18)
-                        VStack(spacing: 3) {
-                            HStack(spacing: 3) {
+                        VStack(spacing: Theme.spaceXS) {
+                            HStack(spacing: Theme.spaceXS) {
                                 p.panelRaised.overlay(Rectangle().stroke(p.preview, lineWidth: 1.5))
                                 p.panelRaised.overlay(Rectangle().stroke(p.program, lineWidth: 1.5))
                             }
-                            p.panel.overlay(alignment: .leading) { p.accent.frame(width: 22, height: 4).padding(4) }
+                            p.panel.overlay(alignment: .leading) { p.accent.frame(width: 22, height: 4).padding(Theme.spaceXS) }
                         }
                     }
-                    .padding(5)
+                    .padding(Theme.spaceXS)
                 }
                 .frame(height: 64)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
-                Text(L10n.t("appearance.theme.\(t.rawValue)")).font(.caption).lineLimit(1)
+                Text(L10n.t("appearance.theme.\(t.rawValue)")).font(Theme.fontXS).lineLimit(1)
             }
-            .padding(6)
-            .background(on ? Theme.accent.opacity(0.2) : Color.clear)
+            .padding(Theme.spaceS)
+            .background(on ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusM).stroke(on ? Theme.accent : Theme.border, lineWidth: on ? 2 : 1))
             .contentShape(Rectangle())
         }
@@ -94,7 +94,7 @@ struct AppearanceSettingsView: View {
         let on = model.appearance.accent == c
         return Button { a.wrappedValue.accent = c } label: {
             Circle().fill(col).frame(width: 24, height: 24)
-                .padding(3)
+                .padding(Theme.spaceXS)
                 .overlay(Circle().stroke(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2))
                 .contentShape(Circle())
                 .overlay { if c == .theme { Image(systemName: "wand.and.stars").font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(.white) } }
@@ -106,15 +106,15 @@ struct AppearanceSettingsView: View {
     private func layoutCard(_ l: AppearanceSettings.DockLayout) -> some View {
         let on = model.appearance.layout == l
         return Button { a.wrappedValue.layout = l } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.spaceS) {
                 LayoutSketch(layout: l).frame(height: 70)
-                Text(L10n.t("appearance.layout.\(l.rawValue)")).font(.caption.weight(.semibold)).lineLimit(1)
-                Text(L10n.t("appearance.layout.\(l.rawValue).help")).font(.caption2).foregroundStyle(Theme.textDim)
+                Text(L10n.t("appearance.layout.\(l.rawValue)")).font(Theme.fontXS.weight(.semibold)).lineLimit(1)
+                Text(L10n.t("appearance.layout.\(l.rawValue).help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(6)
+            .padding(Theme.spaceS)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(on ? Theme.accent.opacity(0.2) : Color.clear)
+            .background(on ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear)
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusM).stroke(on ? Theme.accent : Theme.border, lineWidth: on ? 2 : 1))
             .contentShape(Rectangle())
         }
@@ -159,7 +159,7 @@ private struct LayoutSketch: View {
                 }
             }
         }
-        .padding(3)
+        .padding(Theme.spaceXS)
         .background(Theme.background)
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
     }

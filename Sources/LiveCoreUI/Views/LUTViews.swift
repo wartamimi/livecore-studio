@@ -40,11 +40,11 @@ struct LUTSection: View {
             Text(L10n.t("lut.hint")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         .onAppear { library = model.lutLibrary() }
-        .sheet(isPresented: $showGenerator, onDismiss: {
+        .dialog(isPresented: $showGenerator, model) { LUTGeneratorSheet(input: input) }
+        .onChange(of: showGenerator) { open in
+            guard !open else { return }
             library = model.lutLibrary()
             adjust = model.adjust(of: input)
-        }) {
-            LUTGeneratorSheet(input: input).environmentObject(model)
         }
     }
 
@@ -74,18 +74,18 @@ struct LUTGeneratorSheet: View {
     @State private var saved = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.t("lut.generator")).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(L10n.t("lut.generator")).font(Theme.fontHeadline)
             Text(L10n.t("lut.generator_hint")).font(Theme.fontS).foregroundStyle(Theme.textDim)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                 ForEach(LUTPreset.all) { p in
                     Button {
                         presetID = p.id; look = p.look
                         if name == "My Look" || LUTPreset.all.contains(where: { $0.name == name }) { name = p.name }
                     } label: {
                         Text(p.name).font(.system(size: Theme.sizeS, weight: .medium)).lineLimit(1)
-                            .frame(maxWidth: .infinity).padding(.vertical, 6)
-                            .background(presetID == p.id ? Theme.accent.opacity(0.35) : Theme.panelRaised)
+                            .frame(maxWidth: .infinity).padding(.vertical, Theme.spaceS)
+                            .background(presetID == p.id ? Theme.accent.opacity(Theme.alphaSelected) : Theme.panelRaised)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -146,7 +146,7 @@ struct LUTGeneratorSheet: View {
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 560, height: 680)
         .onAppear {
             original = model.adjust(of: input)

@@ -26,9 +26,9 @@ struct SceneEditorSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("\(L10n.t("scene.title")) — \(name(input))").font(.headline)
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text("\(L10n.t("scene.title")) — \(name(input))").font(Theme.fontHeadline)
+            HStack(alignment: .top, spacing: Theme.spaceM) {
                 canvas.frame(width: canvasBox.width, height: canvasBox.height)
                 inspector.frame(width: 280)
             }
@@ -39,7 +39,7 @@ struct SceneEditorSheet: View {
                 Button(L10n.t("common.ok")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .onAppear {
             layers = model.layers(of: input)
             selected = layers.count > 1 ? layers.count - 1 : 0
@@ -143,7 +143,7 @@ struct SceneEditorSheet: View {
     // MARK: Inspector
 
     private var inspector: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 Text(L10n.t("scene.layers")).font(.system(size: Theme.sizeS, weight: .bold))
                 Spacer()
@@ -169,8 +169,8 @@ struct SceneEditorSheet: View {
             }
             .frame(height: 110)
             HStack {
-                Button { move(by: 1) } label: { Image(systemName: "arrow.up") }.disabled(selected == 0 || selected >= layers.count - 1)
-                Button { move(by: -1) } label: { Image(systemName: "arrow.down") }.disabled(selected <= 1)
+                Button { move(by: 1) } label: { Image(systemName: "arrow.up") }.help(L10n.t("common.move_up")).disabled(selected == 0 || selected >= layers.count - 1)
+                Button { move(by: -1) } label: { Image(systemName: "arrow.down") }.help(L10n.t("common.move_down")).disabled(selected <= 1)
                 Spacer()
                 Button { duplicateSelected() } label: { Image(systemName: "plus.square.on.square") }
                     .help(L10n.t("scene.duplicate")).disabled(selected == 0 && isScene)
@@ -178,7 +178,7 @@ struct SceneEditorSheet: View {
                     .help(L10n.t("scene.distribute_h")).disabled(layers.count - (isScene ? 1 : 0) < 2)
                 Button { distribute(horizontal: false) } label: { Image(systemName: "distribute.vertical.center") }
                     .help(L10n.t("scene.distribute_v")).disabled(layers.count - (isScene ? 1 : 0) < 2)
-                Button(role: .destructive) { removeSelected() } label: { Image(systemName: "trash") }.disabled(selected == 0)
+                Button(role: .destructive) { removeSelected() } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).disabled(selected == 0)
             }
             if layers.indices.contains(selected) {
                 let l = layers[selected]
@@ -207,8 +207,8 @@ struct SceneEditorSheet: View {
 
     @ViewBuilder
     private func geometryEditor(_ l: Layer) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
+            HStack(spacing: Theme.spaceXS) {
                 numberField("X", \.x, l); numberField("Y", \.y, l)
                 numberField("W", \.width, l); numberField("H", \.height, l)
             }
@@ -225,10 +225,10 @@ struct SceneEditorSheet: View {
             }
             HStack(spacing: 2) {
                 Text(L10n.t("scene.nudge")).foregroundStyle(Theme.textDim)
-                Button { nudge(-0.01, 0) } label: { Image(systemName: "arrow.left") }
-                Button { nudge(0.01, 0) } label: { Image(systemName: "arrow.right") }
-                Button { nudge(0, -0.01) } label: { Image(systemName: "arrow.up") }
-                Button { nudge(0, 0.01) } label: { Image(systemName: "arrow.down") }
+                Button { nudge(-0.01, 0) } label: { Image(systemName: "arrow.left") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0.01, 0) } label: { Image(systemName: "arrow.right") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0, -0.01) } label: { Image(systemName: "arrow.up") }.help(L10n.t("scene.nudge"))
+                Button { nudge(0, 0.01) } label: { Image(systemName: "arrow.down") }.help(L10n.t("scene.nudge"))
             }
         }
         .buttonStyle(.borderless)
@@ -291,7 +291,7 @@ struct SceneEditorSheet: View {
     private func styleEditor(_ l: Layer) -> some View {
         let st = l.style ?? LayerStyle()
         DisclosureGroup(L10n.t("scene.style")) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.spaceXS) {
                 Picker(L10n.t("scene.shape"), selection: styleBinding(\.shape)) {
                     Text(L10n.t("scene.shape.rectangle")).tag(LayerStyle.Shape.rectangle)
                     Text(L10n.t("scene.shape.ellipse")).tag(LayerStyle.Shape.ellipse)
@@ -322,7 +322,7 @@ struct SceneEditorSheet: View {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.spaceXS) {
             Text(title).frame(width: 70, alignment: .leading)
             SoftSlider(value: value, in: range)
             Text("\(Int((value.wrappedValue * 100).rounded()))%").font(.system(size: Theme.sizeXS).monospacedDigit()).frame(width: 34, alignment: .trailing)

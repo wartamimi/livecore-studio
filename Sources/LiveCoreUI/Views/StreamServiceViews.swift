@@ -20,7 +20,7 @@ struct StreamServiceRow: View {
         HStack {
             Menu {
                 ForEach(StreamService.all) { s in Button(s.name) { apply(s) } }
-                Divider()
+                Separator()
                 Button(L10n.t("stream.service_custom")) { server = ""; backup = "" }
             } label: {
                 Label(service?.name ?? L10n.t("stream.service_custom"), systemImage: "dot.radiowaves.left.and.right")
@@ -66,7 +66,7 @@ private struct StreamLoginSheet: View {
     private var account: String { "oauth-\(login.rawValue)" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("person.badge.key", L10n.f("stream.login_title", login == .youtube ? "YouTube" : "Twitch"))
             Text(L10n.t("stream.login_help_\(login.rawValue)")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
@@ -88,7 +88,7 @@ private struct StreamLoginSheet: View {
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 440)
         .onAppear {
             clientID = (try? KeychainStore.load(account: account + "-id")) ?? ""

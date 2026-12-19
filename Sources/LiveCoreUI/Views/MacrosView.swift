@@ -12,14 +12,14 @@ struct MacrosWindow: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            Separator()
             HStack(spacing: 0) {
                 list.frame(width: 250)
-                Divider()
+                Separator()
                 if let id = selection, let k = model.macroBook.macros.firstIndex(where: { $0.id == id }) {
                     MacroEditor(index: k).id(id)
                 } else {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.spaceS) {
                         Text(L10n.t("macro.empty")).foregroundStyle(Theme.textDim)
                         Button(L10n.t("macro.new")) { selection = model.addMacro() }
                     }
@@ -31,7 +31,7 @@ struct MacrosWindow: View {
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.spaceS) {
             Button { selection = model.addMacro() } label: { Label(L10n.t("macro.new"), systemImage: "plus") }
             Toggle(L10n.t("macro.triggers_on"), isOn: $model.macroTriggersEnabled).toggleStyle(.switch).controlSize(.small)
             if model.macroTriggersTripped {
@@ -40,13 +40,13 @@ struct MacrosWindow: View {
             Spacer()
             Button(L10n.t("macro.stop_all")) { model.stopAllMacros() }.disabled(model.runningMacros.isEmpty)
         }
-        .padding(10)
+        .padding(Theme.spaceS)
     }
 
     private var list: some View {
         List(selection: $selection) {
             ForEach(Array(model.macroBook.macros.enumerated()), id: \.element.id) { k, m in
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     Text("M\(k + 1)").font(.system(size: Theme.sizeS, weight: .bold)).monospacedDigit()
                         .foregroundStyle(k < MacroBook.maxNumber ? Theme.text : Theme.textDim)
                     VStack(alignment: .leading, spacing: 1) {
@@ -68,7 +68,7 @@ struct MacrosWindow: View {
                     Button(L10n.t("macro.duplicate")) { model.duplicateMacro(m.id) }
                     Button(L10n.t("macro.move_up")) { model.moveMacro(m.id, by: -1) }.disabled(k == 0)
                     Button(L10n.t("macro.move_down")) { model.moveMacro(m.id, by: 1) }.disabled(k == model.macroBook.macros.count - 1)
-                    Divider()
+                    Separator()
                     Button(L10n.t("macro.delete"), role: .destructive) {
                         if selection == m.id { selection = nil }
                         model.deleteMacro(m.id)
@@ -92,7 +92,7 @@ private struct MacroEditor: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Theme.spaceM) {
                 HStack {
                     TextField(L10n.t("macro.name"), text: macro.name).textFieldStyle(.roundedBorder).frame(maxWidth: 320)
                     Text(L10n.f("macro.number", index + 1)).foregroundStyle(Theme.textDim)
@@ -101,17 +101,17 @@ private struct MacroEditor: View {
                         .disabled(model.runningMacros.contains(macro.wrappedValue.id))
                 }
                 GroupBox(L10n.t("macro.steps")) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         if macro.wrappedValue.steps.isEmpty { Text(L10n.t("macro.no_steps")).foregroundStyle(Theme.textDim) }
                         ForEach(Array(macro.wrappedValue.steps.enumerated()), id: \.element.id) { k, _ in stepRow(k) }
                         Menu { stepKindItems { kind in addStep(kind) } } label: { Label(L10n.t("macro.add_step"), systemImage: "plus") }
                             .fixedSize()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(4)
+                    .padding(Theme.spaceXS)
                 }
                 GroupBox(L10n.t("macro.triggers")) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Theme.spaceS) {
                         if macro.wrappedValue.triggers.isEmpty { Text(L10n.t("macro.no_triggers")).foregroundStyle(Theme.textDim) }
                         ForEach(Array(macro.wrappedValue.triggers.enumerated()), id: \.element.id) { k, _ in triggerRow(k) }
                         Menu {
@@ -124,12 +124,12 @@ private struct MacroEditor: View {
                             .fixedSize()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(4)
+                    .padding(Theme.spaceXS)
                 }
                 Text(L10n.t("macro.help")).font(Theme.fontS).foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
+            .padding(Theme.spaceM)
         }
     }
 
@@ -145,7 +145,7 @@ private struct MacroEditor: View {
             [.streamStart, .streamStop, .recordStart, .recordStop, .snapshot, .highlight],
         ]
         ForEach(0..<groups.count, id: \.self) { g in
-            if g > 0 { Divider() }
+            if g > 0 { Separator() }
             ForEach(groups[g], id: \.self) { kind in Button(L10n.t("macro.step.\(kind.rawValue)")) { pick(kind) } }
         }
     }
@@ -169,8 +169,8 @@ private struct MacroEditor: View {
     private func stepRow(_ k: Int) -> some View {
         let s = step(k)
         let v = s.wrappedValue
-        return VStack(alignment: .leading, spacing: 4) {
-        HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: Theme.spaceXS) {
+        HStack(spacing: Theme.spaceS) {
             Text("\(k + 1).").monospacedDigit().frame(width: 22, alignment: .trailing).foregroundStyle(Theme.textDim)
             Menu { stepKindItems { kind in
                 var n = s.wrappedValue
@@ -225,7 +225,7 @@ private struct MacroEditor: View {
             }
             Menu {
                 Button(L10n.t("macro.cond.none")) { s.wrappedValue.condition = nil }
-                Divider()
+                Separator()
                 ForEach(MacroCondition.Kind.allCases, id: \.self) { c in
                     Button(L10n.t("macro.cond.\(c.rawValue)")) {
                         s.wrappedValue.condition = MacroCondition(c, input: c.needsInput ? (v.condition?.input ?? model.switcher.program ?? model.inputs.first?.id) : nil)
@@ -235,13 +235,13 @@ private struct MacroEditor: View {
                 .menuStyle(.borderlessButton).fixedSize().help(L10n.t("macro.cond.help"))
             if !v.isComplete { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).help(L10n.t("macro.incomplete")) }
             Spacer()
-            Button { move(k, -1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.borderless).disabled(k == 0)
-            Button { move(k, 1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.borderless)
+            Button { move(k, -1) } label: { Image(systemName: "chevron.up") }.help(L10n.t("common.move_up")).buttonStyle(.borderless).disabled(k == 0)
+            Button { move(k, 1) } label: { Image(systemName: "chevron.down") }.help(L10n.t("common.move_down")).buttonStyle(.borderless)
                 .disabled(k == macro.wrappedValue.steps.count - 1)
-            Button { macro.wrappedValue.steps.remove(at: k) } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+            Button { macro.wrappedValue.steps.remove(at: k) } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
         }
             if let c = v.condition {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.spaceS) {
                     Text(L10n.t("macro.cond.only_if")).foregroundStyle(Theme.textDim)
                     Text(L10n.t("macro.cond.\(c.kind.rawValue)"))
                     if c.kind.needsInput {
@@ -278,7 +278,7 @@ private struct MacroEditor: View {
             get: { macro.wrappedValue.triggers.indices.contains(k) ? macro.wrappedValue.triggers[k] : MacroTrigger(.programIn) },
             set: { if macro.wrappedValue.triggers.indices.contains(k) { macro.wrappedValue.triggers[k] = $0 } })
         let v = t.wrappedValue
-        return HStack(spacing: 8) {
+        return HStack(spacing: Theme.spaceS) {
             Toggle("", isOn: t.enabled).labelsHidden()
             Picker("", selection: t.event) {
                 ForEach(MacroTriggerEvent.allCases, id: \.self) { e in Text(L10n.t("macro.event.\(e.rawValue)")).tag(e) }
@@ -293,7 +293,7 @@ private struct MacroEditor: View {
                 }
             }
             Spacer()
-            Button { macro.wrappedValue.triggers.remove(at: k) } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+            Button { macro.wrappedValue.triggers.remove(at: k) } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
         }
     }
 }

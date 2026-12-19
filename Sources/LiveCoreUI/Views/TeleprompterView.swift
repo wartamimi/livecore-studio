@@ -61,12 +61,13 @@ public struct TeleprompterWindow: View {
     public init() {}
 
     public var body: some View {
-        TeleprompterBody(p: model.prompter)
+        TeleprompterBody(p: model.prompter, model: model)
     }
 }
 
 private struct TeleprompterBody: View {
     @ObservedObject var p: TeleprompterModel
+    let model: AppModel
     @State private var editing = false
     @State private var contentHeight: CGFloat = 1
     @State private var showControls = true
@@ -90,40 +91,40 @@ private struct TeleprompterBody: View {
             }
             .clipped()
             .onPreferenceChange(HeightKey.self) { contentHeight = max($0, 1) }
-            .overlay(alignment: .bottom) { if showControls { controls.padding(10) } }
+            .overlay(alignment: .bottom) { if showControls { controls.padding(Theme.spaceS) } }
         }
         .background(KeyCatcher { key in handleKey(key) })
-        .sheet(isPresented: $editing) { editor }
+        .dialog(isPresented: $editing, model) { editor }
         .onTapGesture(count: 2) { showControls.toggle() }
     }
 
     private var controls: some View {
-        HStack(spacing: 10) {
-            Button { p.perform(.restart) } label: { Image(systemName: "backward.end.fill") }
-            Button { p.perform(.back) } label: { Image(systemName: "gobackward.5") }
+        HStack(spacing: Theme.spaceS) {
+            Button { p.perform(.restart) } label: { Image(systemName: "backward.end.fill") }.help(L10n.t("common.to_start"))
+            Button { p.perform(.back) } label: { Image(systemName: "gobackward.5") }.help(L10n.t("prompter.back5"))
             Button { p.perform(.toggle) } label: { Image(systemName: p.running ? "pause.fill" : "play.fill") }
                 .keyboardShortcut(.space, modifiers: [])
-            Button { p.perform(.forward) } label: { Image(systemName: "goforward.5") }
-            Divider().frame(height: 18)
-            Button { p.perform(.slower) } label: { Image(systemName: "tortoise.fill") }
+            Button { p.perform(.forward) } label: { Image(systemName: "goforward.5") }.help(L10n.t("prompter.forward5"))
+            Separator().frame(height: 18)
+            Button { p.perform(.slower) } label: { Image(systemName: "tortoise.fill") }.help(L10n.t("prompter.slower"))
             Text("\(Int(p.script.clampedWPM)) \(L10n.t("prompter.wpm"))").monospacedDigit().frame(minWidth: 90)
-            Button { p.perform(.faster) } label: { Image(systemName: "hare.fill") }
-            Divider().frame(height: 18)
-            Button { p.perform(.smaller) } label: { Image(systemName: "textformat.size.smaller") }
-            Button { p.perform(.bigger) } label: { Image(systemName: "textformat.size.larger") }
+            Button { p.perform(.faster) } label: { Image(systemName: "hare.fill") }.help(L10n.t("prompter.faster"))
+            Separator().frame(height: 18)
+            Button { p.perform(.smaller) } label: { Image(systemName: "textformat.size.smaller") }.help(L10n.t("prompter.smaller"))
+            Button { p.perform(.bigger) } label: { Image(systemName: "textformat.size.larger") }.help(L10n.t("prompter.bigger"))
             Toggle(L10n.t("prompter.mirror"), isOn: $p.script.mirror).toggleStyle(.button)
-            Divider().frame(height: 18)
+            Separator().frame(height: 18)
             Button(L10n.t("prompter.edit")) { p.running = false; editing = true }
             Text(String(format: "%.0f%%", p.position * 100)).monospacedDigit().foregroundStyle(Theme.textDim)
         }
-        .padding(.horizontal, 12).padding(.vertical, 6)
+        .padding(.horizontal, Theme.spaceM).padding(.vertical, Theme.spaceS)
         .background(.ultraThinMaterial, in: Capsule())
         .preferredColorScheme(.dark)
     }
 
     private var editor: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.t("prompter.edit_title")).font(.headline)
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            Text(L10n.t("prompter.edit_title")).font(Theme.fontHeadline)
             TextEditor(text: $p.script.text).font(Theme.fontL).frame(minWidth: 560, minHeight: 360)
             HStack {
                 Text(L10n.f("prompter.words", p.script.wordCount, Int((p.script.readingSeconds / 60).rounded(.up))))
@@ -132,7 +133,7 @@ private struct TeleprompterBody: View {
                 Button(L10n.t("prompter.done")) { editing = false }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
     }
 
     private func handleKey(_ key: UInt16) -> Bool {

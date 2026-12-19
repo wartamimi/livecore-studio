@@ -18,7 +18,7 @@ struct SourceViewerWindow: View {
             .aspectRatio(CGFloat(model.outputFormat.size.width) / CGFloat(max(1, model.outputFormat.size.height)), contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.spaceS) {
                 if let id = model.viewerInput, let info = model.inputs.first(where: { $0.id == id }) {
                     Text("\(info.number)  \(info.name)").font(.system(size: Theme.sizeM, weight: .semibold))
                     Spacer()
@@ -33,7 +33,7 @@ struct SourceViewerWindow: View {
                 }
                 .help(L10n.t("viewer.fullscreen_help"))
             }
-            .padding(8)
+            .padding(Theme.spaceS)
         }
         .background(Backdrop())
         .onDisappear { model.closeViewer() }
@@ -61,7 +61,7 @@ struct CaptureCardSheet: View {
     @State private var deinterlace = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("video", editing == nil ? L10n.t("capturecard.add_title") : L10n.t("capturecard.edit_title"))
             Form {
                 Picker(L10n.t("capturecard.device"), selection: $deviceID) {
@@ -121,7 +121,7 @@ struct CaptureCardSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 500)
         .onAppear(perform: load)
         .onChange(of: size) { _ in if !codecs.contains(codec) { codec = "" } }
@@ -239,9 +239,9 @@ struct InputAdjustSheet: View {
     @State private var a = InputAdjust()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             if !embedded {
-                Text("\(L10n.t("adjust.title")) — \(model.inputs.first { $0.id == input }?.name ?? "")").font(.headline)
+                Text("\(L10n.t("adjust.title")) — \(model.inputs.first { $0.id == input }?.name ?? "")").font(Theme.fontHeadline)
             }
             Form {
                 row(L10n.t("adjust.brightness"), \.brightness, -0.5...0.5, "%+.2f")
@@ -309,7 +309,7 @@ struct SlideshowSheet: View {
     @State private var templateID = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             DialogTitle("photo.stack", L10n.t("slideshow.title"))
             HStack {
                 Button(L10n.t("slideshow.pick_folder")) { if let f = model.pickFolder() { folder = f; urls = SlideshowSource.images(inFolder: f) } }
@@ -322,14 +322,14 @@ struct SlideshowSheet: View {
                     .font(Theme.fontXS).foregroundStyle(Theme.textDim).lineLimit(2)
             }
             Text(L10n.t("slideshow.templates")).font(.system(size: Theme.sizeS, weight: .semibold))
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Theme.spaceS)], spacing: Theme.spaceS) {
                 ForEach(SlideshowTemplate.all, id: \.id) { t in
                     Button {
                         templateID = t.id; look = t.look; interval = t.interval; fade = t.fade; kenBurns = t.kenBurns; loop = t.loop
                     } label: {
                         Text(L10n.t("slideshow.tpl.\(t.id)")).font(.system(size: Theme.sizeS, weight: .medium))
-                            .frame(maxWidth: .infinity).padding(.vertical, 6)
-                            .background(templateID == t.id ? Theme.accent.opacity(0.35) : Theme.panelRaised)
+                            .frame(maxWidth: .infinity).padding(.vertical, Theme.spaceS)
+                            .background(templateID == t.id ? Theme.accent.opacity(Theme.alphaSelected) : Theme.panelRaised)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -383,7 +383,7 @@ struct SlideshowSheet: View {
                 .disabled(urls.isEmpty)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 540)
         .onAppear {
             if let id = editing, let s = model.slideshowSource(id) {

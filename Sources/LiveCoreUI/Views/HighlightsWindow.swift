@@ -8,8 +8,8 @@ struct HighlightsWindow: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
+            HStack(spacing: Theme.spaceS) {
                 Button { model.markHighlight() } label: {
                     Label(L10n.f("package.highlight_button", "\(model.highlightCount)"), systemImage: "star.fill")
                 }
@@ -30,7 +30,7 @@ struct HighlightsWindow: View {
                 Spacer()
             }
         }
-        .padding(14)
+        .padding(Theme.spaceM)
         .onAppear { if model.highlightSession == nil { model.loadLastRecordingHighlights() } }
         .onChange(of: model.isRecording) { _ in model.loadLastRecordingHighlights() }
     }
@@ -39,7 +39,7 @@ struct HighlightsWindow: View {
         List {
             if s.marks.isEmpty { Text(L10n.t("highlights.none")).foregroundStyle(Theme.textDim) }
             ForEach(s.marks) { m in
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.spaceS) {
                     Toggle("", isOn: binding(m, \.enabled)).labelsHidden()
                     Text(ClientPackage.timestamp(max(0, m.offset))).monospacedDigit().frame(width: 64, alignment: .leading)
                     TextField(L10n.t("highlights.title_hint"), text: binding(m, \.title))
@@ -64,7 +64,7 @@ struct HighlightsWindow: View {
     }
 
     private var settings: some View {
-        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+        Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
             GridRow {
                 Text(L10n.t("highlights.pre_roll"))
                 Stepper(value: $model.highlightSettings.preRoll, in: 0...120, step: 1) {

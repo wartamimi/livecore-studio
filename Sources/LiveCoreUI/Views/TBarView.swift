@@ -20,10 +20,10 @@ struct TBarControl: View {
     private var lit: Bool { progress > 0.001 || auto }
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: Theme.spaceXS) {
             lever
             Text("\(Int((progress * 100).rounded()))%")
-                .font(.system(size: Theme.sizeM, weight: .bold, design: .monospaced))
+                .font(.system(size: Theme.sizeM, weight: .bold).monospacedDigit())
                 .foregroundStyle(lit ? Theme.accent : Theme.textDim)
         }
         .help(L10n.t("tbar.help"))
@@ -89,15 +89,15 @@ struct TBarControl: View {
                 .fill(LinearGradient(colors: [Color(white: 0.92), Color(white: 0.62), Color(white: 0.78)],
                                      startPoint: .leading, endPoint: .trailing))
             RoundedRectangle(cornerRadius: Theme.radiusS).stroke(Color.black.opacity(0.55), lineWidth: 1)
-            HStack(spacing: 3) {
+            HStack(spacing: Theme.spaceXS) {
                 ForEach(0..<3, id: \.self) { _ in
                     Rectangle().fill(Color.black.opacity(0.35)).frame(width: 1)
                         .overlay(Rectangle().fill(Color.white.opacity(0.6)).frame(width: 1).offset(x: 1))
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, Theme.spaceS)
             Rectangle().fill(lit ? Theme.accent : Theme.program.opacity(0.85))
-                .frame(width: 2).padding(.vertical, 3).offset(x: handleWidth / 2 - 4)
+                .frame(width: 2).padding(.vertical, Theme.spaceXS).offset(x: handleWidth / 2 - 4)
         }
         .frame(width: handleWidth, height: trackHeight + 10)
         .shadow(color: .black.opacity(0.6), radius: 3, x: 1, y: 2)

@@ -26,7 +26,7 @@ struct QRCodeSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
                 DialogTitle("qrcode", L10n.t(editing == nil ? "qr.add_title" : "qr.edit_title"))
                 Spacer()
@@ -39,9 +39,9 @@ struct QRCodeSheet: View {
                     .fixedSize()
                 }
             }
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: Theme.spaceM) {
                 itemList.frame(width: 170)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     Picker("", selection: $page) {
                         ForEach(Page.allCases, id: \.self) { Text(L10n.t("qr.page." + $0.rawValue)).tag($0) }
                     }
@@ -55,11 +55,11 @@ struct QRCodeSheet: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.trailing, 6)
+                        .padding(.trailing, Theme.spaceS)
                     }
                     .frame(height: 360)
                 }
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.spaceS) {
                     ZStack {
                         Checkerboard()
                         if let img = preview { Image(decorative: img, scale: 1).resizable().aspectRatio(contentMode: .fit) }
@@ -89,7 +89,7 @@ struct QRCodeSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(16)
+        .padding(Theme.spaceL)
         .frame(width: 940)
         .onAppear(perform: load)
         .onChange(of: design) { _ in refresh() }
@@ -98,11 +98,11 @@ struct QRCodeSheet: View {
     // MARK: Items
 
     private var itemList: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             Text(L10n.t("qr.items")).font(.system(size: Theme.sizeS, weight: .semibold)).foregroundStyle(Theme.textDim)
             List(selection: Binding(get: { design.selected }, set: { if let v = $0 { design.selected = v } })) {
                 ForEach(Array(design.items.enumerated()), id: \.offset) { i, it in
-                    HStack(spacing: 6) {
+                    HStack(spacing: Theme.spaceS) {
                         Image(systemName: icon(it.kind)).frame(width: 14)
                         Text(it.name.isEmpty ? "QR" : it.name).lineLimit(1)
                     }
@@ -111,7 +111,7 @@ struct QRCodeSheet: View {
             }
             .listStyle(.bordered(alternatesRowBackgrounds: false))
             .frame(height: 300)
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 Button { design.items.append(QRItem(name: "QR \(design.items.count + 1)")); design.selected = design.items.count - 1 } label: { Image(systemName: "plus") }
                     .help(L10n.t("qr.item_add"))
                 Button {
@@ -122,8 +122,8 @@ struct QRCodeSheet: View {
                 Button { design.items.remove(at: index); design.selected = max(0, index - 1) } label: { Image(systemName: "minus") }
                     .disabled(design.items.count < 2).help(L10n.t("qr.item_remove"))
                 Spacer()
-                Button { move(-1) } label: { Image(systemName: "chevron.up") }.disabled(index == 0)
-                Button { move(1) } label: { Image(systemName: "chevron.down") }.disabled(index >= design.items.count - 1)
+                Button { move(-1) } label: { Image(systemName: "chevron.up") }.help(L10n.t("common.move_up")).disabled(index == 0)
+                Button { move(1) } label: { Image(systemName: "chevron.down") }.help(L10n.t("common.move_down")).disabled(index >= design.items.count - 1)
             }
             .buttonStyle(.borderless)
         }
@@ -153,7 +153,7 @@ struct QRCodeSheet: View {
     // MARK: Content
 
     private var contentPage: some View {
-        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 7) {
+        Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
             row(L10n.t("qr.name")) { TextField("", text: item.name) }
             row(L10n.t("qr.kind")) {
                 Picker("", selection: item.kind) {
@@ -205,7 +205,7 @@ struct QRCodeSheet: View {
                 }
                 note(L10n.t("qr.image_help"))
             }
-            Divider().gridCellColumns(2)
+            Separator().gridCellColumns(2)
             row(L10n.t("qr.card_title")) { TextField(L10n.t("qr.card_title_hint"), text: item.title) }
             row(L10n.t("qr.caption")) { editor(item.caption, height: 54) }
         }
@@ -235,9 +235,9 @@ struct QRCodeSheet: View {
     // MARK: Style
 
     private var stylePage: some View {
-        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 7) {
+        Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
             row(L10n.t("qr.position")) {
-                Grid(horizontalSpacing: 3, verticalSpacing: 3) {
+                Grid(horizontalSpacing: Theme.spaceXS, verticalSpacing: Theme.spaceXS) {
                     ForEach(0..<3, id: \.self) { r in
                         GridRow {
                             ForEach(0..<3, id: \.self) { c in
@@ -271,13 +271,13 @@ struct QRCodeSheet: View {
                 }.labelsHidden()
             }
             row(L10n.t("qr.colors")) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: Theme.spaceXS) {
+                    HStack(spacing: Theme.spaceM) {
                         colorPicker(L10n.t("qr.color.code"), \.foreground)
                         colorPicker(L10n.t("qr.color.eyes"), \.eyeColor)
                         colorPicker(L10n.t("qr.color.background"), \.background)
                     }
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.spaceM) {
                         colorPicker(L10n.t("qr.color.card"), \.cardColor, opacity: true)
                         colorPicker(L10n.t("qr.color.accent"), \.accent)
                         colorPicker(L10n.t("qr.color.title"), \.titleColor)
@@ -320,7 +320,7 @@ struct QRCodeSheet: View {
     // MARK: Show
 
     private var showPage: some View {
-        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 7) {
+        Grid(alignment: .leading, horizontalSpacing: Theme.spaceS, verticalSpacing: Theme.spaceS) {
             row(L10n.t("qr.animation")) {
                 Picker("", selection: Binding(get: { design.style.animation }, set: { design.style.animation = $0 })) {
                     ForEach(OverlayAnimation.selectable, id: \.self) { Text(L10n.t("overlay.anim." + $0.rawValue)).tag($0) }

@@ -11,7 +11,7 @@ struct MonitorRow: View {
     @StateObject private var designer = LayerDesignerState()
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.spaceS) {
             MonitorView(title: L10n.t("monitor.preview"), color: Theme.preview, feed: model.previewFeed,
                         inputName: name(model.switcher.preview), live: false, designer: designer)
                 .onChange(of: model.switcher.preview) { id in if designer.active { designer.load(model, input: id) } }
@@ -48,24 +48,23 @@ struct MonitorView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Circle().fill(color).frame(width: 7, height: 7)
-                Text(title.uppercased()).font(.system(size: Theme.sizeM, weight: .heavy)).tracking(0.6).foregroundStyle(color)
+                Text(title).font(.system(size: Theme.sizeM, weight: .bold)).foregroundStyle(color)
                 Text(inputName).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                 Spacer()
                 if let designer { DesignerToggle(state: designer) }
                 if live {
                     Text("ON AIR").font(.system(size: Theme.sizeXS, weight: .heavy))
-                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .padding(.horizontal, Theme.spaceS).padding(.vertical, 1)
                         .background(Theme.program).clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                 }
             }
-            .padding(.horizontal, 8).padding(.vertical, 6)
+            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceS)
             PixelBufferView(feed: feed)
                 .aspectRatio(model.canvasAspect, contentMode: .fit)   // follows Settings › Canvas
                 .clipShape(RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous).strokeBorder(color, lineWidth: 2))
                 .overlay { MonitorGuides() }
-                .overlay(alignment: .top) { if notRecording { NotRecordingBadge().padding(.top, 8) } }
+                .overlay(alignment: .top) { if notRecording { NotRecordingBadge().padding(.top, Theme.spaceS) } }
                 .overlay { if let designer { DesignerCanvasIfActive(state: designer) } }
                 .overlay { if snapshot != nil { SnapshotConfirmation() } }
                 .modifier(ProgramContextMenu(enabled: snapshot != nil))
@@ -77,7 +76,7 @@ struct MonitorView: View {
             if let designer { PreviewTransportIfIdle(state: designer) }
             // Screenshot / Grab as Still: right-click (two-finger click) on Program (0.49.0).
         }
-        .padding(6)
+        .padding(Theme.spaceS)
         .panel()
     }
 }
@@ -99,7 +98,7 @@ private struct ProgramContextMenu: ViewModifier {
             content.contextMenu {
                 Button { model.saveSnapshot() } label: { Label(L10n.t("program.screenshot"), systemImage: "camera") }
                 Button { model.grabStill() } label: { Label(L10n.t("program.grab_still"), systemImage: "photo.badge.plus") }
-                Divider()
+                Separator()
                 // Fullscreen on a chosen display (0.63.0).
                 Menu {
                     let displays = model.fullscreenDisplays
@@ -108,7 +107,7 @@ private struct ProgramContextMenu: ViewModifier {
                         Button(d.isMain ? L10n.f("program.fullscreen_main", d.name) : d.name) { model.fullscreenProgram(on: d) }
                     }
                     if model.isFullscreenActive {
-                        Divider()
+                        Separator()
                         Button(L10n.t("program.fullscreen_close")) { model.toggleFullscreen() }
                     }
                 } label: { Label(L10n.t("program.fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") }
@@ -131,7 +130,7 @@ private struct SnapshotConfirmation: View {
             Color.white.opacity(flash).allowsHitTesting(false)
             if let at = shownAt, let url = model.lastSnapshotURL, at == model.lastSnapshotAt {
                 Button { NSWorkspace.shared.activateFileViewerSelecting([url]) } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Theme.spaceS) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.preview)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L10n.t("snapshot.saved_title")).font(.system(size: Theme.sizeM, weight: .bold))
@@ -139,7 +138,7 @@ private struct SnapshotConfirmation: View {
                         }
                         Image(systemName: "folder").font(Theme.fontS).foregroundStyle(Theme.textDim)
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceS)
                     .background(.black.opacity(0.8))
                     .clipShape(RoundedRectangle(cornerRadius: Theme.radiusM, style: .continuous))
                 }
@@ -150,14 +149,14 @@ private struct SnapshotConfirmation: View {
                     Button { model.addImageInput(url); shownAt = nil } label: {
                         Label(L10n.t("snapshot.as_input"), systemImage: "plus.rectangle.on.rectangle")
                             .font(.system(size: Theme.sizeXS, weight: .semibold))
-                            .padding(.horizontal, 6).padding(.vertical, 3)
+                            .padding(.horizontal, Theme.spaceS).padding(.vertical, Theme.spaceXS)
                             .background(Theme.accent).foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
                     }
                     .buttonStyle(.plain)
                     .offset(x: 8, y: -16)
                 }
-                .padding(.bottom, 10)
+                .padding(.bottom, Theme.spaceS)
                 .transition(.opacity)
             }
         }
@@ -165,7 +164,7 @@ private struct SnapshotConfirmation: View {
             guard let at else { return }
             flash = 0.7
             withAnimation(.easeOut(duration: 0.35)) { flash = 0 }
-            withAnimation(.easeOut(duration: 0.2)) { shownAt = at }
+            withAnimation(Theme.motion) { shownAt = at }
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                 if shownAt == at { withAnimation(.easeIn(duration: 0.3)) { shownAt = nil } }
             }
@@ -181,7 +180,7 @@ private struct DesignerToggle: View {
         Button { if state.active { state.close() } else { state.active = true } } label: {
             Label(L10n.t("designer.button"), systemImage: "square.on.square.dashed")
                 .font(.system(size: Theme.sizeXS, weight: .bold))
-                .padding(.horizontal, 6).padding(.vertical, 1)
+                .padding(.horizontal, Theme.spaceS).padding(.vertical, 1)
                 .background(state.active ? Theme.accent : Theme.panelRaised)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
         }
@@ -222,7 +221,7 @@ struct ProgramTransportBar: View {
                     bar(compact: true)
                 }
             }
-            .padding(.horizontal, 6).padding(.top, 4).padding(.bottom, 2)
+            .padding(.horizontal, Theme.spaceS).padding(.top, Theme.spaceXS).padding(.bottom, 2)
             .frame(height: 30)
         }
     }
@@ -231,7 +230,7 @@ struct ProgramTransportBar: View {
         let video = programID.flatMap { model.videoFile($0) }
         let slides = video == nil ? programID.flatMap { model.presentationSource($0) } : nil
         let info = programID.flatMap { id in model.inputs.first { $0.id == id } }
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.spaceS) {
             if let v = video {
                 key("backward.end.fill", L10n.t("transport.restart")) { v.seek(to: 0) }
                 key("backward.fill", L10n.t("transport.previous")) { v.previousClip() }
@@ -293,9 +292,9 @@ struct ProgramTransportBar: View {
     private func toggle(_ label: String, on: Bool, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: Theme.sizeXS, weight: .heavy))
+                .font(.system(size: Theme.sizeXS, weight: .bold))
                 .frame(minWidth: 26, minHeight: 22)
-                .padding(.horizontal, 7)
+                .padding(.horizontal, Theme.spaceS)
                 .background(on ? Theme.accent : Theme.panelRaised)
                 .foregroundStyle(on ? Color.white : Theme.textDim)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
@@ -327,14 +326,14 @@ struct TransitionControls: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-        VStack(spacing: 8) {
+        VStack(spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("transition.type"))
             Picker("", selection: choice) {
                 ForEach(TransitionKind.allCases.filter { $0 != .cut && $0 != .custom }, id: \.self) { k in
                     Text(k.displayName).tag("kind:\(k.rawValue)")
                 }
                 if !model.customTransitions.isEmpty {
-                    Divider()
+                    Separator()
                     ForEach(model.customTransitions) { t in Text(t.isBuiltIn ? t.name : "\(t.name) ✎").tag(t.id) }
                 }
             }
@@ -360,11 +359,11 @@ struct TransitionControls: View {
                 .help(model.shortcuts.combo(for: .auto).map { "Shortcut: \($0.display)" } ?? "AUTO")
             // Manual T-bar
             TBarControl()
-            Divider()
+            Separator()
             ReplaySection()
             Spacer(minLength: 0)
         }
-        .padding(8)
+        .padding(Theme.spaceS)
         }
         .panel()
     }
@@ -375,7 +374,7 @@ struct StingerControls: View {
 
     var body: some View {
         let clips = model.inputs.filter { $0.kind == .videoFile }
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             Picker("", selection: Binding(get: { model.stinger.source },
                                           set: { model.setStinger(source: $0, cutPoint: nil) })) {
                 Text(L10n.t("stinger.none")).tag(InputID?.none)
@@ -405,7 +404,7 @@ struct CustomTransitionControls: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.spaceXS) {
             if let err = model.customTransitionError {
                 Text(err)
                     .font(.system(size: Theme.sizeXS, design: .monospaced))
@@ -414,11 +413,11 @@ struct CustomTransitionControls: View {
                     .textSelection(.enabled)
                 Text(L10n.t("transition.custom.fallback")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 Button(L10n.t("transition.custom.new")) { model.newCustomTransition() }
                 Button(L10n.t("transition.custom.import")) { model.importCustomTransition() }
             }
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spaceXS) {
                 Button(L10n.t("transition.custom.reload")) { model.reloadCustomTransitions() }
                 Button(L10n.t("transition.custom.folder")) { model.revealCustomTransitionsFolder() }
             }

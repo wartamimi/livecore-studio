@@ -26,19 +26,19 @@ struct RecordingProfileForm: View {
             }
         }
         TextField(L10n.t("settings.filename"), text: $settings.fileNamePattern)
-        Text("Tokens: {date} {time} {n}").font(.caption).foregroundStyle(Theme.textDim)
+        Text("Tokens: {date} {time} {n}").font(Theme.fontXS).foregroundStyle(Theme.textDim)
         Picker(L10n.t("recprofile.codec"), selection: Binding(get: { settings.videoCodec }, set: { settings.codec = $0 })) {
             ForEach(RecordingCodec.allCases, id: \.self) { Text($0.label).tag($0) }
         }
         Text(L10n.t(settings.videoCodec.isProRes ? "recprofile.prores_help" : "recprofile.hw_help"))
-            .font(.caption).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
+            .font(Theme.fontXS).foregroundStyle(Theme.textDim).fixedSize(horizontal: false, vertical: true)
         Picker(L10n.t("settings.container"), selection: $settings.container) {
             Text("MP4").tag(RecordingContainer.mp4)
             Text(L10n.t("recprofile.mov")).tag(RecordingContainer.mov)
         }
         .disabled(settings.videoCodec.isProRes || settings.pcmAudio == true)
         if settings.effectiveContainer != settings.container {
-            Text(L10n.t("recprofile.mov_forced")).font(.caption).foregroundStyle(Theme.textDim)
+            Text(L10n.t("recprofile.mov_forced")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
         }
         if canShareStream && settings.videoCodec == .h264 {
             Toggle(L10n.t("recprofile.share_stream"), isOn: Binding(get: { settings.shareStreamEncoder == true },
@@ -64,7 +64,7 @@ struct RecordingProfileForm: View {
         }
         OutputBusPicker(selection: Binding(get: { settings.bus }, set: { settings.audioBus = $0 }))
         Text(L10n.f("recprofile.estimate", settings.gigabytesPerHour(output: output, files: files), max(files, 1)))
-            .font(.caption.monospacedDigit()).foregroundStyle(Theme.textDim)
+            .font(Theme.fontXS.monospacedDigit()).foregroundStyle(Theme.textDim)
     }
 }
 #endif

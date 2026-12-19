@@ -27,7 +27,7 @@ public struct ShowAutomationWindow: View {
                 if let r = model.safeSlateReplaced {
                     WarningNote(text: L10n.f("slate.active", model.inputs.first { $0.id == r }?.name ?? "?"))
                 }
-                Text(L10n.t("slate.help")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("slate.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             } header: { Text(L10n.t("slate.title")) }
 
             Section {
@@ -45,14 +45,14 @@ public struct ShowAutomationWindow: View {
                         TimelineView(.periodic(from: .now, by: 0.2)) { _ in
                             let lv = model.meters.levels[p.channel]
                             let db = lv.map { Double(max($0.l, $0.r)) } ?? -120
-                            Circle().fill(db >= model.autoDirector.thresholdDB ? Theme.meterGreen : Theme.labelAll.opacity(0.5))
+                            Circle().fill(db >= model.autoDirector.thresholdDB ? Theme.meterGreen : Theme.labelAll.opacity(Theme.alphaDim))
                                 .frame(width: 9, height: 9).help(String(format: "%.0f dB", db))
                         }
                         Spacer()
                         Button {
                             let id = p.id
                             model.autoDirector.pairs.removeAll { $0.id == id }
-                        } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                        } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
                     }
                 }
                 Button { addPair() } label: { Label(L10n.t("director.add_pair"), systemImage: "plus") }
@@ -70,7 +70,7 @@ public struct ShowAutomationWindow: View {
                     Text(L10n.f("director.silence", Int(model.autoDirector.silenceToWideSeconds)))
                 }
                 Toggle(L10n.t("director.transition"), isOn: $model.autoDirector.useTransition)
-                Text(L10n.t("director.help")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("director.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             } header: { Text(L10n.t("director.title")) }
 
             Section {
@@ -88,7 +88,7 @@ public struct ShowAutomationWindow: View {
                     scoreButtons(model.scoreboard.period, .periodBack, .periodNext)
                 }
                 Button(L10n.t("score.reset")) { model.score(.reset) }
-                Text(L10n.t("score.help")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("score.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             } header: { Text(L10n.t("score.title")) }
 
             Section {
@@ -108,11 +108,11 @@ public struct ShowAutomationWindow: View {
                         Button {
                             let id = t.id
                             model.nameTags.tags.removeAll { $0.id == id }
-                        } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                        } label: { Image(systemName: "trash") }.help(L10n.t("common.delete")).buttonStyle(.borderless)
                     }
                 }
                 Button { model.nameTags.tags.append(.init()) } label: { Label(L10n.t("nametag.add"), systemImage: "plus") }
-                Text(L10n.t("nametag.help")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.t("nametag.help")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             } header: { Text(L10n.t("nametag.header")) }
         }
         .formStyle(.grouped)
@@ -126,9 +126,9 @@ public struct ShowAutomationWindow: View {
 
     private func scoreButtons(_ value: Int, _ minus: ScoreCommand, _ plus: ScoreCommand) -> some View {
         HStack {
-            Button { model.score(minus) } label: { Image(systemName: "minus") }
-            Text("\(value)").font(.title3.monospacedDigit()).frame(minWidth: 36)
-            Button { model.score(plus) } label: { Image(systemName: "plus") }
+            Button { model.score(minus) } label: { Image(systemName: "minus") }.help(L10n.t("score.minus"))
+            Text("\(value)").font(Theme.fontL.monospacedDigit()).frame(minWidth: 36)
+            Button { model.score(plus) } label: { Image(systemName: "plus") }.help(L10n.t("score.plus"))
         }
     }
 

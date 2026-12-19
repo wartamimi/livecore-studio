@@ -17,15 +17,15 @@ struct RadioSearchSheet: View {
     @State private var selection: RadioStation.ID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             HStack {
-                Image(systemName: "antenna.radiowaves.left.and.right").font(.system(size: 20))
-                Text(L10n.t("radio.title")).font(.title2.bold())
+                Image(systemName: "antenna.radiowaves.left.and.right").font(.system(size: Theme.iconS))
+                Text(L10n.t("radio.title")).font(Theme.fontTitle.bold())
                 Spacer()
             }
             Text(L10n.t("radio.intro")).font(Theme.fontM).foregroundStyle(Theme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.spaceS) {
                 TextField(L10n.t("radio.name"), text: $name).onSubmit(search)
                 TextField(L10n.t("radio.genre"), text: $tag).frame(width: 140).onSubmit(search)
                 TextField(L10n.t("radio.country"), text: $country).frame(width: 70).onSubmit(search)
@@ -61,7 +61,7 @@ struct RadioSearchSheet: View {
                     .disabled(selection == nil)
             }
         }
-        .padding(18)
+        .padding(Theme.spaceL)
         .frame(width: 640, height: 560)
         .onAppear { if results.isEmpty { search() } }
     }

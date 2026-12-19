@@ -22,8 +22,8 @@ struct TranscriptWindow: View {
     private var text: String { TranscriptLine.join(lines, timestamps: timestamps) }
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 10) {
+        VStack(spacing: Theme.spaceS) {
+            HStack(spacing: Theme.spaceS) {
                 if transcriptionInputs.count > 1 {
                     Picker("", selection: Binding(get: { current }, set: { model.transcriptInput = $0; revision = -1 })) {
                         ForEach(transcriptionInputs, id: \.id) { Text($0.name).tag(Optional($0.id)) }
@@ -33,7 +33,7 @@ struct TranscriptWindow: View {
                 Toggle(L10n.t("transcript.timestamps"), isOn: $timestamps)
                 Toggle(L10n.t("transcript.follow"), isOn: $follow)
                 Spacer()
-                Text(L10n.f("transcript.count", "\(lines.count)")).font(.caption).foregroundStyle(Theme.textDim)
+                Text(L10n.f("transcript.count", "\(lines.count)")).font(Theme.fontXS).foregroundStyle(Theme.textDim)
             }
             TranscriptTextView(text: text, follow: follow)
                 .overlay {
@@ -49,7 +49,7 @@ struct TranscriptWindow: View {
                 }
                 .disabled(lines.isEmpty)
                 Spacer()
-                if copied { Text(L10n.t("transcript.copied")).font(.caption).foregroundStyle(Theme.textDim) }
+                if copied { Text(L10n.t("transcript.copied")).font(Theme.fontXS).foregroundStyle(Theme.textDim) }
                 // 0.71.0: summary, minutes and YouTube chapters by the AI Assistant's provider.
                 Menu(L10n.t("transcript.ai")) {
                     ForEach(AIAgent.SummaryKind.allCases, id: \.self) { k in
@@ -73,7 +73,7 @@ struct TranscriptWindow: View {
                 .disabled(lines.isEmpty)
             }
         }
-        .padding(12)
+        .padding(Theme.spaceM)
         .onAppear(perform: refresh)
         .onReceive(tick) { _ in refresh() }
     }

@@ -40,7 +40,7 @@ struct PlaylistDockView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.spaceS) {
             SectionHeader(title: L10n.t("playlist.dock"))
             if choices.isEmpty {
                 EmptyState(symbol: "music.note.list", text: L10n.t("playlist.dock_empty")) { EmptyView() }
@@ -53,13 +53,13 @@ struct PlaylistDockView: View {
                 TextField(L10n.t("playlist.search"), text: $query).textFieldStyle(.roundedBorder).controlSize(.small)
                 if let src = current {
                     TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-                        VStack(spacing: 4) { list(src); progress(src) }
+                        VStack(spacing: Theme.spaceXS) { list(src); progress(src) }
                     }
                     controls(src)
                 }
             }
         }
-        .padding(8)
+        .padding(Theme.spaceS)
         .panel()
     }
 
@@ -77,7 +77,7 @@ struct PlaylistDockView: View {
         }
         List {
             ForEach(visible, id: \.offset) { i, u in
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.spaceS) {
                     Image(systemName: it.playing ? "speaker.wave.2.fill" : "pause.fill")
                         .font(Theme.fontXS).frame(width: 12)
                         .foregroundStyle(Theme.program)
@@ -93,7 +93,7 @@ struct PlaylistDockView: View {
                 .onTapGesture(count: 2) { play(s, i) }
                 .onTapGesture { picked = key(s) + "#\(i)" }
                 .listRowBackground(RoundedRectangle(cornerRadius: Theme.radiusS)
-                    .fill(picked == key(s) + "#\(i)" ? Theme.accent.opacity(0.35) : Color.clear))
+                    .fill(picked == key(s) + "#\(i)" ? Theme.accent.opacity(Theme.alphaSelected) : Color.clear))
                 .help(u.lastPathComponent)
                 // Hold and drag a row up or down to reorder (0.48.0). List.onMove never started a
                 // drag here because the rows' click gestures took the mouse; drag and drop of the
@@ -116,7 +116,7 @@ struct PlaylistDockView: View {
                         .disabled(i == it.index || i == it.index + 1)
                     Button(L10n.t("playlist.move_up")) { move(s, i, i - 1) }.disabled(i == 0)
                     Button(L10n.t("playlist.move_down")) { move(s, i, i + 1) }.disabled(i == it.urls.count - 1)
-                    Divider()
+                    Separator()
                     Button(L10n.t("playlist.remove_item"), role: .destructive) { remove(s, i) }
                         .disabled(isLocked(s) || (it.urls.count == 1 && { if case .video = s { return true }; return false }()))
                 }
@@ -128,10 +128,10 @@ struct PlaylistDockView: View {
     }
 
     private func controls(_ s: Source) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.spaceS) {
             switch s {
             case let .music(m):
-                Button { m.previous() } label: { Image(systemName: "backward.fill") }
+                Button { m.previous() } label: { Image(systemName: "backward.fill") }.help(L10n.t("common.previous"))
                 Button { playPickedOrToggle(s) } label: {
                     // Redrawn on its own so it follows the input tile's play/pause and auto play (0.55.0).
                     TimelineView(.periodic(from: .now, by: 0.25)) { _ in
@@ -139,7 +139,7 @@ struct PlaylistDockView: View {
                     }
                 }
                     .help(L10n.t("playlist.play_help"))
-                Button { m.next() } label: { Image(systemName: "forward.fill") }
+                Button { m.next() } label: { Image(systemName: "forward.fill") }.help(L10n.t("common.next"))
                 repeatButton(m.repeatMode) { m.repeatMode = m.repeatMode.cycled }
                 PlaylistModeButton(icon: "shuffle", on: m.shuffle, help: L10n.t("music.shuffle")) {
                     m.shuffle.toggle(); model.objectWillChange.send()
@@ -149,7 +149,7 @@ struct PlaylistDockView: View {
                 m3uMenu(s)
                 Button { model.addTracks(toMusic: m.channel.id) } label: { Image(systemName: "plus") }.help(L10n.t("music.add_tracks"))
             case let .video(id, v):
-                Button { v.previousClip() } label: { Image(systemName: "backward.fill") }
+                Button { v.previousClip() } label: { Image(systemName: "backward.fill") }.help(L10n.t("playlist.previous"))
                 Button { playPickedOrToggle(s) } label: {
                     // Redrawn on its own so it follows the input tile's play/pause and auto play (0.55.0).
                     TimelineView(.periodic(from: .now, by: 0.25)) { _ in
@@ -157,7 +157,7 @@ struct PlaylistDockView: View {
                     }
                 }
                     .help(L10n.t("playlist.play_help"))
-                Button { v.nextClip() } label: { Image(systemName: "forward.fill") }
+                Button { v.nextClip() } label: { Image(systemName: "forward.fill") }.help(L10n.t("playlist.next"))
                 repeatButton(v.repeatMode) { v.repeatMode = v.repeatMode.cycled }
                 if v.isPlaylist {
                     PlaylistModeButton(icon: "shuffle", on: v.shuffle, help: L10n.t("playlist.shuffle")) {
@@ -198,7 +198,7 @@ struct PlaylistDockView: View {
             }
         }()
         let d = max(dur ?? 0, 0)
-        return HStack(spacing: 6) {
+        return HStack(spacing: Theme.spaceS) {
             Text(Self.time(pos)).frame(width: 40, alignment: .leading)
             SoftSlider(value: Binding(get: { min(pos, d) }, set: { t in
                 switch s {
@@ -308,12 +308,12 @@ private struct PlaylistModeButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 3) {
+            HStack(spacing: Theme.spaceXS) {
                 Image(systemName: icon).font(.system(size: Theme.sizeXS, weight: .bold))
                 if on { Text(label ?? L10n.t("playlist.mode_on")).font(.system(size: Theme.sizeXS, weight: .heavy)) }
             }
             .foregroundStyle(on ? Color.white : Theme.textDim)
-            .padding(.horizontal, 6).frame(height: 18)
+            .padding(.horizontal, Theme.spaceS).frame(height: 18)
             .background(RoundedRectangle(cornerRadius: Theme.radiusS).fill(on ? Theme.accent : Color.white.opacity(0.06)))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusS).stroke(on ? Theme.accent.opacity(0.9) : Color.white.opacity(0.12), lineWidth: 1))
             .contentShape(Rectangle())
