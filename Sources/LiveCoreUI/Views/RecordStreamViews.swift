@@ -14,7 +14,7 @@ struct ReplaySection: View {
     @ViewBuilder private var content: some View {
         VStack(alignment: .leading, spacing: Theme.spaceXS) {
             HStack(spacing: Theme.spaceXS) {
-                Text(L10n.t("replay.title").uppercased()).font(.system(size: Theme.sizeXS, weight: .semibold)).foregroundStyle(Theme.textDim)
+                Text(L10n.t("replay.title")).font(.system(size: Theme.sizeS, weight: .semibold)).foregroundStyle(Theme.textDim)
                 Spacer(minLength: 0)
                 Toggle(L10n.t("replay.buffer"), isOn: Binding(get: { model.replayEnabled }, set: { model.setReplayEnabled($0) }))
                     .toggleStyle(.switch).controlSize(.small).labelsHidden()

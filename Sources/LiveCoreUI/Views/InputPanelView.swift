@@ -382,55 +382,60 @@ struct InputTile: View {
 
     private var isProgram: Bool { model.switcher.program == info.id || model.switcher.transition?.from == info.id }
     private var isPreview: Bool { model.switcher.preview == info.id }
+    private var tally: Color? { isProgram ? Theme.program : (isPreview ? Theme.preview : nil) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.spaceXS) {
-            // 0.73.2: picture with rounded corners, tally number badge, hover actions on a dark
-            // strip along the bottom so they never cover the badge.
-            ZStack {
-                Checkerboard(cell: 6)
-                PixelBufferView(feed: model.feed(for: info.id), transparent: true)
-            }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS, style: .continuous))
-            .overlay(alignment: .topLeading) {
-                TallyBadge(number: info.number, color: isProgram ? Theme.program : (isPreview ? Theme.preview : nil)).padding(Theme.spaceXS)
-            }
-            .overlay(alignment: .bottom) { if hovering { hoverActions } }
+        VStack(alignment: .leading, spacing: 0) {
+            // 0.84.0: tally header (number and name) filled red on Program, green on Preview,
+            // picture under it and status + meter at the bottom.
             HStack(spacing: Theme.spaceXS) {
-                Circle().fill(statusColor).frame(width: 7, height: 7).help(info.status.label)
-                // Input type icon before the name (0.55.0).
-                Image(systemName: info.kind.symbol).font(Theme.fontXS).foregroundStyle(Theme.textDim)
+                Text("\(info.number)").font(.system(size: Theme.sizeS, weight: .bold).monospacedDigit())
+                Image(systemName: info.kind.symbol).font(Theme.fontXS).opacity(0.8)
                 Text(info.name).font(.system(size: Theme.sizeS, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 Button { model.toggleLock(info.id) } label: {
                     Image(systemName: info.locked ? "lock.fill" : "lock.open")
                         .font(Theme.fontXS)
-                        .foregroundStyle(info.locked ? Theme.warning : Theme.textDim)
+                        .foregroundStyle(info.locked ? Theme.warning : Theme.text.opacity(0.7))
                 }
                 .buttonStyle(.plain)
                 .help(info.locked ? L10n.t("lock.unlock_input") : L10n.t("lock.lock_input"))
-                // Small audio meter after the padlock when the input has sound in the mixer (0.55.0).
-                if let ch = model.meterChannel(for: info.id) { InputTileMeter(channelID: ch) }
             }
-            if info.kind == .browser, model.browserSource(info.id)?.isEditing == true {
-                Label(L10n.t("browser.editing_badge"), systemImage: "hand.point.up.left.fill")
-                    .font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.warning)
+            .foregroundStyle(tally == nil ? Theme.text : Color.white)
+            .padding(.horizontal, Theme.spaceS)
+            .frame(height: 22)
+            .background(tally ?? Theme.panelHover)
+            .animation(Theme.motion, value: tally)
+            ZStack {
+                Checkerboard(cell: 6)
+                PixelBufferView(feed: model.feed(for: info.id), transparent: true)
             }
-            OverlayNumbers(input: info.id)
-            // 0.63.0: no media controls on the tile (Program / Preview controllers and the Playlist dock have them).
-            if info.kind == .presentation, let p = model.presentationSource(info.id) { SlideControls(info: info, source: p) }
-            if !info.status.isHealthy, info.status != .starting {
-                Text(info.status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(2)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay(alignment: .bottom) { if hovering { hoverActions } }
+            VStack(alignment: .leading, spacing: Theme.spaceXS) {
+                HStack(spacing: Theme.spaceXS) {
+                    Circle().fill(statusColor).frame(width: 7, height: 7).help(info.status.label)
+                    // Audio meter when the input has sound in the mixer (0.55.0).
+                    if let ch = model.meterChannel(for: info.id) { InputTileMeter(channelID: ch) }
+                    Spacer(minLength: 0)
+                }
+                if info.kind == .browser, model.browserSource(info.id)?.isEditing == true {
+                    Label(L10n.t("browser.editing_badge"), systemImage: "hand.point.up.left.fill")
+                        .font(.system(size: Theme.sizeXS, weight: .bold)).foregroundStyle(Theme.warning)
+                }
+                OverlayNumbers(input: info.id)
+                // 0.63.0: no media controls on the tile (Program / Preview controllers and the Playlist dock have them).
+                if info.kind == .presentation, let p = model.presentationSource(info.id) { SlideControls(info: info, source: p) }
+                if !info.status.isHealthy, info.status != .starting {
+                    Text(info.status.label).font(Theme.fontXS).foregroundStyle(Theme.warning).lineLimit(2)
+                }
             }
+            .padding(Theme.spaceXS)
         }
-        .padding(Theme.spaceXS)
-        .padding(.top, model.inputTags[info.id] == nil ? 0 : 2)
         .overlay(alignment: .top) {
-            if let t = model.inputTags[info.id] { Rectangle().fill(t.color).frame(height: 4) }
+            if let t = model.inputTags[info.id] { Rectangle().fill(t.color).frame(height: 3) }
         }
-        .card(stroke: isProgram ? Theme.program : (isPreview ? Theme.preview : (hovering ? Color.white.opacity(0.25) : Theme.border)),
-              lineWidth: isProgram || isPreview ? 2 : 1)
+        .card(stroke: tally ?? (hovering ? Color.white.opacity(0.25) : Theme.border), lineWidth: tally == nil ? 1 : 2)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(count: 2) { model.cutDirect(info.id) }
@@ -453,8 +458,7 @@ struct InputTile: View {
             if !info.locked { tileButton("xmark.circle.fill", L10n.t("inputs.close"), action: onClose) }
         }
         .padding(.horizontal, Theme.spaceXS).padding(.vertical, Theme.spaceXS)
-        .background(LinearGradient(colors: [Color.clear, Color.black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
-        .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS, style: .continuous))
+        .background(Color.black.opacity(0.55))
     }
 
     private func tileButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {

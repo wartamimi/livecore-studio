@@ -72,7 +72,7 @@ struct RundownView: View {
             Spacer()
             if let i = model.rundownIndex, segments.indices.contains(i) {
                 Text(L10n.f("rundown.now", segments[i].title)).font(Theme.fontM.bold()).lineLimit(1)
-                Text(clock(i)).font(.system(.title3, design: .monospaced)).foregroundStyle(remainingColor(i))
+                Text(clock(i)).font(.system(size: Theme.sizeL, weight: .semibold).monospacedDigit()).foregroundStyle(remainingColor(i))
             }
         }
         .padding(Theme.spaceS)
@@ -84,7 +84,7 @@ struct RundownView: View {
         List(selection: $selected) {
             ForEach(Array(segments.enumerated()), id: \.element.id) { i, s in
                 HStack(spacing: Theme.spaceS) {
-                    Text("\(i + 1)").font(.system(.body, design: .monospaced)).frame(width: 24)
+                    Text("\(i + 1)").font(Theme.fontM.monospacedDigit()).frame(width: 24)
                         .foregroundStyle(Theme.textDim)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).font(Theme.fontM.weight(model.rundownIndex == i ? .bold : .regular))

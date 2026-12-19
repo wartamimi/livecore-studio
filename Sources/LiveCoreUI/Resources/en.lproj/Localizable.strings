@@ -18,16 +18,16 @@
 "inputs.addlayer" = "Add as PiP Layer to Preview Input";
 "inputs.empty" = "No inputs yet. Use ADD INPUT to add a camera, file, image, colour or title.";
 "inputs.no_cameras" = "No cameras or capture devices found";
-"monitor.preview" = "PREVIEW";
-"monitor.program" = "PROGRAM";
+"monitor.preview" = "Preview";
+"monitor.program" = "Program";
 "monitor.no_input" = "No input";
-"transition.cut" = "CUT";
-"transition.auto" = "AUTO";
+"transition.cut" = "Cut";
+"transition.auto" = "Auto";
 "transition.duration" = "Duration";
 "transition.type" = "Transition";
 "audio.title" = "Audio Mixer";
 "audio.add" = "Add Audio Input";
-"audio.master" = "MASTER";
+"audio.master" = "Master";
 "audio.mute" = "M";
 "audio.solo" = "S";
 "audio.monitor" = "Monitor";
@@ -402,9 +402,9 @@
 "playlist.play_help" = "Play the selected song / clip (click a row to select it, double-click to play it at once)";
 
 /* 0.22.0: bottom dock, NOT RECORDING reminder, outputs 1–4, EXTERNAL, virtual camera */
-"dock.record" = "RECORD";
-"dock.stream" = "STREAM";
-"dock.external" = "EXTERNAL";
+"dock.record" = "Record";
+"dock.stream" = "Stream";
+"dock.external" = "External";
 "dock.record_settings" = "Recording settings";
 "dock.stream_settings" = "Streaming settings";
 "dock.more_settings" = "More settings…";
@@ -440,14 +440,14 @@
 "output.ndi_trademark" = "NDI® is a registered trademark of Vizrt NDI AB.";
 
 /* 0.25.0: FULLSCREEN, photo button, Layer Designer */
-"fullscreen.big" = "FULLSCREEN";
-"fullscreen.col_display" = "DISPLAY";
-"fullscreen.col_source" = "PICTURE";
+"fullscreen.big" = "Fullscreen";
+"fullscreen.col_display" = "Display";
+"fullscreen.col_source" = "Picture";
 "fullscreen.main" = "this screen";
 "fullscreen.use_help" = "Ticked: the FULLSCREEN button opens this output";
 "fullscreen.one_display" = "Only one display is connected: fullscreen would cover this screen (Esc closes it). Connect a second or third display, TV or projector.";
 "fullscreen.settings_hint" = "Each output can go to its own display: e.g. Output 1 = Program on the projector, Output 2 = one camera on a TV. The button on the right opens or closes a single output.";
-"designer.button" = "LAYERS";
+"designer.button" = "Layers";
 "designer.help" = "Layer Designer: move, resize and crop the layers of the Preview input right on the picture. Program shows the changes after the next transition (CUT, AUTO, T-bar)";
 "designer.close" = "Close the Layer Designer";
 "designer.mode_position" = "Move and resize";
@@ -481,7 +481,7 @@
 /* 0.26.0 — playlist modes */
 "playlist.shuffle" = "Shuffle clips";
 "playlist.mode_on" = "ON";
-"playlist.mode_off" = "OFF";
+"playlist.mode_off" = "Off";
 
 /* 0.26.0 — T-bar */
 "tbar.help" = "T-bar: drag to mix Preview into Program";
@@ -867,7 +867,7 @@
 "preflight.battery" = "Running on battery. Connect the charger.";
 "preflight.fps_low" = "Rendering %@ fps of %@. Close other apps or lower the output.";
 "preflight.drops" = "%@ frames dropped during the check.";
-"outputs.button" = "OUTPUTS";
+"outputs.button" = "Outputs";
 "outputs.help" = "All outputs in one place, with their status.";
 "outputs.menu" = "Outputs Panel…";
 "outputs.title" = "Outputs";
@@ -997,8 +997,8 @@
 "rundown.tpl.empty" = "Empty";
 "rundown.add" = "Segment";
 "rundown.edit" = "Edit";
-"rundown.start" = "START";
-"rundown.next" = "NEXT";
+"rundown.start" = "Start";
+"rundown.next" = "Next";
 "rundown.end" = "End";
 "rundown.now" = "Now: %@";
 "rundown.minutes" = "%@ min";
@@ -1379,7 +1379,7 @@
 "settings.menu" = "Settings…";
 "multiview.menu" = "Multiview Mode";
 "rundown.create_menu" = "Create Rundown…";
-"dock.add_input" = "ADD INPUT";
+"dock.add_input" = "Add input";
 "groups.add_label" = "Add Label…";
 "groups.add_label_title" = "Add Label";
 "groups.label_color" = "Pick a colour. A colour already in use shows its name; the input joins that label.";
@@ -1778,7 +1778,7 @@
 /* Macros & triggers, auto mixer (0.65.0) */
 "macro.menu" = "Macros…";
 "macro.title" = "Macros";
-"macro.button" = "MACROS";
+"macro.button" = "Macros";
 "macro.number" = "Macro %d";
 "macro.missing" = "Macro %d does not exist. Create it in Production › Macros.";
 "macro.loop_stopped" = "Triggers paused: they kept starting macros (a loop?). Check the triggers, then Re-arm.";
@@ -1805,8 +1805,8 @@
 "macro.any_input" = "Any input";
 "macro.incomplete" = "This step is not set up and will be skipped.";
 "macro.help" = "Macro 1–16 can be started from Settings › Keyboard (Macros), Settings › MIDI and the Web Controller (Overlay card). AUTO and Transition steps wait until the transition has finished. A running macro is not started again by a trigger; if triggers keep firing each other, they pause until you Re-arm. Macros are saved in the project.";
-"macro.step.cut" = "CUT";
-"macro.step.auto" = "AUTO";
+"macro.step.cut" = "Cut";
+"macro.step.auto" = "Auto";
 "macro.step.preview" = "Input → Preview";
 "macro.step.program" = "Input → Program (cut)";
 "macro.step.transition" = "Transition to input";
@@ -1995,7 +1995,7 @@
 "mix.title" = "Mix";
 "mix.default_name" = "Mix %d";
 "mix.subtitle" = "Its own Preview and Program; click = Preview, double-click = Cut";
-"mix.fade" = "FADE";
+"mix.fade" = "Fade";
 "mix.send_to" = "Send Mix Program to";
 "mix.output_n" = "Output %d";
 "mix.output_help" = "Show this Mix on the extra output (window, display or NDI). Click again to put Program back.";
@@ -2018,7 +2018,7 @@
 "settings.security" = "Security";
 "menu.production" = "Production";
 "menu.tools" = "Tools";
-"dock.multicorder" = "MULTICORDER";
+"dock.multicorder" = "MultiCorder";
 "project.untitled" = "Untitled";
 "project.unsaved" = "Unsaved changes";
 "inputs.edit" = "Edit…";

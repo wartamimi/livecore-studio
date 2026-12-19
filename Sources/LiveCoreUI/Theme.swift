@@ -83,10 +83,10 @@ public struct AppearanceSettings: Codable, Equatable, Hashable {
     public enum TallyChoice: String, Codable, CaseIterable { case classic, colorSafe }
     public enum DockLayout: String, Codable, CaseIterable { case classic, inputsRight, inputsBottom, mixerRight, stage, compact }
 
-    public var theme: ThemeChoice = .studio
+    public var theme: ThemeChoice = .graphite
     public var accent: AccentChoice = .theme
     public var tally: TallyChoice = .classic
-    public var layout: DockLayout = .classic
+    public var layout: DockLayout = .inputsBottom
     public var roundedPanels = true
     /// Animated logo when the app opens (0.72.0).
     public var splash = true
@@ -97,9 +97,19 @@ public struct AppearanceSettings: Codable, Equatable, Hashable {
 
     public static func load() -> AppearanceSettings {
         guard let d = UserDefaults.standard.data(forKey: key),
-              let a = try? JSONDecoder().decode(AppearanceSettings.self, from: d) else { return AppearanceSettings() }
+              var a = try? JSONDecoder().decode(AppearanceSettings.self, from: d) else { return AppearanceSettings() }
+        // 0.84.0 redesign: the old defaults (Studio Black, classic docks) move once to Graphite
+        // with inputs at the bottom; a theme or layout the operator picked stays.
+        if !UserDefaults.standard.bool(forKey: redesignKey) {
+            UserDefaults.standard.set(true, forKey: redesignKey)
+            if a.theme == .studio { a.theme = .graphite }
+            if a.layout == .classic { a.layout = .inputsBottom }
+            a.save()
+        }
         return a
     }
+
+    private static let redesignKey = "appearance.redesign084"
 
     public func save() {
         if let d = try? JSONEncoder().encode(self) { UserDefaults.standard.set(d, forKey: Self.key) }
@@ -107,10 +117,10 @@ public struct AppearanceSettings: Codable, Equatable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        theme = (try? c.decode(ThemeChoice.self, forKey: .theme)) ?? .studio
+        theme = (try? c.decode(ThemeChoice.self, forKey: .theme)) ?? .graphite
         accent = (try? c.decode(AccentChoice.self, forKey: .accent)) ?? .theme
         tally = (try? c.decode(TallyChoice.self, forKey: .tally)) ?? .classic
-        layout = (try? c.decode(DockLayout.self, forKey: .layout)) ?? .classic
+        layout = (try? c.decode(DockLayout.self, forKey: .layout)) ?? .inputsBottom
         roundedPanels = (try? c.decode(Bool.self, forKey: .roundedPanels)) ?? true
         splash = (try? c.decode(Bool.self, forKey: .splash)) ?? true
     }
@@ -126,21 +136,25 @@ struct ThemePalette {
         // background, panel, raised, hover, theme accent
         let base: (Color, Color, Color, Color, Color)
         switch a.theme {
-        // Studio Black (0.76.0, the default): black, neutral greys, LiveCore orange accent.
+        // Studio Black (0.76.0): black, neutral greys, LiveCore orange accent.
         case .studio: base = (rgb(0.02, 0.02, 0.022), rgb(0.065, 0.065, 0.07), rgb(0.105, 0.105, 0.11), rgb(0.155, 0.155, 0.165), rgb(0.96, 0.42, 0.08))
         // Slate: the blue-grey Studio theme up to 0.75.0.
         case .slate: base = (rgb(0.07, 0.075, 0.085), rgb(0.11, 0.115, 0.13), rgb(0.15, 0.155, 0.175), rgb(0.21, 0.215, 0.24), rgb(0.25, 0.55, 1.0))
         case .midnight: base = (rgb(0.04, 0.06, 0.11), rgb(0.07, 0.10, 0.17), rgb(0.10, 0.14, 0.23), rgb(0.15, 0.20, 0.31), rgb(0.35, 0.62, 1.0))
         case .oled: base = (rgb(0, 0, 0), rgb(0.05, 0.05, 0.055), rgb(0.10, 0.10, 0.11), rgb(0.16, 0.16, 0.17), rgb(0.30, 0.58, 1.0))
-        case .graphite: base = (rgb(0.13, 0.13, 0.135), rgb(0.18, 0.18, 0.185), rgb(0.23, 0.23, 0.235), rgb(0.29, 0.29, 0.30), rgb(0.55, 0.60, 0.70))
+        // Graphite (0.84.0, the default): grey like a broadcast control panel, warm white text,
+        // LiveCore orange accent.
+        case .graphite: base = (rgb(0.133, 0.141, 0.153), rgb(0.173, 0.184, 0.2), rgb(0.231, 0.247, 0.267), rgb(0.298, 0.318, 0.341), rgb(0.96, 0.42, 0.08))
         case .ember: base = (rgb(0.09, 0.065, 0.06), rgb(0.14, 0.10, 0.09), rgb(0.19, 0.14, 0.12), rgb(0.26, 0.19, 0.16), rgb(1.0, 0.55, 0.25))
         case .forest: base = (rgb(0.05, 0.08, 0.07), rgb(0.08, 0.12, 0.10), rgb(0.11, 0.17, 0.14), rgb(0.16, 0.23, 0.19), rgb(0.30, 0.80, 0.55))
         case .contrast: base = (rgb(0, 0, 0), rgb(0.08, 0.08, 0.08), rgb(0.16, 0.16, 0.16), rgb(0.26, 0.26, 0.26), rgb(1.0, 0.85, 0.0))
         }
         background = base.0; panel = base.1; panelRaised = base.2; panelHover = base.3
         border = Color.white.opacity(a.theme == .contrast ? 0.35 : (a.theme == .oled || a.theme == .studio ? 0.10 : 0.08))
-        text = Color.white.opacity(a.theme == .contrast ? 1 : 0.93)
-        textDim = Color.white.opacity(a.theme == .contrast ? 0.78 : 0.66)  // 0.66 since 0.81.0 (was 0.58): readable in a dark venue
+        let warm = a.theme == .graphite
+        text = warm ? rgb(0.933, 0.918, 0.89) : Color.white.opacity(a.theme == .contrast ? 1 : 0.93)
+        // 0.66 since 0.81.0 (was 0.58): readable in a dark venue.
+        textDim = warm ? rgb(0.663, 0.643, 0.608) : Color.white.opacity(a.theme == .contrast ? 0.78 : 0.66)
         switch a.accent {
         case .theme: accent = base.4
         case .blue: accent = rgb(0.25, 0.55, 1.0)
@@ -152,8 +166,8 @@ struct ThemePalette {
         }
         // Colour-safe tally: Program stays red-orange, Preview becomes blue (red/green look alike
         // to many people with colour-vision deficiency).
-        program = a.tally == .colorSafe ? rgb(0.95, 0.35, 0.10) : rgb(0.90, 0.16, 0.16)
-        preview = a.tally == .colorSafe ? rgb(0.20, 0.55, 1.0) : rgb(0.16, 0.75, 0.35)
+        program = a.tally == .colorSafe ? rgb(0.95, 0.35, 0.10) : rgb(0.88, 0.27, 0.23)
+        preview = a.tally == .colorSafe ? rgb(0.20, 0.55, 1.0) : rgb(0.24, 0.67, 0.36)
         corner = a.roundedPanels ? 8 : 2
     }
 }
@@ -199,10 +213,9 @@ struct Backdrop: View {
 struct SectionHeader: View {
     let title: String
     var body: some View {
-        Text(title.uppercased())
-            .font(.system(size: Theme.sizeXS, weight: .bold))
+        Text(title)
+            .font(.system(size: Theme.sizeS, weight: .semibold))
             .foregroundStyle(Theme.textDim)
-            .tracking(Theme.trackingCaps)
     }
 }
 

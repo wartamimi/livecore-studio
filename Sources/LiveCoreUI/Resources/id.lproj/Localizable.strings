@@ -18,16 +18,16 @@
 "inputs.addlayer" = "Tambah sebagai Layer PiP ke Input Preview";
 "inputs.empty" = "Belum ada input. Gunakan TAMBAH INPUT untuk menambah kamera, file, gambar, warna, atau judul.";
 "inputs.no_cameras" = "Tidak ada kamera atau perangkat capture";
-"monitor.preview" = "PREVIEW";
-"monitor.program" = "PROGRAM";
+"monitor.preview" = "Preview";
+"monitor.program" = "Program";
 "monitor.no_input" = "Tidak ada input";
-"transition.cut" = "CUT";
-"transition.auto" = "AUTO";
+"transition.cut" = "Cut";
+"transition.auto" = "Auto";
 "transition.duration" = "Durasi";
 "transition.type" = "Transisi";
 "audio.title" = "Mixer Audio";
 "audio.add" = "Tambah Input Audio";
-"audio.master" = "MASTER";
+"audio.master" = "Master";
 "audio.mute" = "M";
 "audio.solo" = "S";
 "audio.monitor" = "Monitor";
@@ -402,9 +402,9 @@
 "playlist.play_help" = "Putar lagu / klip yang dipilih (klik baris untuk memilih, klik dua kali untuk langsung memutar)";
 
 /* 0.22.0: dock bawah, pengingat NOT RECORDING, output 1–4, EXTERNAL, kamera virtual */
-"dock.record" = "RECORD";
-"dock.stream" = "STREAM";
-"dock.external" = "EXTERNAL";
+"dock.record" = "Record";
+"dock.stream" = "Stream";
+"dock.external" = "External";
 "dock.record_settings" = "Setelan rekaman";
 "dock.stream_settings" = "Setelan streaming";
 "dock.more_settings" = "Setelan lainnya…";
@@ -440,14 +440,14 @@
 "output.ndi_trademark" = "NDI® adalah merek dagang terdaftar milik Vizrt NDI AB.";
 
 /* 0.25.0: FULLSCREEN, tombol foto, Layer Designer */
-"fullscreen.big" = "FULLSCREEN";
-"fullscreen.col_display" = "LAYAR";
-"fullscreen.col_source" = "GAMBAR";
+"fullscreen.big" = "Fullscreen";
+"fullscreen.col_display" = "Layar";
+"fullscreen.col_source" = "Gambar";
 "fullscreen.main" = "layar ini";
 "fullscreen.use_help" = "Dicentang: tombol FULLSCREEN membuka output ini";
 "fullscreen.one_display" = "Hanya satu layar terhubung: fullscreen akan menutupi layar ini (Esc untuk menutup). Sambungkan layar kedua atau ketiga, TV, atau proyektor.";
 "fullscreen.settings_hint" = "Tiap output bisa ke layarnya sendiri, misalnya Output 1 = Program di proyektor, Output 2 = satu kamera di TV. Tombol di kanan membuka atau menutup satu output saja.";
-"designer.button" = "LAYER";
+"designer.button" = "Layer";
 "designer.help" = "Layer Designer: geser, ubah ukuran, dan crop layer input Preview langsung di gambar. Program baru berubah setelah transisi berikutnya (CUT, AUTO, T-bar)";
 "designer.close" = "Tutup Layer Designer";
 "designer.mode_position" = "Geser dan ubah ukuran";
@@ -481,7 +481,7 @@
 /* 0.26.0 — playlist modes */
 "playlist.shuffle" = "Acak klip";
 "playlist.mode_on" = "ON";
-"playlist.mode_off" = "OFF";
+"playlist.mode_off" = "Off";
 
 /* 0.26.0 — T-bar */
 "tbar.help" = "T-bar: geser untuk mencampur Preview ke Program";
@@ -867,7 +867,7 @@
 "preflight.battery" = "Berjalan dengan baterai. Sambungkan charger.";
 "preflight.fps_low" = "Render %@ fps dari %@. Tutup aplikasi lain atau turunkan output.";
 "preflight.drops" = "%@ frame terlewat selama pemeriksaan.";
-"outputs.button" = "OUTPUTS";
+"outputs.button" = "Outputs";
 "outputs.help" = "Semua output di satu tempat, lengkap dengan statusnya.";
 "outputs.menu" = "Panel Outputs…";
 "outputs.title" = "Outputs";
@@ -997,8 +997,8 @@
 "rundown.tpl.empty" = "Kosong";
 "rundown.add" = "Segmen";
 "rundown.edit" = "Ubah";
-"rundown.start" = "MULAI";
-"rundown.next" = "BERIKUTNYA";
+"rundown.start" = "Mulai";
+"rundown.next" = "Berikutnya";
 "rundown.end" = "Selesai";
 "rundown.now" = "Sekarang: %@";
 "rundown.minutes" = "%@ mnt";
@@ -1379,7 +1379,7 @@
 "settings.menu" = "Pengaturan…";
 "multiview.menu" = "Mode Multiview";
 "rundown.create_menu" = "Buat Rundown…";
-"dock.add_input" = "TAMBAH INPUT";
+"dock.add_input" = "Tambah input";
 "groups.add_label" = "Tambah Label…";
 "groups.add_label_title" = "Tambah Label";
 "groups.label_color" = "Pilih warna. Warna yang sudah dipakai menampilkan namanya; input ikut label itu.";
@@ -1778,7 +1778,7 @@
 /* Macros & triggers, auto mixer (0.65.0) */
 "macro.menu" = "Macro…";
 "macro.title" = "Macro";
-"macro.button" = "MACRO";
+"macro.button" = "Macro";
 "macro.number" = "Macro %d";
 "macro.missing" = "Macro %d belum ada. Buat di Production › Macro.";
 "macro.loop_stopped" = "Trigger dijeda: trigger terus menjalankan macro (loop?). Periksa trigger, lalu Aktifkan lagi.";
@@ -1805,8 +1805,8 @@
 "macro.any_input" = "Input apa saja";
 "macro.incomplete" = "Langkah ini belum diatur dan akan dilewati.";
 "macro.help" = "Macro 1–16 bisa dijalankan dari Settings › Keyboard (Macros), Settings › MIDI, dan Web Controller (kartu Overlay). Langkah AUTO dan Transisi menunggu transisi selesai. Macro yang sedang berjalan tidak dijalankan ulang oleh trigger; jika trigger saling memicu terus, trigger dijeda sampai Anda Aktifkan lagi. Macro disimpan di project.";
-"macro.step.cut" = "CUT";
-"macro.step.auto" = "AUTO";
+"macro.step.cut" = "Cut";
+"macro.step.auto" = "Auto";
 "macro.step.preview" = "Input → Preview";
 "macro.step.program" = "Input → Program (cut)";
 "macro.step.transition" = "Transisi ke input";
@@ -1995,7 +1995,7 @@
 "mix.title" = "Mix";
 "mix.default_name" = "Mix %d";
 "mix.subtitle" = "Preview dan Program sendiri; klik = Preview, klik dua kali = Cut";
-"mix.fade" = "FADE";
+"mix.fade" = "Fade";
 "mix.send_to" = "Kirim Program Mix ke";
 "mix.output_n" = "Output %d";
 "mix.output_help" = "Tampilkan Mix ini di output tambahan (jendela, layar atau NDI). Klik lagi untuk kembali ke Program.";
@@ -2018,7 +2018,7 @@
 "settings.security" = "Keamanan";
 "menu.production" = "Produksi";
 "menu.tools" = "Alat";
-"dock.multicorder" = "MULTICORDER";
+"dock.multicorder" = "MultiCorder";
 "project.untitled" = "Tanpa Judul";
 "project.unsaved" = "Ada perubahan yang belum disimpan";
 "inputs.edit" = "Edit…";

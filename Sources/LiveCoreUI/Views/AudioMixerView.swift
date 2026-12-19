@@ -693,7 +693,7 @@ struct MeterScale: View {
     }
 }
 
-/// Peak meter: green to -18 dBFS, yellow to -6, red above; peak-hold line.
+/// Peak meter in LED segments: green to -18 dBFS, yellow to -6, red above; peak-hold line.
 struct MeterView: View {
     let levelDB: Float
     let holdDB: Float
@@ -717,9 +717,14 @@ struct MeterView: View {
                     .offset(y: -h * Self.fraction(holdDB))
                     .opacity(holdDB > Self.floor ? 1 : 0)
             }
+            // 0.84.0: LED segments like a hardware desk (3 pt lamps, 1 pt gaps).
+            .mask {
+                VStack(spacing: 1) {
+                    ForEach(0..<max(Int(h / 4), 1), id: \.self) { _ in Rectangle() }
+                }
+            }
         }
         .frame(width: 8)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.radiusS))
     }
 
     static func fraction(_ db: Float) -> CGFloat {

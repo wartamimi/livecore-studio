@@ -48,8 +48,7 @@ struct MonitorView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Circle().fill(color).frame(width: 7, height: 7)
-                Text(title.uppercased()).font(.system(size: Theme.sizeM, weight: .heavy)).tracking(Theme.trackingCaps).foregroundStyle(color)
+                Text(title).font(.system(size: Theme.sizeM, weight: .bold)).foregroundStyle(color)
                 Text(inputName).font(Theme.fontS).foregroundStyle(Theme.textDim).lineLimit(1)
                 Spacer()
                 if let designer { DesignerToggle(state: designer) }

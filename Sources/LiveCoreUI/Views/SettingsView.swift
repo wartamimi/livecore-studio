@@ -54,7 +54,7 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(spacing: Theme.spaceXS) {
                         ForEach(Self.groups, id: \.title) { g in
-                            Text(g.title.uppercased()).font(Theme.fontXS.weight(.bold)).foregroundStyle(Theme.textDim)
+                            Text(g.title).font(Theme.fontS.weight(.semibold)).foregroundStyle(Theme.textDim)
                                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, Theme.spaceS).padding(.leading, Theme.spaceXS)
                             ForEach(g.sections, id: \.tag) { s in
                                 SidebarRow(title: s.title, icon: s.icon, selected: tab == s.tag) { tab = s.tag }
